@@ -19,19 +19,21 @@ const db = require('../db');
 const { hasBearerToken } = require('../api-util/mobileSdk');
 const { sendBadgeUpdate } = require('./send-notification');
 
-// Initialize Integration SDK
+// One instance for every request: a new one signs in to Sharetribe again.
+let integrationSdkInstance = null;
+
 const getIntegrationSdk = () => {
   const clientId = process.env.INTEGRATION_API_CLIENT_ID;
   const clientSecret = process.env.INTEGRATION_API_CLIENT_SECRET;
-  
+
   if (!clientId || !clientSecret) {
     throw new Error('Integration API credentials not configured');
   }
-  
-  return sharetribeIntegrationSdk.createInstance({
-    clientId,
-    clientSecret,
-  });
+
+  if (!integrationSdkInstance) {
+    integrationSdkInstance = sharetribeIntegrationSdk.createInstance({ clientId, clientSecret });
+  }
+  return integrationSdkInstance;
 };
 
 const NINETY_DAYS_MS = 90 * 24 * 60 * 60 * 1000;
