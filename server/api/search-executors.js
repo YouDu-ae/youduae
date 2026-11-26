@@ -1,38 +1,25 @@
 const sharetribeIntegrationSdk = require('sharetribe-flex-integration-sdk');
-const sharetribeSdk = require('sharetribe-flex-sdk');
 const { createCache } = require('../api-util/cache');
 const { queryAllPages } = require('../api-util/paginate');
-const {
-  ROLE,
-  resolveIsVerified,
-  fetchReviewStats,
-  fetchCompletedCount,
-} = require('../api-util/reputation');
+const { ROLE, resolveIsVerified, fetchReputation } = require('../api-util/reputation');
 
 const CACHE_TTL_MS = 5 * 60 * 1000;
 
-// Sharetribe caps the Integration API at 10 concurrent requests per IP, and the
-// whole app shares one dyno IP. Each executor costs two upstream calls, so keep
-// the fan-out well under that ceiling to leave room for other endpoints.
-const MAX_CONCURRENT_EXECUTOR_LOOKUPS = 4;
-
 const executorsCache = createCache({ ttlMs: CACHE_TTL_MS });
 
-/** Runs `task` over `items`, keeping at most `limit` calls in flight. */
-const mapWithConcurrency = async (items, limit, task) => {
-  const results = new Array(items.length);
-  let nextIndex = 0;
+// Every category is cut from the same list of users, so it is read once for all.
+const usersCache = createCache({ ttlMs: CACHE_TTL_MS, maxEntries: 1 });
 
-  const worker = async () => {
-    while (nextIndex < items.length) {
-      const index = nextIndex++;
-      results[index] = await task(items[index], index);
-    }
-  };
+let integrationSdkInstance = null;
 
-  const workers = Array.from({ length: Math.min(limit, items.length) }, worker);
-  await Promise.all(workers);
-  return results;
+const getIntegrationSdk = () => {
+  if (!integrationSdkInstance) {
+    integrationSdkInstance = sharetribeIntegrationSdk.createInstance({
+      clientId: process.env.INTEGRATION_API_CLIENT_ID,
+      clientSecret: process.env.INTEGRATION_API_CLIENT_SECRET,
+    });
+  }
+  return integrationSdkInstance;
 };
 
 /**
@@ -88,7 +75,7 @@ const compareExecutors = (a, b) => {
   return new Date(b.createdAt) - new Date(a.createdAt);
 };
 
-const buildExecutor = async ({ user, included, integrationSdk, marketplaceSdk }) => {
+const buildExecutor = async ({ user, included }) => {
   const profileImage = included.find(
     item =>
       item.type === 'image' &&
@@ -97,10 +84,10 @@ const buildExecutor = async ({ user, included, integrationSdk, marketplaceSdk })
 
   // Everyone listed here is rated as a specialist, which in Sharetribe terms is
   // the customer side of the transaction.
-  const [reviews, completedTasksCount] = await Promise.all([
-    fetchReviewStats(marketplaceSdk, { subjectId: user.id.uuid, role: ROLE.SPECIALIST }),
-    fetchCompletedCount(integrationSdk, { userId: user.id.uuid, role: ROLE.SPECIALIST }),
-  ]);
+  const { reviews, completedCount: completedTasksCount } = await fetchReputation(
+    user.id.uuid,
+    ROLE.SPECIALIST
+  );
 
   return {
     id: user.id.uuid,
@@ -117,31 +104,20 @@ const buildExecutor = async ({ user, included, integrationSdk, marketplaceSdk })
   };
 };
 
-const fetchExecutors = async category => {
-  const integrationSdk = sharetribeIntegrationSdk.createInstance({
-    clientId: process.env.INTEGRATION_API_CLIENT_ID,
-    clientSecret: process.env.INTEGRATION_API_CLIENT_SECRET,
-  });
-
-  const marketplaceSdk = sharetribeSdk.createInstance({
-    clientId: process.env.REACT_APP_SHARETRIBE_SDK_CLIENT_ID,
-    clientSecret: process.env.SHARETRIBE_SDK_CLIENT_SECRET,
-  });
-
-  const { items: users, included } = await queryAllPages(({ page, perPage }) =>
-    integrationSdk.users.query({ include: ['profileImage'], page, perPage })
+const loadUsers = () =>
+  queryAllPages(({ page, perPage }) =>
+    getIntegrationSdk().users.query({ include: ['profileImage'], page, perPage })
   );
+
+const fetchExecutors = async category => {
+  const { items: users, included } = await usersCache.get('all', loadUsers);
 
   const filteredUsers = users.filter(user => {
     const serviceCategories = user.attributes?.profile?.publicData?.serviceCategories;
     return Array.isArray(serviceCategories) && serviceCategories.includes(category);
   });
 
-  const executors = await mapWithConcurrency(
-    filteredUsers,
-    MAX_CONCURRENT_EXECUTOR_LOOKUPS,
-    user => buildExecutor({ user, included, integrationSdk, marketplaceSdk })
-  );
+  const executors = await Promise.all(filteredUsers.map(user => buildExecutor({ user, included })));
 
   const sortedExecutors = executors.sort(compareExecutors);
 

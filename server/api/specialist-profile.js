@@ -1,13 +1,7 @@
 const sharetribeIntegrationSdk = require('sharetribe-flex-integration-sdk');
-const sharetribeSdk = require('sharetribe-flex-sdk');
 const { createCache } = require('../api-util/cache');
 const { approvedPhotos, photoIdOf } = require('../api-util/portfolio');
-const {
-  ROLE,
-  resolveIsVerified,
-  fetchReviewStats,
-  fetchCompletedCount,
-} = require('../api-util/reputation');
+const { ROLE, resolveIsVerified, fetchReputation } = require('../api-util/reputation');
 
 const CACHE_TTL_MS = 5 * 60 * 1000;
 
@@ -21,21 +15,10 @@ const UUID_PATTERN = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{
 // entry expires.
 const profileCache = createCache({ ttlMs: CACHE_TTL_MS, maxEntries: 500 });
 
-let marketplaceSdkInstance = null;
 let integrationSdkInstance = null;
 
-// Both are built on first use: creating them at module load crashes the whole
-// API router in environments where the credentials are absent.
-const getMarketplaceSdk = () => {
-  if (!marketplaceSdkInstance) {
-    marketplaceSdkInstance = sharetribeSdk.createInstance({
-      clientId: process.env.REACT_APP_SHARETRIBE_SDK_CLIENT_ID,
-      clientSecret: process.env.SHARETRIBE_SDK_CLIENT_SECRET,
-    });
-  }
-  return marketplaceSdkInstance;
-};
-
+// Built on first use: creating it at module load crashes the whole API router
+// in environments where the credentials are absent.
 const getIntegrationSdk = () => {
   if (!integrationSdkInstance) {
     integrationSdkInstance = sharetribeIntegrationSdk.createInstance({
@@ -79,10 +62,10 @@ const buildProfile = async userId => {
   const profile = user.attributes.profile || {};
   const publicData = profile.publicData || {};
 
-  const [reviews, completedTasks] = await Promise.all([
-    fetchReviewStats(getMarketplaceSdk(), { subjectId: userId, role: ROLE.SPECIALIST }),
-    fetchCompletedCount(getIntegrationSdk(), { userId, role: ROLE.SPECIALIST }),
-  ]);
+  const { reviews, completedCount: completedTasks } = await fetchReputation(
+    userId,
+    ROLE.SPECIALIST
+  );
 
   return {
     id: userId,

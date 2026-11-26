@@ -8,8 +8,8 @@
  * constants below should be used instead of raw strings.
  */
 
-const { queryAllPages, queryTotalItems } = require('./paginate');
 const { COMPLETED_OR_BEYOND } = require('./assignmentState');
+const { getCompletedDeals } = require('./completedDeals');
 
 // Which side of a transaction the user is being rated on.
 const ROLE = {
@@ -25,9 +25,9 @@ const REVIEW_TYPE_BY_ROLE = {
   [ROLE.CLIENT]: 'ofProvider',
 };
 
-const TRANSACTION_FILTER_BY_ROLE = {
-  [ROLE.SPECIALIST]: 'customerId',
-  [ROLE.CLIENT]: 'providerId',
+const ROLE_BY_REVIEW_TYPE = {
+  ofCustomer: ROLE.SPECIALIST,
+  ofProvider: ROLE.CLIENT,
 };
 
 // Transitions that mean the work was finished. Defined once in assignmentState
@@ -52,55 +52,77 @@ const resolveIsVerified = profile => {
 };
 
 /**
- * Average rating and review count for one user in one role.
+ * Finished deals and public ratings of every user, per role, in one pass over
+ * the completed deals.
  *
- * Filtering by type at the API level matters for people who both post tasks and
- * work on them: without it, praise earned as a client inflates their standing as
- * a specialist.
+ * A review only ever exists on a completed deal, so the list holds all of them.
+ * Each review counts for the side it was written about: without that, praise
+ * earned as a client would inflate someone's standing as a specialist.
  */
-const fetchReviewStats = async (sdk, { subjectId, role }) => {
-  const type = REVIEW_TYPE_BY_ROLE[parseRole(role)];
+const buildReputationIndex = ({ transactions, included }) => {
+  const reviews = new Map(
+    included.filter(item => item.type === 'review').map(item => [item.id.uuid, item])
+  );
+  const index = { [ROLE.SPECIALIST]: new Map(), [ROLE.CLIENT]: new Map() };
+  const statsOf = (role, userId) => {
+    if (!index[role].has(userId)) {
+      index[role].set(userId, { completed: 0, ratingSum: 0, ratingCount: 0 });
+    }
+    return index[role].get(userId);
+  };
 
-  try {
-    const { items } = await queryAllPages(({ page, perPage }) =>
-      sdk.reviews.query({ subjectId, type, state: 'public', page, perPage })
-    );
-
-    const rated = items.filter(review => review.attributes?.rating);
-    const total = rated.reduce((sum, review) => sum + review.attributes.rating, 0);
-
-    return {
-      count: rated.length,
-      averageRating: rated.length > 0 ? Math.round((total / rated.length) * 10) / 10 : 0,
+  transactions.forEach(tx => {
+    const parties = {
+      [ROLE.SPECIALIST]: tx.relationships?.customer?.data?.id?.uuid,
+      [ROLE.CLIENT]: tx.relationships?.provider?.data?.id?.uuid,
     };
-  } catch (err) {
-    console.error(`❌ Reviews lookup failed for ${subjectId} (${role}):`, err.message);
-    return { count: 0, averageRating: 0 };
+    Object.entries(parties).forEach(([role, userId]) => {
+      if (userId) statsOf(role, userId).completed += 1;
+    });
+
+    (tx.relationships?.reviews?.data || []).forEach(ref => {
+      const { type, state, rating } = reviews.get(ref.id.uuid)?.attributes || {};
+      const role = ROLE_BY_REVIEW_TYPE[type];
+      if (!role || !parties[role] || state !== 'public' || !rating) return;
+      const stats = statsOf(role, parties[role]);
+      stats.ratingSum += rating;
+      stats.ratingCount += 1;
+    });
+  });
+
+  return index;
+};
+
+const indexes = new WeakMap();
+
+const reputationIndexOf = deals => {
+  if (!indexes.has(deals)) {
+    indexes.set(deals, buildReputationIndex(deals));
   }
+  return indexes.get(deals);
 };
 
 /**
- * Number of transactions the user finished in the given role.
+ * Average rating, review count and finished tasks for one user in one role.
  *
- * Both the role filter and the transition filter are applied by the API, so the
- * count comes back exact in `meta.totalItems` and no transaction bodies are
- * transferred.
+ * @returns {Promise<{reviews: {count: number, averageRating: number}, completedCount: number}>}
  */
-const fetchCompletedCount = async (integrationSdk, { userId, role }) => {
-  const filterKey = TRANSACTION_FILTER_BY_ROLE[parseRole(role)];
+const fetchReputation = async (userId, role) => {
+  const parsedRole = parseRole(role);
 
   try {
-    return await queryTotalItems(({ page, perPage }) =>
-      integrationSdk.transactions.query({
-        [filterKey]: userId,
-        lastTransitions: COMPLETED_TRANSITIONS,
-        page,
-        perPage,
-      })
-    );
+    const stats = reputationIndexOf(await getCompletedDeals())[parsedRole].get(userId);
+    const count = stats?.ratingCount || 0;
+    return {
+      reviews: {
+        count,
+        averageRating: count > 0 ? Math.round((stats.ratingSum / count) * 10) / 10 : 0,
+      },
+      completedCount: stats?.completed || 0,
+    };
   } catch (err) {
-    console.error(`❌ Completed count lookup failed for ${userId} (${role}):`, err.message);
-    return 0;
+    console.error(`❌ Reputation lookup failed for ${userId} (${parsedRole}):`, err.message);
+    return { reviews: { count: 0, averageRating: 0 }, completedCount: 0 };
   }
 };
 
@@ -110,6 +132,5 @@ module.exports = {
   COMPLETED_TRANSITIONS,
   parseRole,
   resolveIsVerified,
-  fetchReviewStats,
-  fetchCompletedCount,
+  fetchReputation,
 };

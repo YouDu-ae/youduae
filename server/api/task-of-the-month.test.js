@@ -273,7 +273,6 @@ describe('GET /api/task-of-the-month', () => {
     expect(mockQuery).toHaveBeenCalledWith(
       expect.objectContaining({
         lastTransitions: expect.arrayContaining(['transition/complete']),
-        createdAtEnd: range.end.toISOString(),
       })
     );
   });

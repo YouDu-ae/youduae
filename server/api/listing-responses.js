@@ -5,14 +5,19 @@
 
 const sharetribeIntegrationSdk = require('sharetribe-flex-integration-sdk');
 const sharetribeSdk = require('sharetribe-flex-sdk');
-const {
-  ROLE,
-  resolveIsVerified,
-  fetchReviewStats,
-  fetchCompletedCount,
-} = require('../api-util/reputation');
+const { ROLE, resolveIsVerified, fetchReputation } = require('../api-util/reputation');
 const { removedSpecialists } = require('../api-util/hireRules');
 const db = require('../db');
+
+// One instance for every request: a new one signs in to Sharetribe again.
+let integrationSdkInstance = null;
+
+const getIntegrationSdk = (clientId, clientSecret) => {
+  if (!integrationSdkInstance) {
+    integrationSdkInstance = sharetribeIntegrationSdk.createInstance({ clientId, clientSecret });
+  }
+  return integrationSdkInstance;
+};
 
 module.exports = async (req, res) => {
   const { listingId } = req.query;
@@ -88,15 +93,7 @@ module.exports = async (req, res) => {
       throw error;
     }
 
-    const integrationSdk = sharetribeIntegrationSdk.createInstance({
-      clientId: integrationClientId,
-      clientSecret: integrationClientSecret,
-    });
-
-    const marketplaceSdk = sharetribeSdk.createInstance({
-      clientId: marketplaceClientId,
-      clientSecret: marketplaceClientSecret,
-    });
+    const integrationSdk = getIntegrationSdk(integrationClientId, integrationClientSecret);
 
     // Get all transactions for this listing
     const transactionsResponse = await integrationSdk.transactions.query({
@@ -184,16 +181,10 @@ module.exports = async (req, res) => {
 
       // Everyone responding to a task is rated as a specialist, which is the
       // customer side of the transaction in Sharetribe terms.
-      const [reviews, completedTasks] = await Promise.all([
-        fetchReviewStats(marketplaceSdk, {
-          subjectId: customer.id.uuid,
-          role: ROLE.SPECIALIST,
-        }),
-        fetchCompletedCount(integrationSdk, {
-          userId: customer.id.uuid,
-          role: ROLE.SPECIALIST,
-        }),
-      ]);
+      const { reviews, completedCount: completedTasks } = await fetchReputation(
+        customer.id.uuid,
+        ROLE.SPECIALIST
+      );
       const { count: reviewCount, averageRating } = reviews;
 
       // Get transaction status

@@ -14,13 +14,7 @@
  */
 
 const sharetribeIntegrationSdk = require('sharetribe-flex-integration-sdk');
-const sharetribeSdk = require('sharetribe-flex-sdk');
-const {
-  ROLE,
-  resolveIsVerified,
-  fetchReviewStats,
-  fetchCompletedCount,
-} = require('../api-util/reputation');
+const { ROLE, resolveIsVerified, fetchReputation } = require('../api-util/reputation');
 
 const PENDING_TRANSITION = 'transition/inquire';
 const OTHER_OFFERS_PAGE = 20;
@@ -65,21 +59,16 @@ const otherOffersForAuthor = (transactions, included, currentTransactionId) => {
 
 /**
  * Reviews, the verification flag and finished-task count, as a specialist.
- * The flag is already on the offer; the two counts need their own queries.
+ * The flag is already on the offer; the counts come from api-util/reputation.
  */
-const withReputation = async (offers, integrationSdk, marketplaceSdk) =>
+const withReputation = async offers =>
   Promise.all(
     offers.map(async offer => {
       const { specialistId, ...publicOffer } = offer;
       if (!specialistId) {
         return { ...publicOffer, rating: 0, reviewCount: 0, completedCount: 0 };
       }
-      const [reviews, completedCount] = await Promise.all([
-        marketplaceSdk
-          ? fetchReviewStats(marketplaceSdk, { subjectId: specialistId, role: ROLE.SPECIALIST })
-          : { count: 0, averageRating: 0 },
-        fetchCompletedCount(integrationSdk, { userId: specialistId, role: ROLE.SPECIALIST }),
-      ]);
+      const { reviews, completedCount } = await fetchReputation(specialistId, ROLE.SPECIALIST);
       return {
         ...publicOffer,
         rating: reviews.averageRating,
@@ -89,13 +78,14 @@ const withReputation = async (offers, integrationSdk, marketplaceSdk) =>
     })
   );
 
-const marketplaceSdk = () => {
-  const clientId = process.env.REACT_APP_SHARETRIBE_SDK_CLIENT_ID;
-  const clientSecret = process.env.SHARETRIBE_SDK_CLIENT_SECRET;
-  if (!clientId || !clientSecret) {
-    return null;
+// One instance for every request: a new one signs in to Sharetribe again.
+let integrationSdkInstance = null;
+
+const getIntegrationSdk = (clientId, clientSecret) => {
+  if (!integrationSdkInstance) {
+    integrationSdkInstance = sharetribeIntegrationSdk.createInstance({ clientId, clientSecret });
   }
-  return sharetribeSdk.createInstance({ clientId, clientSecret });
+  return integrationSdkInstance;
 };
 
 module.exports = async (req, res) => {
@@ -111,10 +101,7 @@ module.exports = async (req, res) => {
   }
 
   try {
-    const integrationSdk = sharetribeIntegrationSdk.createInstance({
-      clientId,
-      clientSecret,
-    });
+    const integrationSdk = getIntegrationSdk(clientId, clientSecret);
 
     // Relationships come back only for what is listed in `include`.
     const txResponse = await integrationSdk.transactions.show({
@@ -157,17 +144,13 @@ module.exports = async (req, res) => {
     const currentUser = (txResponse.data.included || []).find(
       item => item.type === 'user' && asUuid(item.id) === customerId
     );
-    const enriched = await withReputation(
-      [
-        {
-          specialistId: customerId,
-          verified: resolveIsVerified(currentUser?.attributes?.profile),
-        },
-        ...offers,
-      ],
-      integrationSdk,
-      marketplaceSdk()
-    );
+    const enriched = await withReputation([
+      {
+        specialistId: customerId,
+        verified: resolveIsVerified(currentUser?.attributes?.profile),
+      },
+      ...offers,
+    ]);
     const { rating, reviewCount, completedCount, verified } = enriched[0];
 
     return res.status(200).json({

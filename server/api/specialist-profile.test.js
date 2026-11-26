@@ -1,17 +1,13 @@
 const mockShow = jest.fn();
-const mockFetchReviewStats = jest.fn();
-const mockFetchCompletedCount = jest.fn();
+const mockFetchReputation = jest.fn();
 
 jest.mock('sharetribe-flex-integration-sdk', () => ({
   createInstance: () => ({ users: { show: (...args) => mockShow(...args) } }),
 }));
 
-jest.mock('sharetribe-flex-sdk', () => ({ createInstance: () => ({}) }));
-
 jest.mock('../api-util/reputation', () => ({
   ...jest.requireActual('../api-util/reputation'),
-  fetchReviewStats: (...args) => mockFetchReviewStats(...args),
-  fetchCompletedCount: (...args) => mockFetchCompletedCount(...args),
+  fetchReputation: (...args) => mockFetchReputation(...args),
 }));
 
 const specialistProfile = require('./specialist-profile');
@@ -98,8 +94,9 @@ const call = async userId => {
 beforeEach(() => {
   profileCache.clear();
   mockShow.mockReset();
-  mockFetchReviewStats.mockReset().mockResolvedValue({ count: 1, averageRating: 5 });
-  mockFetchCompletedCount.mockReset().mockResolvedValue(4);
+  mockFetchReputation
+    .mockReset()
+    .mockResolvedValue({ reviews: { count: 1, averageRating: 5 }, completedCount: 4 });
 });
 
 describe('GET /api/specialist-profile', () => {
@@ -138,10 +135,7 @@ describe('GET /api/specialist-profile', () => {
     expect(mockShow).toHaveBeenCalledWith(
       expect.objectContaining({ id: USER_ID, include: ['profileImage'] })
     );
-    expect(mockFetchReviewStats).toHaveBeenCalledWith(expect.anything(), {
-      subjectId: USER_ID,
-      role: 'specialist',
-    });
+    expect(mockFetchReputation).toHaveBeenCalledWith(USER_ID, 'specialist');
   });
 
   it('copes with a profile that has no avatar, categories or portfolio', async () => {

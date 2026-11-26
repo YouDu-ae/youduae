@@ -1,6 +1,4 @@
-const sharetribeIntegrationSdk = require('sharetribe-flex-integration-sdk');
-const { queryAllPages } = require('../api-util/paginate');
-const { COMPLETED_TRANSITIONS } = require('../api-util/reputation');
+const { getCompletedDeals } = require('../api-util/completedDeals');
 
 module.exports = (req, res) => {
   const { userId } = req.query;
@@ -10,38 +8,19 @@ module.exports = (req, res) => {
     return;
   }
 
-  const integrationClientId = process.env.INTEGRATION_API_CLIENT_ID;
-  const integrationClientSecret = process.env.INTEGRATION_API_CLIENT_SECRET;
-
-  if (!integrationClientId || !integrationClientSecret) {
+  if (!process.env.INTEGRATION_API_CLIENT_ID || !process.env.INTEGRATION_API_CLIENT_SECRET) {
     console.error('❌ Integration API credentials missing');
     res.status(500).json({ error: 'Integration API not configured' });
     return;
   }
 
-  const integrationSdk = sharetribeIntegrationSdk.createInstance({
-    clientId: integrationClientId,
-    clientSecret: integrationClientSecret,
-  });
-
-  // The user can appear on either side of a transaction, so both roles are
-  // queried. Sharetribe applies the completed-transition filter itself, which
-  // keeps unfinished tasks off the wire entirely.
-  const queryRole = filterKey =>
-    queryAllPages(({ page, perPage }) =>
-      integrationSdk.transactions.query({
-        [filterKey]: userId,
-        lastTransitions: COMPLETED_TRANSITIONS,
-        include: ['listing', 'customer', 'provider'],
-        page,
-        perPage,
-      })
-    );
-
-  Promise.all([queryRole('customerId'), queryRole('providerId')])
-    .then(([asCustomer, asProvider]) => {
-      const filteredTransactions = [...asCustomer.items, ...asProvider.items];
-      const included = [...asCustomer.included, ...asProvider.included];
+  // The user can appear on either side of a deal, so both roles are listed.
+  getCompletedDeals()
+    .then(({ transactions, included }) => {
+      const partyOf = (tx, role) => tx.relationships?.[role]?.data?.id?.uuid;
+      const asCustomer = transactions.filter(tx => partyOf(tx, 'customer') === userId);
+      const asProvider = transactions.filter(tx => partyOf(tx, 'provider') === userId);
+      const filteredTransactions = [...asCustomer, ...asProvider];
 
       const completedWorks = filteredTransactions.map(tx => {
         const listingRef = tx.relationships?.listing?.data;
@@ -67,7 +46,7 @@ module.exports = (req, res) => {
       });
 
       console.log(
-        `✅ Completed transactions for ${userId}: ${completedWorks.length} (as specialist ${asCustomer.items.length}, as client ${asProvider.items.length})`
+        `✅ Completed transactions for ${userId}: ${completedWorks.length} (as specialist ${asCustomer.length}, as client ${asProvider.length})`
       );
 
       res.status(200).json({
@@ -94,4 +73,3 @@ module.exports = (req, res) => {
       });
     });
 };
-

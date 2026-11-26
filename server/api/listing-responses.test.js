@@ -16,8 +16,7 @@ jest.mock('sharetribe-flex-sdk', () => ({
 jest.mock('../api-util/reputation', () => ({
   ROLE: { SPECIALIST: 'specialist' },
   resolveIsVerified: () => false,
-  fetchReviewStats: async () => ({ count: 0, averageRating: 0 }),
-  fetchCompletedCount: async () => 0,
+  fetchReputation: async () => ({ reviews: { count: 0, averageRating: 0 }, completedCount: 0 }),
 }));
 
 jest.mock('../db', () => ({ getBlockedUserIds: async () => [] }));

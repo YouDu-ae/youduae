@@ -6,11 +6,9 @@
  * исполнитель — customer сделки, заказчик — provider.
  */
 
-const integrationSdk = require('sharetribe-flex-integration-sdk');
 const { handleError } = require('../api-util/sdk');
-const { createCache } = require('../api-util/cache');
-const { queryAllPages } = require('../api-util/paginate');
-const { COMPLETED_TRANSITIONS, REVIEW_TYPE_BY_ROLE, ROLE } = require('../api-util/reputation');
+const { getCompletedDeals } = require('../api-util/completedDeals');
+const { REVIEW_TYPE_BY_ROLE, ROLE } = require('../api-util/reputation');
 const { transactionValueAED } = require('../api-util/transactionValue');
 const {
   avatarUrl,
@@ -18,12 +16,8 @@ const {
   hasOpenProfile,
 } = require('../api-util/specialistsSummary');
 
-const TRANSIT_VERBOSE = process.env.REACT_APP_SHARETRIBE_SDK_TRANSIT_VERBOSE === 'true';
-
 // Прошлый месяц уже закрыт, за час может появиться разве что отзыв
-const CACHE_TTL_MS = 60 * 60 * 1000;
-
-const cache = createCache({ ttlMs: CACHE_TTL_MS, maxEntries: 2 });
+const CACHE_MAX_AGE_S = 60 * 60;
 
 // В ОАЭ нет перехода на летнее время
 const DUBAI_OFFSET_MS = 4 * 60 * 60 * 1000;
@@ -128,38 +122,6 @@ const pickTaskOfTheMonth = (transactions, included, { start, end }) => {
   };
 };
 
-const fetchTaskOfTheMonth = async range => {
-  const sdk = integrationSdk.createInstance({
-    clientId: process.env.INTEGRATION_API_CLIENT_ID,
-    clientSecret: process.env.INTEGRATION_API_CLIENT_SECRET,
-    transitVerbose: TRANSIT_VERBOSE,
-  });
-
-  // Сделка, созданная после конца месяца, не могла в нём завершиться
-  const { items, included } = await queryAllPages(({ page, perPage }) =>
-    sdk.transactions.query({
-      lastTransitions: COMPLETED_TRANSITIONS,
-      createdAtEnd: range.end.toISOString(),
-      include: ['listing', 'customer', 'customer.profileImage', 'reviews', 'reviews.author'],
-      'fields.listing': ['title'],
-      // Аватар 64 px, 240 px хватает и для экранов с плотностью 3x
-      'fields.image': ['variants.square-small'],
-      page,
-      perPage,
-    })
-  );
-
-  const task = pickTaskOfTheMonth(items, included, range);
-
-  console.log(
-    `🏆 [Task of the month] ${range.key}: ${task ? 'found' : 'none'} among ${
-      items.length
-    } completed transactions (cache miss)`
-  );
-
-  return { month: range.key, task };
-};
-
 const handler = (req, res) => {
   if (!hasIntegrationCredentials()) {
     console.error('❌ [Task of the month] Integration API credentials are missing');
@@ -168,11 +130,13 @@ const handler = (req, res) => {
 
   const range = previousMonthRange(new Date());
 
-  return cache
-    .get(range.key, () => fetchTaskOfTheMonth(range))
-    .then(payload => {
-      res.set('Cache-Control', `public, max-age=${CACHE_TTL_MS / 1000}`);
-      res.status(200).json(payload);
+  return getCompletedDeals()
+    .then(({ transactions, included }) => {
+      res.set('Cache-Control', `public, max-age=${CACHE_MAX_AGE_S}`);
+      res.status(200).json({
+        month: range.key,
+        task: pickTaskOfTheMonth(transactions, included, range),
+      });
     })
     .catch(e => {
       console.error('❌ [Task of the month] Error:', e);

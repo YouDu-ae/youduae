@@ -11,21 +11,15 @@
  * `ofCustomer` review.
  */
 
-const integrationSdk = require('sharetribe-flex-integration-sdk');
 const { handleError } = require('../api-util/sdk');
-const { createCache } = require('../api-util/cache');
-const { queryAllPages } = require('../api-util/paginate');
+const { getCompletedDeals } = require('../api-util/completedDeals');
 const { ROLE, REVIEW_TYPE_BY_ROLE } = require('../api-util/reputation');
 
 const INTEGRATION_CLIENT_ID = process.env.INTEGRATION_API_CLIENT_ID;
 const INTEGRATION_CLIENT_SECRET = process.env.INTEGRATION_API_CLIENT_SECRET;
-const TRANSIT_VERBOSE = process.env.REACT_APP_SHARETRIBE_SDK_TRANSIT_VERBOSE === 'true';
 
-// A public marketing block: minutes of staleness cost nothing, and this keeps
-// the Integration API off the per-view path.
-const CACHE_TTL_MS = 15 * 60 * 1000;
-
-const reviewsCache = createCache({ ttlMs: CACHE_TTL_MS, maxEntries: 1 });
+// A public marketing block: minutes of staleness cost nothing.
+const CACHE_MAX_AGE_S = 15 * 60;
 
 // How many cards the landing page shows at most.
 const MAX_REVIEWS = 6;
@@ -98,30 +92,6 @@ const collectReviews = ({ transactions, included }) => {
     .slice(0, MAX_REVIEWS);
 };
 
-const fetchLandingReviews = async () => {
-  const sdk = integrationSdk.createInstance({
-    clientId: INTEGRATION_CLIENT_ID,
-    clientSecret: INTEGRATION_CLIENT_SECRET,
-    transitVerbose: TRANSIT_VERBOSE,
-  });
-
-  const { items, included } = await queryAllPages(({ page, perPage }) =>
-    sdk.transactions.query({
-      include: ['reviews', 'reviews.author', 'listing'],
-      page,
-      perPage,
-    })
-  );
-
-  const reviews = collectReviews({ transactions: items, included });
-
-  console.log(
-    `⭐ [Landing Reviews] ${reviews.length} reviews from ${items.length} transactions (cache miss)`
-  );
-
-  return { reviews };
-};
-
 module.exports = (req, res) => {
   if (!INTEGRATION_CLIENT_ID || !INTEGRATION_CLIENT_SECRET) {
     console.error('❌ [Landing Reviews] Integration API credentials are missing');
@@ -129,11 +99,12 @@ module.exports = (req, res) => {
     return res.status(200).json({ reviews: [] });
   }
 
-  reviewsCache
-    .get('landing-reviews', fetchLandingReviews)
-    .then(payload => {
-      res.set('Cache-Control', `public, max-age=${CACHE_TTL_MS / 1000}`);
-      res.status(200).json(payload);
+  // Reviews are written only after a deal is completed, so the completed deals
+  // hold every one of them.
+  getCompletedDeals()
+    .then(({ transactions, included }) => {
+      res.set('Cache-Control', `public, max-age=${CACHE_MAX_AGE_S}`);
+      res.status(200).json({ reviews: collectReviews({ transactions, included }) });
     })
     .catch(e => {
       console.error('❌ [Landing Reviews] Error:', e?.status, e?.statusText || e?.message);

@@ -19,21 +19,14 @@
  * listings that predate the field entirely.
  */
 
-const sharetribeIntegrationSdk = require('sharetribe-flex-integration-sdk');
-const { createCache } = require('../api-util/cache');
-const { queryAllPages } = require('../api-util/paginate');
-const { COMPLETED_TRANSITIONS } = require('../api-util/reputation');
+const { getCompletedDeals } = require('../api-util/completedDeals');
 const { resolveCommunity, resolveCommunityForListing } = require('../api-util/communities');
 
-// Completed orders accumulate slowly, so a long TTL costs nothing in freshness
-// and keeps the wizard from re-running a full transaction scan.
-const CACHE_TTL_MS = 30 * 60 * 1000;
-const CACHE_KEY = 'all';
+// Completed orders accumulate slowly, so minutes of staleness cost nothing.
+const CACHE_MAX_AGE_S = 30 * 60;
 
 const MIN_ORDERS = 3;
 const MIN_SPECIALISTS = 3;
-
-const statsCache = createCache({ ttlMs: CACHE_TTL_MS });
 
 const cellKey = (communityId, category) => `${communityId}|${category}`;
 
@@ -61,28 +54,7 @@ const publish = cell => {
   return { orders: cell.orders, specialists: specialistCount };
 };
 
-const buildStats = async () => {
-  const integrationSdk = sharetribeIntegrationSdk.createInstance({
-    clientId: process.env.INTEGRATION_API_CLIENT_ID,
-    clientSecret: process.env.INTEGRATION_API_CLIENT_SECRET,
-  });
-
-  const { items: transactions, included } = await queryAllPages(({ page, perPage }) =>
-    integrationSdk.transactions.query({
-      lastTransitions: COMPLETED_TRANSITIONS,
-      // `customer` has to be included, not just referenced: Sharetribe only
-      // returns the relationships that were asked for, and without it every
-      // cell reports zero distinct specialists and silently fails the
-      // threshold. Sparse fieldsets keep the sideloaded resources small —
-      // nothing here needs user profiles or listing titles.
-      include: ['listing', 'customer'],
-      'fields.listing': ['geolocation', 'publicData'],
-      'fields.user': [],
-      page,
-      perPage,
-    })
-  );
-
+const buildStats = ({ transactions, included }) => {
   const listingsById = new Map(
     included.filter(item => item.type === 'listing').map(item => [item.id.uuid, item])
   );
@@ -110,12 +82,16 @@ const buildStats = async () => {
     }
   });
 
-  console.log(
-    `📍 Area stats rebuilt: ${transactions.length} completed orders, ` +
-      `${byCity.size} categories, ${byArea.size} district cells (cache miss)`
-  );
-
   return { byCity, byArea };
+};
+
+const statsByDeals = new WeakMap();
+
+const statsOf = deals => {
+  if (!statsByDeals.has(deals)) {
+    statsByDeals.set(deals, buildStats(deals));
+  }
+  return statsByDeals.get(deals);
 };
 
 module.exports = (req, res) => {
@@ -129,13 +105,13 @@ module.exports = (req, res) => {
     return res.status(400).json({ error: 'category is required' });
   }
 
-  statsCache
-    .get(CACHE_KEY, buildStats)
+  getCompletedDeals()
+    .then(statsOf)
     .then(({ byCity, byArea }) => {
       const community = lat && lng ? resolveCommunity(lat, lng) : null;
       const area = community ? publish(byArea.get(cellKey(community.id, category))) : null;
 
-      res.set('Cache-Control', `public, max-age=${CACHE_TTL_MS / 1000}`);
+      res.set('Cache-Control', `public, max-age=${CACHE_MAX_AGE_S}`);
       res.status(200).json({
         city: publish(byCity.get(category)),
         area: area ? { ...area, communityId: community.id, communityLabel: community.label } : null,

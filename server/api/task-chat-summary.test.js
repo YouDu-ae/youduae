@@ -10,16 +10,12 @@ jest.mock('sharetribe-flex-integration-sdk', () => ({
   }),
 }));
 
-jest.mock('sharetribe-flex-sdk', () => ({ createInstance: () => ({}) }));
-
-const mockFetchReviewStats = jest.fn();
-const mockFetchCompletedCount = jest.fn();
+const mockFetchReputation = jest.fn();
 
 jest.mock('../api-util/reputation', () => ({
   ROLE: { SPECIALIST: 'specialist', CLIENT: 'client' },
   resolveIsVerified: profile => profile?.metadata?.isVerified === true,
-  fetchReviewStats: (...args) => mockFetchReviewStats(...args),
-  fetchCompletedCount: (...args) => mockFetchCompletedCount(...args),
+  fetchReputation: (...args) => mockFetchReputation(...args),
 }));
 
 const taskChatSummary = require('./task-chat-summary');
@@ -86,12 +82,11 @@ describe('task-chat-summary', () => {
   beforeEach(() => {
     process.env.INTEGRATION_API_CLIENT_ID = 'id';
     process.env.INTEGRATION_API_CLIENT_SECRET = 'secret';
-    process.env.REACT_APP_SHARETRIBE_SDK_CLIENT_ID = 'id';
-    process.env.SHARETRIBE_SDK_CLIENT_SECRET = 'secret';
     mockTxShow.mockReset().mockImplementation(params => Promise.resolve(txResponse(params)));
     mockTxQuery.mockReset().mockResolvedValue({ data: { meta: { totalItems: 4 } } });
-    mockFetchReviewStats.mockReset().mockResolvedValue({ count: 4, averageRating: 4.5 });
-    mockFetchCompletedCount.mockReset().mockResolvedValue(7);
+    mockFetchReputation
+      .mockReset()
+      .mockResolvedValue({ reviews: { count: 4, averageRating: 4.5 }, completedCount: 7 });
   });
 
   it.each([
