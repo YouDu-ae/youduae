@@ -3,6 +3,7 @@ const https = require('https');
 const Decimal = require('decimal.js');
 const log = require('../log');
 const sharetribeSdk = require('sharetribe-flex-sdk');
+const { getSDKProxy } = require('./sdkCacheProxy');
 
 const CLIENT_ID = process.env.REACT_APP_SHARETRIBE_SDK_CLIENT_ID;
 const CLIENT_SECRET = process.env.SHARETRIBE_SDK_CLIENT_SECRET;
@@ -108,22 +109,25 @@ exports.handleError = (res, error) => {
 
 // The access token is read from cookie (request) and potentially saved into the cookie (response).
 // This keeps session updated between server and browser even if the token is re-issued.
+// Hosted assets are read through a cache shared by all requests (sdkCacheProxy).
 exports.getSdk = (req, res) => {
-  return sharetribeSdk.createInstance({
-    transitVerbose: TRANSIT_VERBOSE,
-    clientId: CLIENT_ID,
-    httpAgent,
-    httpsAgent,
-    tokenStore: sharetribeSdk.tokenStore.expressCookieStore({
+  return getSDKProxy(
+    sharetribeSdk.createInstance({
+      transitVerbose: TRANSIT_VERBOSE,
       clientId: CLIENT_ID,
-      req,
-      res,
-      secure: USING_SSL,
-    }),
-    typeHandlers,
-    ...baseUrlMaybe,
-    ...assetCdnBaseUrlMaybe,
-  });
+      httpAgent,
+      httpsAgent,
+      tokenStore: sharetribeSdk.tokenStore.expressCookieStore({
+        clientId: CLIENT_ID,
+        req,
+        res,
+        secure: USING_SSL,
+      }),
+      typeHandlers,
+      ...baseUrlMaybe,
+      ...assetCdnBaseUrlMaybe,
+    })
+  );
 };
 
 // Trusted token is powerful, it should not be passed away from the server.
