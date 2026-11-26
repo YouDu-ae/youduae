@@ -11,6 +11,8 @@
  * window to collect everything Sharetribe still has.
  */
 
+const { createEventFeed } = require('./eventFeed');
+
 const CURSOR_NAME = 'event-archive';
 
 // One day short of Sharetribe's 90, so the first query never asks for an
@@ -77,15 +79,19 @@ const toArchiveRow = event => {
 /**
  * @returns {Promise<{events: number, archived: number, fullPage: boolean}>}
  */
-const processArchiveEvents = async ({ integrationSdk, db, now = () => new Date() }) => {
+const processArchiveEvents = async ({
+  integrationSdk,
+  db,
+  feed = createEventFeed(integrationSdk),
+  now = () => new Date(),
+}) => {
   const cursor = await db.getOrStartEventCursor(CURSOR_NAME);
   const position =
     cursor.sequenceId !== null
       ? { startAfterSequenceId: cursor.sequenceId }
       : { createdAtStart: new Date(now().getTime() - BACKFILL_DAYS * DAY_MS) };
 
-  const response = await integrationSdk.events.query(position);
-  const events = response?.data?.data || [];
+  const { events, fullPage } = await feed.read(position);
   const rows = events.map(toArchiveRow);
 
   const archived = rows.length > 0 ? await db.archiveMarketplaceEvents(rows) : 0;
@@ -95,12 +101,7 @@ const processArchiveEvents = async ({ integrationSdk, db, now = () => new Date()
     await db.saveEventCursor(CURSOR_NAME, last.sequenceId);
   }
 
-  const perPage = response?.data?.meta?.perPage;
-  return {
-    events: events.length,
-    archived,
-    fullPage: events.length > 0 && events.length === perPage,
-  };
+  return { events: events.length, archived, fullPage };
 };
 
 module.exports = {

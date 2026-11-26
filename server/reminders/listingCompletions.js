@@ -3,11 +3,16 @@
  *
  * The app's endpoint writes the mark at once; the site and Console complete
  * deals without it. Reading transaction/transitioned events catches every
- * completion within a minute, and markListingCompleted is idempotent, so the
- * app's completions passing through here again change nothing.
+ * completion within half a minute, and markListingCompleted is idempotent, so
+ * the app's completions passing through here again change nothing.
+ *
+ * A deal completed or reviewed also changes the ratings and counts read from
+ * the list of completed deals, so that list is told to refresh.
  */
 
 const { markListingCompleted, listingIdFromTransaction } = require('../api-util/listingCompletion');
+const { isCompletedOrBeyond } = require('../api-util/assignmentState');
+const { createEventFeed } = require('./eventFeed');
 
 const CURSOR_NAME = 'listing-completions';
 
@@ -22,20 +27,30 @@ const isCompletion = event => {
 /**
  * @returns {Promise<{events: number, completions: number, failed: number, fullPage: boolean}>}
  */
-const processCompletionEvents = async ({ integrationSdk, db, log = console.log }) => {
+const processCompletionEvents = async ({
+  integrationSdk,
+  db,
+  feed = createEventFeed(integrationSdk),
+  onDealsChanged = () => {},
+  log = console.log,
+}) => {
   const cursor = await db.getOrStartEventCursor(CURSOR_NAME);
   const position =
     cursor.sequenceId !== null
       ? { startAfterSequenceId: cursor.sequenceId }
       : { createdAtStart: new Date(cursor.updatedAt) };
 
-  const response = await integrationSdk.events.query({
-    ...position,
-    eventTypes: 'transaction/transitioned',
-  });
+  const page = await feed.read(position);
+  const events = page.events.filter(
+    event => event.attributes?.eventType === 'transaction/transitioned'
+  );
+  const result = { events: events.length, completions: 0, failed: 0, fullPage: page.fullPage };
 
-  const events = response?.data?.data || [];
-  const result = { events: events.length, completions: 0, failed: 0, fullPage: false };
+  if (
+    events.some(event => isCompletedOrBeyond(event.attributes.resource?.attributes?.lastTransition))
+  ) {
+    onDealsChanged();
+  }
 
   for (const event of events) {
     if (!isCompletion(event)) continue;
@@ -52,13 +67,10 @@ const processCompletionEvents = async ({ integrationSdk, db, log = console.log }
     }
   }
 
-  const last = events[events.length - 1];
+  const last = page.events[page.events.length - 1];
   if (last) {
     await db.saveEventCursor(CURSOR_NAME, last.attributes.sequenceId);
   }
-
-  const perPage = response?.data?.meta?.perPage;
-  result.fullPage = events.length > 0 && events.length === perPage;
   return result;
 };
 

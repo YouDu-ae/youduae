@@ -70,13 +70,22 @@ describe('processDeletionEvents', () => {
     expect(db.saveEventCursor).toHaveBeenCalledWith(CURSOR_NAME, events[1].attributes.sequenceId);
   });
 
-  it('reads only user deletions, after the stored place', async () => {
+  it('reads after the stored place', async () => {
     const { promise, integrationSdk } = run();
     await promise;
-    expect(integrationSdk.events.query).toHaveBeenCalledWith({
-      startAfterSequenceId: 10,
-      eventTypes: 'user/deleted',
-    });
+    expect(integrationSdk.events.query).toHaveBeenCalledWith({ startAfterSequenceId: 10 });
+  });
+
+  // The page is shared with the other consumers and holds every event type.
+  it('handles only user deletions and still moves past the rest', async () => {
+    const update = { attributes: { eventType: 'user/updated', sequenceId: nextSequence++ } };
+    const events = [deletion('user-1'), update];
+    const { promise, db } = run({ events });
+    const result = await promise;
+
+    expect(result.events).toBe(1);
+    expect(db.deleteUserLocalData.mock.calls).toEqual([['user-1']]);
+    expect(db.saveEventCursor).toHaveBeenCalledWith(CURSOR_NAME, update.attributes.sequenceId);
   });
 
   it('starts from the moment it was switched on, not from history', async () => {
@@ -84,9 +93,6 @@ describe('processDeletionEvents', () => {
     const db = fakeDb({ cursor: { sequenceId: null, updatedAt: startedAt } });
     const { promise, integrationSdk } = run({ db });
     await promise;
-    expect(integrationSdk.events.query).toHaveBeenCalledWith({
-      createdAtStart: startedAt,
-      eventTypes: 'user/deleted',
-    });
+    expect(integrationSdk.events.query).toHaveBeenCalledWith({ createdAtStart: startedAt });
   });
 });

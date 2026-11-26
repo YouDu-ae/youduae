@@ -19,6 +19,8 @@
  * The polling itself lives in eventPoller.
  */
 
+const { createEventFeed } = require('./eventFeed');
+
 const CURSOR_NAME = 'listing-approvals';
 
 const isApproval = event => {
@@ -59,25 +61,27 @@ const listingIdOf = event => {
  *
  * @returns {Promise<{events: number, approvals: number, publications: number, failed: number, fullPage: boolean}>}
  */
-const processApprovalEvents = async ({ integrationSdk, db, notify, log = console.log }) => {
+const processApprovalEvents = async ({
+  integrationSdk,
+  db,
+  notify,
+  feed = createEventFeed(integrationSdk),
+  log = console.log,
+}) => {
   const cursor = await db.getOrStartEventCursor(CURSOR_NAME);
   const position =
     cursor.sequenceId !== null
       ? { startAfterSequenceId: cursor.sequenceId }
       : { createdAtStart: new Date(cursor.updatedAt) };
 
-  const response = await integrationSdk.events.query({
-    ...position,
-    eventTypes: 'listing/updated',
-  });
-
-  const events = response?.data?.data || [];
+  const page = await feed.read(position);
+  const events = page.events.filter(event => event.attributes?.eventType === 'listing/updated');
   const result = {
     events: events.length,
     approvals: 0,
     publications: 0,
     failed: 0,
-    fullPage: false,
+    fullPage: page.fullPage,
   };
 
   for (const event of events) {
@@ -114,13 +118,10 @@ const processApprovalEvents = async ({ integrationSdk, db, notify, log = console
     }
   }
 
-  const last = events[events.length - 1];
+  const last = page.events[page.events.length - 1];
   if (last) {
     await db.saveEventCursor(CURSOR_NAME, last.attributes.sequenceId);
   }
-
-  const perPage = response?.data?.meta?.perPage;
-  result.fullPage = events.length > 0 && events.length === perPage;
   return result;
 };
 

@@ -23,11 +23,16 @@ const fakeDb = () => ({
   saveEventCursor: jest.fn(async () => {}),
 });
 
-const run = (events, db = fakeDb()) => {
+const run = (events, db = fakeDb(), onDealsChanged = jest.fn()) => {
   const integrationSdk = {
     events: { query: jest.fn(async () => ({ data: { data: events, meta: { perPage: 100 } } })) },
   };
-  return { db, integrationSdk, promise: processCompletionEvents({ integrationSdk, db, log: () => {} }) };
+  return {
+    db,
+    integrationSdk,
+    onDealsChanged,
+    promise: processCompletionEvents({ integrationSdk, db, onDealsChanged, log: () => {} }),
+  };
 };
 
 describe('processCompletionEvents', () => {
@@ -56,5 +61,29 @@ describe('processCompletionEvents', () => {
 
     expect(mockMark).toHaveBeenCalledTimes(2);
     expect(result.failed).toBe(1);
+  });
+
+  // Ratings and finished-task counts are read from the list of completed deals.
+  it.each([['transition/complete'], ['transition/review-2-by-customer']])(
+    'asks for a fresh list of completed deals after %s',
+    async lastTransition => {
+      const { promise, onDealsChanged } = run([transitioned(12, lastTransition)]);
+      await promise;
+      expect(onDealsChanged).toHaveBeenCalledTimes(1);
+    }
+  );
+
+  it('leaves the list of completed deals alone for other steps and events', async () => {
+    const message = { attributes: { eventType: 'message/created', sequenceId: 14 } };
+    const { promise, onDealsChanged, db } = run([
+      transitioned(12, 'transition/accept-offer'),
+      transitioned(13, 'transition/decline-offer'),
+      message,
+    ]);
+    await promise;
+
+    expect(onDealsChanged).not.toHaveBeenCalled();
+    expect(mockMark).not.toHaveBeenCalled();
+    expect(db.saveEventCursor).toHaveBeenCalledWith(CURSOR_NAME, 14);
   });
 });

@@ -8,6 +8,8 @@
  * tables twice is harmless and no letter goes out without an open request.
  */
 
+const { createEventFeed } = require('./eventFeed');
+
 const CURSOR_NAME = 'account-deletions';
 
 const userIdOf = event => {
@@ -18,17 +20,22 @@ const userIdOf = event => {
 /**
  * @returns {Promise<{events: number, confirmed: number, failed: number, fullPage: boolean}>}
  */
-const processDeletionEvents = async ({ integrationSdk, db, sendEmail, log = console.log }) => {
+const processDeletionEvents = async ({
+  integrationSdk,
+  db,
+  sendEmail,
+  feed = createEventFeed(integrationSdk),
+  log = console.log,
+}) => {
   const cursor = await db.getOrStartEventCursor(CURSOR_NAME);
   const position =
     cursor.sequenceId !== null
       ? { startAfterSequenceId: cursor.sequenceId }
       : { createdAtStart: new Date(cursor.updatedAt) };
 
-  const response = await integrationSdk.events.query({ ...position, eventTypes: 'user/deleted' });
-
-  const events = response?.data?.data || [];
-  const result = { events: events.length, confirmed: 0, failed: 0, fullPage: false };
+  const page = await feed.read(position);
+  const events = page.events.filter(event => event.attributes?.eventType === 'user/deleted');
+  const result = { events: events.length, confirmed: 0, failed: 0, fullPage: page.fullPage };
 
   for (const event of events) {
     const userId = userIdOf(event);
@@ -49,13 +56,10 @@ const processDeletionEvents = async ({ integrationSdk, db, sendEmail, log = cons
     }
   }
 
-  const last = events[events.length - 1];
+  const last = page.events[page.events.length - 1];
   if (last) {
     await db.saveEventCursor(CURSOR_NAME, last.attributes.sequenceId);
   }
-
-  const perPage = response?.data?.meta?.perPage;
-  result.fullPage = events.length > 0 && events.length === perPage;
   return result;
 };
 

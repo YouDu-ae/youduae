@@ -1,29 +1,28 @@
 /**
- * Reads Sharetribe's event log once a minute, and every 15 seconds for chat
- * messages. Consumers react to what happens outside our code — task approvals
- * and account deletions in Console, deals completed on the site, chat
- * messages from anywhere — and the archive keeps every event past
- * Sharetribe's 90-day retention. Each consumer keeps its own place in
- * event_cursors, so one of them failing or lagging does not hold up the others.
+ * Reads Sharetribe's event log every 30 seconds. Consumers react to what
+ * happens outside our code — task approvals and account deletions in Console,
+ * deals completed on the site, chat messages from anywhere — and the archive
+ * keeps every event past Sharetribe's 90-day retention. Each consumer keeps its
+ * own place in event_cursors, so one of them failing or lagging does not hold
+ * up the others, while a poll reads the log once for all of them (eventFeed).
  */
 
 const db = require('../db');
 const { notifyExecutorsAboutListing } = require('../api-util/notifyListingPublished');
 const { sendAccountEmail } = require('../api-util/accountEmails');
+const { markCompletedDealsChanged } = require('../api-util/completedDeals');
 const { createIntegrationSdk } = require('./context');
+const { createEventFeed } = require('./eventFeed');
 const { processApprovalEvents } = require('./listingApprovals');
 const { processDeletionEvents } = require('./accountDeletions');
 const { processArchiveEvents } = require('./eventArchive');
 const { processCompletionEvents } = require('./listingCompletions');
 const { processMessageEvents } = require('./messageNotifications');
 
-// An operator acts in Console and expects the effect to follow; an hour-long
-// sweep would feel broken. Two queries a minute are far below the API limit.
-const POLL_INTERVAL_MS = 60 * 1000;
-
-// Chat and review pushes wait for this poll. Sharetribe asks integrations that
-// need a quick reaction not to poll more often than every 10–30 seconds.
-const MESSAGE_POLL_INTERVAL_MS = 15 * 1000;
+// Every read is billed, and chat and review pushes wait for the next one.
+// Sharetribe asks integrations that need a quick reaction not to poll more
+// often than every 10–30 seconds.
+const POLL_INTERVAL_MS = 30 * 1000;
 
 // Pushes written during a restart wait this long, so it stays short.
 const STARTUP_DELAY_MS = 20 * 1000;
@@ -36,45 +35,51 @@ const buildConsumers = integrationSdk =>
     {
       name: 'approvals',
       enabled: process.env.LISTING_APPROVAL_POLLER !== 'false',
-      run: () =>
-        processApprovalEvents({ integrationSdk, db, notify: notifyExecutorsAboutListing }),
+      run: feed =>
+        processApprovalEvents({ integrationSdk, db, feed, notify: notifyExecutorsAboutListing }),
       isWorthLogging: result => result.approvals > 0 || result.publications > 0,
     },
     {
       name: 'deletions',
       enabled: process.env.ACCOUNT_DELETION_POLLER !== 'false',
-      run: () => processDeletionEvents({ integrationSdk, db, sendEmail: sendAccountEmail }),
+      run: feed => processDeletionEvents({ integrationSdk, db, feed, sendEmail: sendAccountEmail }),
       isWorthLogging: result => result.events > 0,
     },
     {
       name: 'completions',
       enabled: process.env.LISTING_COMPLETION_POLLER !== 'false',
-      run: () => processCompletionEvents({ integrationSdk, db }),
+      run: feed =>
+        processCompletionEvents({
+          integrationSdk,
+          db,
+          feed,
+          onDealsChanged: markCompletedDealsChanged,
+        }),
       isWorthLogging: result => result.completions > 0,
     },
     {
       name: 'messages',
       enabled: process.env.MESSAGE_NOTIFICATION_POLLER !== 'false',
-      intervalMs: MESSAGE_POLL_INTERVAL_MS,
-      run: () => processMessageEvents({ integrationSdk, db }),
+      lane: 'chat',
+      run: feed => processMessageEvents({ integrationSdk, db, feed }),
       isWorthLogging: result => result.notified > 0 || result.failed > 0,
     },
     {
       name: 'archive',
       enabled: process.env.EVENT_ARCHIVE_POLLER !== 'false',
-      run: () => processArchiveEvents({ integrationSdk, db }),
+      run: feed => processArchiveEvents({ integrationSdk, db, feed }),
       isWorthLogging: result => result.archived > 0,
     },
   ]
     .filter(consumer => consumer.enabled)
-    .map(consumer => ({ intervalMs: POLL_INTERVAL_MS, ...consumer }));
+    .map(consumer => ({ lane: 'main', ...consumer }));
 
 let timers = [];
 
-const drain = async consumer => {
+const drain = async (consumer, feed) => {
   try {
     for (let page = 0; page < MAX_PAGES_PER_TICK; page++) {
-      const result = await consumer.run();
+      const result = await consumer.run(feed);
       if (consumer.isWorthLogging(result)) {
         console.log(`[${consumer.name}] итог:`, JSON.stringify(result));
       }
@@ -87,28 +92,37 @@ const drain = async consumer => {
 };
 
 /**
- * One loop per interval, so a slow sweep of the minute loop, such as telling
- * every specialist about an approved task, never holds back a chat push.
+ * Chat has a lane of its own, so a slow sweep such as telling every specialist
+ * about an approved task never holds back a chat push. Both lanes take their
+ * events from the same feed, so a poll still reads the log once.
  */
-const startLoop = (consumers, intervalMs) => {
-  let running = false;
-  const tick = async () => {
-    // A slow tick must not stack up behind itself.
-    if (running) return;
-    running = true;
+const startPolling = (integrationSdk, consumers) => {
+  const lanes = [...new Set(consumers.map(consumer => consumer.lane))].map(name => ({
+    consumers: consumers.filter(consumer => consumer.lane === name),
+    running: false,
+  }));
+
+  const runLane = async (lane, feed) => {
+    lane.running = true;
     try {
-      for (const consumer of consumers) {
-        await drain(consumer);
+      for (const consumer of lane.consumers) {
+        await drain(consumer, feed);
       }
     } finally {
-      running = false;
+      lane.running = false;
     }
+  };
+
+  const tick = () => {
+    const feed = createEventFeed(integrationSdk);
+    // A slow lane must not stack up behind itself.
+    lanes.filter(lane => !lane.running).forEach(lane => runLane(lane, feed));
   };
 
   timers.push(
     setTimeout(() => {
       tick();
-      timers.push(setInterval(tick, intervalMs));
+      timers.push(setInterval(tick, POLL_INTERVAL_MS));
     }, STARTUP_DELAY_MS)
   );
 };
@@ -126,13 +140,10 @@ const startEventPoller = () => {
     return;
   }
 
-  const intervals = [...new Set(consumers.map(c => c.intervalMs))];
-  intervals.forEach(intervalMs =>
-    startLoop(consumers.filter(c => c.intervalMs === intervalMs), intervalMs)
-  );
+  startPolling(integrationSdk, consumers);
   console.log(
-    `[events] опрос событий запущен: ${consumers
-      .map(c => `${c.name} раз в ${c.intervalMs / 1000} с`)
+    `[events] опрос событий запущен раз в ${POLL_INTERVAL_MS / 1000} с: ${consumers
+      .map(consumer => consumer.name)
       .join(', ')}`
   );
 };

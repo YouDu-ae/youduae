@@ -172,10 +172,7 @@ describe('processApprovalEvents', () => {
     const { promise, integrationSdk } = run({ cursor: { sequenceId: 50, updatedAt: new Date() } });
     await promise;
 
-    expect(integrationSdk.events.query).toHaveBeenCalledWith({
-      startAfterSequenceId: 50,
-      eventTypes: 'listing/updated',
-    });
+    expect(integrationSdk.events.query).toHaveBeenCalledWith({ startAfterSequenceId: 50 });
   });
 
   // Switching the poller on must not announce every task approved in the past.
@@ -184,10 +181,19 @@ describe('processApprovalEvents', () => {
     const { promise, integrationSdk } = run({ cursor: { sequenceId: null, updatedAt: startedAt } });
     await promise;
 
-    expect(integrationSdk.events.query).toHaveBeenCalledWith({
-      createdAtStart: startedAt,
-      eventTypes: 'listing/updated',
-    });
+    expect(integrationSdk.events.query).toHaveBeenCalledWith({ createdAtStart: startedAt });
+  });
+
+  // The page is shared with the other consumers and holds every event type.
+  it('takes only listing updates from the page and still moves past the rest', async () => {
+    const message = { attributes: { eventType: 'message/created', sequenceId: nextSequence++ } };
+    const events = [approval('listing-1'), message];
+    const { promise, db, notify } = run({ events });
+    const result = await promise;
+
+    expect(result).toMatchObject({ events: 1, approvals: 1 });
+    expect(notify.mock.calls).toEqual([['listing-1']]);
+    expect(db.saveEventCursor).toHaveBeenCalledWith(CURSOR_NAME, message.attributes.sequenceId);
   });
 
   it('moves the cursor to the last event read', async () => {

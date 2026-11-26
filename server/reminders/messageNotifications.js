@@ -30,9 +30,10 @@ const {
   sendReviewNotification,
 } = require('../api/send-notification');
 const { sendDealEmail, TRANSITION_LETTERS } = require('../api-util/dealEmails');
+const { createEventFeed } = require('./eventFeed');
 
 const CURSOR_NAME = 'message-notifications';
-const EVENT_TYPES = 'message/created,transaction/initiated,transaction/transitioned';
+const EVENT_TYPES = ['message/created', 'transaction/initiated', 'transaction/transitioned'];
 const PREVIEW_LENGTH = 100;
 // After an outage, hours-old news is no longer news.
 const MAX_AGE_MS = 6 * 60 * 60 * 1000;
@@ -430,7 +431,13 @@ const processPhotoWaits = async ({ integrationSdk, db, rootUrl, now, log }) => {
 /**
  * @returns {Promise<{events: number, notified: number, failed: number, fullPage: boolean}>}
  */
-const processMessageEvents = async ({ integrationSdk, db, log = console.log, now = Date.now() }) => {
+const processMessageEvents = async ({
+  integrationSdk,
+  db,
+  feed = createEventFeed(integrationSdk),
+  log = console.log,
+  now = Date.now(),
+}) => {
   const rootUrl = process.env.REACT_APP_MARKETPLACE_ROOT_URL || 'https://youdu.ae';
   const notifiedAfterPhotos = await processPhotoWaits({
     integrationSdk,
@@ -448,13 +455,13 @@ const processMessageEvents = async ({ integrationSdk, db, log = console.log, now
       ? { startAfterSequenceId: cursor.sequenceId }
       : { createdAtStart: new Date(cursor.updatedAt) };
 
-  const response = await integrationSdk.events.query({ ...position, eventTypes: EVENT_TYPES });
-  const events = response?.data?.data || [];
+  const page = await feed.read(position);
+  const events = page.events.filter(event => EVENT_TYPES.includes(event.attributes?.eventType));
   const result = {
     events: events.length,
     notified: notifiedAfterPhotos,
     failed: 0,
-    fullPage: false,
+    fullPage: page.fullPage,
   };
 
   for (const event of events) {
@@ -468,13 +475,10 @@ const processMessageEvents = async ({ integrationSdk, db, log = console.log, now
     }
   }
 
-  const last = events[events.length - 1];
+  const last = page.events[page.events.length - 1];
   if (last) {
     await db.saveEventCursor(CURSOR_NAME, last.attributes.sequenceId);
   }
-
-  const perPage = response?.data?.meta?.perPage;
-  result.fullPage = events.length > 0 && events.length === perPage;
   return result;
 };
 
