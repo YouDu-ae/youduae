@@ -123,6 +123,23 @@ describe('GET /api/listing-responses', () => {
     expect(body.data).toEqual([]);
   });
 
+  // The app's offers screen shows the whole comment; lists elsewhere keep the preview.
+  it('gives the whole offer comment next to the short preview', async () => {
+    const comment = `Здравствуйте! ${'Машина подходит по размерам? '.repeat(5)}`.trim();
+    const withComment = offer('tx-2', 'user-2', 'transition/inquire');
+    withComment.attributes.protectedData = { offer: { comment } };
+    mockTransactionsQuery.mockResolvedValue({
+      data: { data: [withComment], included: [specialist('user-2')] },
+    });
+    mockOwnListingsShow.mockResolvedValue(taskWith({ status: 'open' }));
+
+    const { body } = await call();
+
+    expect(comment.length).toBeGreaterThan(100);
+    expect(body.data[0].messageText).toBe(comment);
+    expect(body.data[0].messagePreview).toBe(`${comment.substring(0, 100)}...`);
+  });
+
   it('refuses a task the caller does not own', async () => {
     mockOwnListingsShow.mockRejectedValue(Object.assign(new Error('Not Found'), { status: 404 }));
 

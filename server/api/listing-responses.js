@@ -141,7 +141,7 @@ module.exports = async (req, res) => {
       const isVerified = resolveIsVerified(customer.attributes?.profile);
 
       // Last message as preview (matches chat UX — newest activity)
-      let messagePreview = '';
+      let messageText = '';
       let lastMessageAt = null;
       const messagesRef = tx.relationships?.messages?.data;
       if (messagesRef && messagesRef.length > 0) {
@@ -150,20 +150,19 @@ module.exports = async (req, res) => {
           item => item.type === 'message' && item.id.uuid === lastRef.id.uuid
         );
         if (lastMessage?.attributes?.content) {
-          messagePreview = lastMessage.attributes.content.substring(0, 100);
-          if (lastMessage.attributes.content.length > 100) {
-            messagePreview += '...';
-          }
+          messageText = lastMessage.attributes.content;
         }
         if (lastMessage?.attributes?.createdAt) {
           lastMessageAt = lastMessage.attributes.createdAt;
         }
       }
       // Offers no longer copy their comment into the chat.
-      if (!messagePreview) {
-        const comment = (tx.attributes?.protectedData?.offer?.comment || '').trim();
-        messagePreview = comment.length > 100 ? `${comment.substring(0, 100)}...` : comment;
+      if (!messageText) {
+        messageText = (tx.attributes?.protectedData?.offer?.comment || '').trim();
       }
+      // The app's offers screen shows messageText in full; lists keep the short preview.
+      const messagePreview =
+        messageText.length > 100 ? `${messageText.substring(0, 100)}...` : messageText;
 
       // Get offer price from protectedData.offer.price (this is where YouDu stores the offer price)
       let offerPrice = 0;
@@ -216,6 +215,7 @@ module.exports = async (req, res) => {
         completedTasks,
         offerPrice,
         messagePreview,
+        messageText,
         lastMessageAt,
         status,
         statusLabel,
