@@ -1,4 +1,4 @@
-import { apiBaseUrl } from '../../util/api';
+import { ownApiBaseUrl } from '../../util/api';
 
 // Блок необязательный: дольше этого сервер страницу не держит, задание
 // месяца тогда подтянет браузер.
@@ -58,7 +58,7 @@ export const loadData = (params, search, config) => (dispatch, getState) => {
     return Promise.resolve();
   }
 
-  const baseUrl = isServer ? apiBaseUrl(config?.marketplaceRootURL) : apiBaseUrl();
+  const baseUrl = ownApiBaseUrl(config);
   const signalMaybe = isServer ? { signal: AbortSignal.timeout(SERVER_FETCH_TIMEOUT_MS) } : {};
 
   return fetch(`${baseUrl}/api/task-of-the-month`, signalMaybe)

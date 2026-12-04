@@ -4,6 +4,10 @@ const { getRootURL } = require('./api-util/rootURL');
 
 const PREVENT_DATA_LOADING_IN_SSR = process.env.PREVENT_DATA_LOADING_IN_SSR === 'true';
 
+// Through the public address the server's own API calls would come back via
+// Cloudflare and count against the visitors' rate limits.
+const OWN_API_BASE_URL = process.env.PORT ? `http://127.0.0.1:${process.env.PORT}` : null;
+
 const extractHostedConfig = configAssets => {
   const configEntries = Object.entries(configAssets);
   return configEntries.reduce((collectedData, [name, content]) => {
@@ -39,7 +43,10 @@ exports.loadData = function(requestUrl, sdk, appInfo) {
   }
 
   const dataLoadingCalls = hostedConfigAsset => {
-    const config = mergeConfig(hostedConfigAsset, defaultConfig);
+    const config = {
+      ...mergeConfig(hostedConfigAsset, defaultConfig),
+      ownApiBaseUrl: OWN_API_BASE_URL,
+    };
     const matchedRoutes = matchPathname(pathname, routeConfiguration(config.layout));
     return matchedRoutes.reduce((calls, match) => {
       const { route, params } = match;

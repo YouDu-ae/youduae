@@ -1,4 +1,4 @@
-import { apiBaseUrl } from '../../util/api';
+import { ownApiBaseUrl } from '../../util/api';
 import { storableError } from '../../util/errors';
 import { SERVICE_CATEGORIES } from '../../config/serviceCategories';
 
@@ -105,8 +105,7 @@ export const loadData = (params, search, config) => (dispatch, getState) => {
 
   dispatch(fetchExecutorsRequest(categoryId));
 
-  // На сервере window недоступен, поэтому корень берём из конфигурации
-  const baseUrl = isServer ? apiBaseUrl(config?.marketplaceRootURL) : apiBaseUrl();
+  const baseUrl = ownApiBaseUrl(config);
   const signalMaybe = isServer ? { signal: AbortSignal.timeout(SERVER_FETCH_TIMEOUT_MS) } : {};
 
   return fetch(

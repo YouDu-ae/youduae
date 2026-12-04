@@ -4,36 +4,29 @@
  * Limits are deliberately generous: mobile carriers in the UAE put many users
  * behind a single NAT address, so a strict per-IP budget would lock out real
  * visitors before it stopped a bot. The goal here is to cap runaway clients and
- * scripted abuse, not to shape normal traffic.
+ * scripted abuse, not to shape normal traffic. The key is the visitor's address
+ * (clientAddress.js); the server's own calls during rendering are not counted.
  */
 
+const crypto = require('crypto');
 const rateLimit = require('express-rate-limit');
+const { clientIp, isLoopbackRequest } = require('./clientAddress');
 
 const MINUTE = 60 * 1000;
 
-/**
- * Heroku's router appends the originating client address to X-Forwarded-For,
- * so the last entry is the one value a client cannot spoof. The app sets
- * `trust proxy` permissively, which would otherwise make Express read the
- * left-most (client-supplied) entry.
- */
-const clientIp = req => {
-  const forwarded = req.headers['x-forwarded-for'];
-  if (typeof forwarded === 'string' && forwarded.length > 0) {
-    const parts = forwarded.split(',');
-    const last = parts[parts.length - 1].trim();
-    if (last) {
-      return last;
-    }
-  }
-  return req.ip || req.socket?.remoteAddress || 'unknown';
-};
+// Logs keep a short digest, not the visitor's address.
+const keyDigest = key =>
+  crypto
+    .createHash('sha256')
+    .update(String(key))
+    .digest('hex')
+    .slice(0, 8);
 
 const createLimiter = ({ windowMs, limit, message, skip }) =>
   rateLimit({
     windowMs,
     limit,
-    skip,
+    skip: req => isLoopbackRequest(req) || (skip ? skip(req) : false),
     keyGenerator: clientIp,
     standardHeaders: 'draft-7',
     legacyHeaders: false,
@@ -41,7 +34,7 @@ const createLimiter = ({ windowMs, limit, message, skip }) =>
     // permissive trust-proxy settings and IP fallbacks do not apply.
     validate: { trustProxy: false, keyGeneratorIpFallback: false, xForwardedForHeader: false },
     handler: (req, res) => {
-      console.warn(`🚫 Rate limit hit: ${clientIp(req)} ${req.method} ${req.originalUrl}`);
+      console.warn(`🚫 Rate limit hit: key ${keyDigest(clientIp(req))} ${req.method} ${req.baseUrl}${req.path}`);
       res.status(429).json({ error: message });
     },
   });
@@ -60,18 +53,19 @@ const apiLimiter = createLimiter({
 
 /**
  * Endpoints that fan out to several Sharetribe calls. These are cached, so a
- * legitimate visitor rarely reaches the upstream API at all.
+ * legitimate visitor rarely reaches the upstream API at all. Sized for several
+ * visitors sharing one carrier NAT address.
  */
 const expensiveLimiter = createLimiter({
   windowMs: 5 * MINUTE,
-  limit: 60,
+  limit: 120,
   message: 'Слишком много запросов к поиску. Подождите немного.',
 });
 
 /** Endpoints that write data, send messages, or cost money per call. */
 const writeLimiter = createLimiter({
   windowMs: 10 * MINUTE,
-  limit: 30,
+  limit: 60,
   message: 'Слишком много попыток. Подождите несколько минут.',
 });
 

@@ -19,6 +19,19 @@ export const apiBaseUrl = marketplaceRootURL => {
   return marketplaceRootURL ? marketplaceRootURL.replace(/\/$/, '') : `${window.location.origin}`;
 };
 
+/**
+ * Root for the app's own /api routes from a page's loadData. The browser uses
+ * the page's own address: CSP (connect-src 'self') blocks a page on
+ * www.youdu.ae from calling youdu.ae. The server calls itself over loopback
+ * (config.ownApiBaseUrl from server/dataLoader.js) and has no window.
+ */
+export const ownApiBaseUrl = config => {
+  if (typeof window !== 'undefined') {
+    return apiBaseUrl();
+  }
+  return config?.ownApiBaseUrl || apiBaseUrl(config?.marketplaceRootURL);
+};
+
 // Application type handlers for JS SDK.
 //
 // NOTE: keep in sync with `typeHandlers` in `server/api-util/sdk.js`

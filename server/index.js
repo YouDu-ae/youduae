@@ -47,6 +47,7 @@ const renderer = require('./renderer');
 const dataLoader = require('./dataLoader');
 const { generateCSPNonce, csp } = require('./csp');
 const sdkUtils = require('./api-util/sdk');
+const { isLoopbackRequest } = require('./api-util/clientAddress');
 const { startReminderTimer, stopReminderTimer } = require('./reminders/timer');
 const { startEventPoller, stopEventPoller } = require('./reminders/eventPoller');
 
@@ -145,7 +146,11 @@ if (cspEnabled) {
 // Read more: https://github.com/aredo/express-enforces-ssl
 //
 if (REDIRECT_SSL) {
-  app.use(enforceSsl());
+  const redirectToHttps = enforceSsl();
+  // Server-side rendering calls the app's own API over plain HTTP on loopback.
+  app.use((req, res, next) =>
+    isLoopbackRequest(req) ? next() : redirectToHttps(req, res, next)
+  );
 }
 
 // Set the TRUST_PROXY when running the app behind a reverse proxy.

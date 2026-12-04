@@ -1,6 +1,6 @@
 import { addMarketplaceEntities } from '../../ducks/marketplaceData.duck';
 import { fetchCurrentUser } from '../../ducks/user.duck';
-import { apiBaseUrl } from '../../util/api';
+import { ownApiBaseUrl } from '../../util/api';
 import { types as sdkTypes, createImageVariantConfig } from '../../util/sdkLoader';
 import { PROFILE_PAGE_PENDING_APPROVAL_VARIANT } from '../../util/urlHelpers';
 import { denormalisedResponseEntities } from '../../util/data';
@@ -296,8 +296,7 @@ export const queryCompletedWorks = (userId, config) => (dispatch, getState) => {
 
   dispatch(queryCompletedWorksRequest(id));
 
-  // На сервере window недоступен, поэтому корень берём из конфигурации
-  const baseUrl = isServer ? apiBaseUrl(config?.marketplaceRootURL) : apiBaseUrl();
+  const baseUrl = ownApiBaseUrl(config);
   const signalMaybe = isServer ? { signal: AbortSignal.timeout(SERVER_FETCH_TIMEOUT_MS) } : {};
 
   return fetch(

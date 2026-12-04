@@ -1,4 +1,4 @@
-import { apiBaseUrl } from '../../util/api';
+import { ownApiBaseUrl } from '../../util/api';
 import { storableError } from '../../util/errors';
 
 // ================ Action types ================ //
@@ -61,11 +61,7 @@ export const loadData = (params, search, config) => dispatch => {
   const { slug } = params;
   dispatch(fetchArticleRequest());
 
-  // На сервере window недоступен, поэтому корень берём из конфигурации. В браузере
-  // спрашиваем адрес самой страницы: CSP (connect-src 'self') не пустит запрос
-  // со страницы на www.youdu.ae к youdu.ae.
-  const isServer = typeof window === 'undefined';
-  const baseUrl = isServer ? apiBaseUrl(config?.marketplaceRootURL) : apiBaseUrl();
+  const baseUrl = ownApiBaseUrl(config);
 
   return fetch(`${baseUrl}/api/blog/articles/${slug}`)
     .then(response => {
