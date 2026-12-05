@@ -58,6 +58,7 @@ import {
   NamedRedirect,
   OrderPanel,
   LayoutSingleColumn,
+  PriceHint,
   ShareButton,
 } from '../../components';
 
@@ -71,6 +72,7 @@ import {
   setInitialValues,
   fetchTimeSlots,
   fetchTransactionLineItems,
+  updateListingPrice,
 } from './ListingPage.duck';
 
 import {
@@ -128,6 +130,7 @@ export const ListingPageComponent = props => {
     callSetInitialValues,
     onSendInquiry,
     onInitializeCardPaymentData,
+    onUpdateListingPrice,
     config,
     routeConfiguration,
     showOwnListingsOnly,
@@ -562,7 +565,43 @@ const isOnlyCustomer = !userRoles.customer && userRoles.provider; // Испол�
 
   {/* Список откликов — только владельцу, пока исполнитель не выбран и работа не завершена */}
   {isOwner && hasListing && !listingInProgress && !listingCompleted && (
-    <OfferList listingId={currentListing.id.uuid} isOwner publicData={publicData} />
+    <OfferList
+      listingId={currentListing.id.uuid}
+      isOwner
+      publicData={publicData}
+      noOffersHint={
+        isPublished && price?.currency === 'AED' ? (
+          <PriceHint
+            place="task"
+            category={publicData.categoryLevel1 || publicData.category}
+            subcategory={publicData.categoryLevel2}
+            price={price.amount / 100}
+            onApply={amount =>
+              onUpdateListingPrice({
+                listingId,
+                amount,
+                currency: price.currency,
+                config,
+                isOwn: isPendingApprovalVariant || isDraftVariant || showOwnListingsOnly,
+              })
+            }
+            otherPriceLink={
+              <NamedLink
+                name="EditListingPage"
+                params={{
+                  id: listingId.uuid,
+                  slug: listingSlug,
+                  type: LISTING_PAGE_PARAM_TYPE_EDIT,
+                  tab: 'pricing',
+                }}
+              >
+                {intl.formatMessage({ id: 'PriceHint.otherPrice' })}
+              </NamedLink>
+            }
+          />
+        ) : null
+      }
+    />
   )}
   
   {/* Если листинг в работе, показываем владельцу инфо */}
@@ -784,6 +823,7 @@ const mapDispatchToProps = dispatch => ({
   onInitializeCardPaymentData: () => dispatch(initializeCardPaymentData()),
   onFetchTimeSlots: (listingId, start, end, timeZone, options) =>
     dispatch(fetchTimeSlots(listingId, start, end, timeZone, options)), // for OrderPanel
+  onUpdateListingPrice: params => dispatch(updateListingPrice(params)),
 });
 
 // Note: it is important that the withRouter HOC is **outside** the

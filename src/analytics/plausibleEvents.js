@@ -149,3 +149,16 @@ export const trackVoiceTaskPublished = params => {
   trackPlausible('voice_task_published', sanitizeProps({ state: params?.state }));
 };
 
+// Подсказка цены: сколько раз цену назвали ниже обычной и сколько раз после этого
+// её подняли. place — 'wizard' (создание задания) или 'task' (страница своего задания).
+const priceHintProps = params =>
+  sanitizeProps({ place: params?.place, category: params?.category, basis: params?.basis });
+
+export const trackPriceHintWarning = params => {
+  trackPlausible('price_hint_warning', priceHintProps(params));
+};
+
+export const trackPriceHintApplied = params => {
+  trackPlausible('price_hint_applied', priceHintProps(params));
+};
+

@@ -8,6 +8,7 @@ import {
   PrimaryButton,
   SecondaryButton,
   CategorySpecialistsCard,
+  PriceHint,
   VoiceIntake,
 } from '../../components';
 import TopbarContainer from '../TopbarContainer/TopbarContainer';
@@ -664,6 +665,13 @@ const GuestListingWizard = () => {
                 step="10"
               />
               {errors.price && <div className={css.error}>{errors.price}</div>}
+              <PriceHint
+                place="wizard"
+                category={formData.category}
+                subcategory={formData.subcategory}
+                price={formData.price}
+                onApply={amount => handleFieldChange('price', String(amount))}
+              />
             </div>
 
             <div className={css.infoBox}>

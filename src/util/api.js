@@ -247,6 +247,19 @@ export const fetchAreaStats = ({ category, lat, lng }) => {
   });
 };
 
+// What specialists usually ask for a kind of task: { hint: { low, high, recommended,
+// median, basis, currency } }, or { hint: null } while the category has too few offers.
+// See `server/api/price-hint.js`.
+export const fetchPriceHint = ({ category, subcategory }) => {
+  const params = new URLSearchParams({ category });
+  if (subcategory) {
+    params.set('subcategory', subcategory);
+  }
+  return get(`/api/price-hint?${params.toString()}`, {
+    headers: { 'Content-Type': 'application/json' },
+  });
+};
+
 // Query offers (transactions) for a specific listing
 // This uses the backend to query transactions, avoiding auth issues on client
 export const queryOffers = listingId => {

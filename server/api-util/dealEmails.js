@@ -6,7 +6,8 @@
  * addresses and never catches up after verification. Most people who sign up
  * by e-mail never click the verification link, so without these letters they
  * learn about offers and replies only by opening the site. Verified addresses
- * are left to Sharetribe, so nobody gets the same news twice.
+ * are left to Sharetribe, so nobody gets the same news twice. The one exception
+ * is the price reminder (priceEmail): Sharetribe has nothing like it.
  *
  * Looks like the Sharetribe templates in ext/transaction-processes/.
  */
@@ -24,7 +25,7 @@ const escapeHtml = value =>
     .replace(/"/g, '&quot;')
     .replace(/'/g, '&#39;');
 
-const layout = ({ rootUrl, title, intro, cardLines, ctaLabel, ctaUrl }) => {
+const layout = ({ rootUrl, title, intro, cardLines, ctaLabel, ctaUrl, verifyNote = true }) => {
   const card = cardLines.filter(Boolean).join('');
   return `<!DOCTYPE html>
 <html lang="ru">
@@ -72,10 +73,14 @@ const layout = ({ rootUrl, title, intro, cardLines, ctaLabel, ctaUrl }) => {
           </td></tr>
           <tr><td style="padding:24px 32px 32px 32px;">
             <div style="border-top:1px solid #eeeeee;padding-top:20px;">
-              <p style="margin:0 0 10px 0;font-size:13px;line-height:20px;color:#6b7280;">
+              ${
+                verifyNote
+                  ? `<p style="margin:0 0 10px 0;font-size:13px;line-height:20px;color:#6b7280;">
                 Подтвердите email, чтобы получать все уведомления YouDu: письмо со ссылкой можно отправить ещё раз в
                 <a href="${rootUrl}/account/contact-details" style="color:#6b7280;">настройках аккаунта</a>.
-              </p>
+              </p>`
+                  : ''
+              }
               <p style="margin:0;font-size:12px;line-height:18px;color:#9ca3af;">
                 Вы получили это письмо, потому что пользуетесь YouDu.<br />
                 <a href="${rootUrl}" style="color:#9ca3af;">${rootUrl}</a>
@@ -246,7 +251,61 @@ const transitionEmail = ({ rootUrl, transition, recipientName, otherName, listin
   };
 };
 
-const BUILDERS = { offer: offerEmail, message: messageEmail, transition: transitionEmail };
+/**
+ * A task nobody answered, priced below what specialists usually ask. Sharetribe
+ * has no such letter, so it goes to verified addresses too.
+ *
+ * @param {Object} data
+ * @param {string} data.recipientName
+ * @param {string} data.listingTitle
+ * @param {string} data.price the task's price, e.g. "200 AED"
+ * @param {string} data.range what specialists usually ask, e.g. "500–1 100 AED"
+ * @param {string} data.recommended e.g. "500 AED"
+ * @param {string} data.listingUrl the task page, where the price is raised
+ * @param {boolean} data.emailVerified
+ */
+const priceEmail = ({
+  rootUrl,
+  recipientName,
+  listingTitle,
+  price,
+  range,
+  recommended,
+  listingUrl,
+  emailVerified,
+}) => {
+  const greeting = recipientName ? `Здравствуйте, ${escapeHtml(recipientName)}!` : 'Здравствуйте!';
+  const advice = `Рекомендованная цена — от ${recommended}, чтобы мастера были заинтересованы качественно выполнить ваш запрос.`;
+  return {
+    subject: `Откликов на «${listingTitle}» пока нет`,
+    html: layout({
+      rootUrl,
+      title: 'Откликов пока нет',
+      intro: `${greeting} Мастера пока не откликнулись на задание «${escapeHtml(listingTitle)}».`,
+      cardLines: [
+        cardLine(`Цена в задании: <strong>${escapeHtml(price)}</strong>`),
+        cardLine(`Обычно мастера предлагают за такие задания: <strong>${escapeHtml(range)}</strong>`),
+        cardLine(escapeHtml(advice), 'margin:0;font-size:15px;line-height:22px;color:#4b5563;'),
+      ],
+      ctaLabel: `Поставить ${recommended}`,
+      ctaUrl: listingUrl,
+      verifyNote: emailVerified === false,
+    }),
+    text: [
+      `Мастера пока не откликнулись на задание «${listingTitle}».`,
+      `Цена в задании: ${price}. Обычно мастера предлагают за такие задания: ${range}.`,
+      advice,
+      `Изменить цену: ${listingUrl}`,
+    ].join('\n\n'),
+  };
+};
+
+const BUILDERS = {
+  offer: offerEmail,
+  message: messageEmail,
+  transition: transitionEmail,
+  price: priceEmail,
+};
 
 /**
  * @param {'offer'|'message'|'transition'} kind
@@ -271,4 +330,11 @@ const sendDealEmail = async (kind, to, data) => {
   return true;
 };
 
-module.exports = { sendDealEmail, offerEmail, messageEmail, transitionEmail, TRANSITION_LETTERS };
+module.exports = {
+  sendDealEmail,
+  offerEmail,
+  messageEmail,
+  transitionEmail,
+  priceEmail,
+  TRANSITION_LETTERS,
+};

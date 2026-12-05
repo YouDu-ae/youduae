@@ -22,6 +22,13 @@ const config = {
   digestMinAgeHours: numberFromEnv('REMINDER_DIGEST_MIN_HOURS', 24),
   digestMaxAgeDays: numberFromEnv('REMINDER_DIGEST_MAX_DAYS', 14),
   digestMaxTasks: numberFromEnv('REMINDER_DIGEST_MAX_TASKS', 5),
+  lowPriceEnabled: process.env.REMINDER_LOW_PRICE_ENABLED !== 'false',
+  // Three in four first offers arrive within three hours of a task going out.
+  lowPriceAfterHours: numberFromEnv('REMINDER_LOW_PRICE_HOURS', 3),
+  lowPriceMaxAgeDays: numberFromEnv('REMINDER_LOW_PRICE_MAX_DAYS', 3),
+  // The app can raise a published task's price only from 1.0.4; until then a
+  // push would open a screen with nothing to do, so the reminder is e-mailed.
+  lowPricePush: process.env.REMINDER_LOW_PRICE_PUSH === 'true',
   // Inclusive start, exclusive end, in marketplace local time.
   sendFromHour: numberFromEnv('REMINDER_SEND_FROM_HOUR', 9),
   sendUntilHour: numberFromEnv('REMINDER_SEND_UNTIL_HOUR', 21),

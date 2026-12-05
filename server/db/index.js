@@ -1535,6 +1535,53 @@ const saveMarketplaceSnapshots = async rows => {
 };
 
 /**
+ * Specialists' offer prices per category and per subcategory, from the context
+ * views. Offers older than a year are left out: prices drift.
+ *
+ * @returns {Promise<Array<{ level: 'category'|'subcategory', category: string,
+ *   subcategory: string|null, offers: number, tasks: number, specialists: number,
+ *   p25: number, p50: number, p75: number }>>}
+ */
+const getOfferPriceStats = async () => {
+  const result = await pool.query(`
+    SELECT
+      l.category,
+      l.subcategory,
+      GROUPING(l.subcategory) = 0 AS by_subcategory,
+      COUNT(*) AS offers,
+      COUNT(DISTINCT t.listing_id) AS tasks,
+      COUNT(DISTINCT t.specialist_id) AS specialists,
+      percentile_cont(0.25) WITHIN GROUP (ORDER BY t.offer_price) AS p25,
+      percentile_cont(0.5) WITHIN GROUP (ORDER BY t.offer_price) AS p50,
+      percentile_cont(0.75) WITHIN GROUP (ORDER BY t.offer_price) AS p75
+    FROM ctx_transactions t
+    JOIN ctx_listings l ON l.listing_id = t.listing_id
+    WHERE NOT l.deleted
+      AND l.category IS NOT NULL
+      AND t.offer_price > 0
+      AND COALESCE(t.currency, 'AED') = 'AED'
+      AND t.offered_at > NOW() - INTERVAL '365 days'
+    GROUP BY GROUPING SETS ((l.category), (l.category, l.subcategory))
+  `);
+  return (
+    result.rows
+      // Tasks without a subcategory form a group of their own; it is not a subcategory.
+      .filter(row => !row.by_subcategory || row.subcategory)
+      .map(row => ({
+        level: row.by_subcategory ? 'subcategory' : 'category',
+        category: row.category,
+        subcategory: row.by_subcategory ? row.subcategory : null,
+        offers: Number(row.offers),
+        tasks: Number(row.tasks),
+        specialists: Number(row.specialists),
+        p25: Number(row.p25),
+        p50: Number(row.p50),
+        p75: Number(row.p75),
+      }))
+  );
+};
+
+/**
  * Records a deletion request. Returns true only the first time, so a repeated
  * tap does not alert the operator twice.
  */
@@ -1744,6 +1791,8 @@ module.exports = {
   archiveMarketplaceEvents,
   getLastIncomingMessageTimes,
   saveMarketplaceSnapshots,
+  // Price hints
+  getOfferPriceStats,
   // Account deletion
   recordDeletionRequest,
   completeDeletionRequest,

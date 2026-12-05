@@ -9,10 +9,12 @@
 const { config, isQuietHour, marketplaceHour } = require('./context');
 const { runUnansweredOffers } = require('./unansweredOffers');
 const { runSpecialistDigest } = require('./specialistDigest');
+const { runLowPriceTasks } = require('./lowPriceTasks');
 
 const JOBS = [
   { name: 'unanswered_offers', run: runUnansweredOffers },
   { name: 'specialist_digest', run: runSpecialistDigest },
+  { name: 'low_price_tasks', run: runLowPriceTasks },
 ];
 
 const runReminders = async ({ dryRun = false, force = false, log = console.log } = {}) => {

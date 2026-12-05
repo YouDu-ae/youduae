@@ -26,7 +26,7 @@ import { getProcess, isBookingProcessAlias } from '../../transactions/transactio
 import { fetchCurrentUser, fetchCurrentUserHasOrdersSuccess } from '../../ducks/user.duck';
 import { trackOfferSubmitted } from '../../analytics/plausibleEvents';
 
-const { UUID } = sdkTypes;
+const { UUID, Money } = sdkTypes;
 const MINUTE_IN_MS = 1000 * 60;
 
 // Day-based time slots queries are cached for 1 minute.
@@ -344,6 +344,20 @@ export const showListing = (listingId, config, isOwn = false) => (dispatch, getS
       dispatch(showListingError(storableError(e)));
     });
 };
+
+/**
+ * Автор поднимает цену своего опубликованного задания из подсказки цены.
+ * Sharetribe не возвращает опубликованное задание на модерацию после правки.
+ * Ошибка уходит вызывающему: подсказка сама показывает, что цену изменить не удалось.
+ */
+export const updateListingPrice = ({ listingId, amount, currency, config, isOwn = false }) => (
+  dispatch,
+  getState,
+  sdk
+) =>
+  sdk.ownListings
+    .update({ id: listingId, price: new Money(Math.round(amount * 100), currency) })
+    .then(() => dispatch(showListing(listingId, config, isOwn)));
 
 export const fetchReviews = listingId => (dispatch, getState, sdk) => {
   dispatch(fetchReviewsRequest());

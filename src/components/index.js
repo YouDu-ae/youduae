@@ -127,6 +127,7 @@ export { default as UserNav } from './UserNav/UserNav';
 
 export { default as Avatar, AvatarSmall, AvatarMedium, AvatarLarge } from './Avatar/Avatar';
 export { default as CategorySpecialistsCard } from './CategorySpecialistsCard/CategorySpecialistsCard';
+export { default as PriceHint } from './PriceHint/PriceHint';
 export { default as VoiceIntake } from './VoiceIntake/VoiceIntake';
 export { default as CustomExtendedDataField } from './CustomExtendedDataField/CustomExtendedDataField';
 export { default as ServiceCategorySelector } from './ServiceCategorySelector/ServiceCategorySelector';

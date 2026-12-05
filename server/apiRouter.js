@@ -34,6 +34,7 @@ const searchExecutors = require('./api/search-executors');
 const specialistProfile = require('./api/specialist-profile');
 const categorySpecialists = require('./api/category-specialists');
 const areaStats = require('./api/area-stats');
+const priceHint = require('./api/price-hint');
 const createMyExecutorProfile = require('./api/create-my-executor-profile');
 const addPortfolioItem = require('./api/add-portfolio-item');
 const userCompletedTransactions = require('./api/user-completed-transactions');
@@ -144,6 +145,8 @@ router.get('/category-specialists', categorySpecialists);
 // Same reasoning as /landing-reviews: heavily cached, called by everyone filling
 // in a task, so the router-wide apiLimiter is the right ceiling here.
 router.get('/area-stats', areaStats);
+// Same reasoning: cached on the server for an hour and asked by every task wizard.
+router.get('/price-hint', priceHint);
 router.post('/create-my-executor-profile', createMyExecutorProfile);
 router.post('/add-portfolio-item', addPortfolioItem);
 router.get('/user-completed-transactions', expensiveLimiter, userCompletedTransactions);

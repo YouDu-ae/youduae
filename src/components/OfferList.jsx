@@ -74,7 +74,7 @@ const attachProfileImage = (user, included) => {
  * Список откликов по объявлению (видит только владелец листинга).
  * Показывает цену/комментарий и позволяет выбрать исполнителя.
  */
-export default function OfferList({ listingId, isOwner, publicData = {} }) {
+export default function OfferList({ listingId, isOwner, publicData = {}, noOffersHint = null }) {
   const intl = useIntl();
   const [loading, setLoading] = useState(true);
   const [offers, setOffers] = useState([]);
@@ -297,6 +297,7 @@ export default function OfferList({ listingId, isOwner, publicData = {} }) {
     return (
       <div>
         <FormattedMessage id="OfferList.noOffers" />
+        {noOffersHint}
       </div>
     );
 
@@ -608,4 +609,6 @@ OfferList.propTypes = {
   listingId: PropTypes.string.isRequired,
   isOwner: PropTypes.bool,
   publicData: PropTypes.object,
+  // Показывается под «Пока нет откликов», например подсказка цены.
+  noOffersHint: PropTypes.node,
 };
