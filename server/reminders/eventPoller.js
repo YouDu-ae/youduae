@@ -18,6 +18,7 @@ const { processDeletionEvents } = require('./accountDeletions');
 const { processArchiveEvents } = require('./eventArchive');
 const { processCompletionEvents } = require('./listingCompletions');
 const { processMessageEvents } = require('./messageNotifications');
+const { sendOperatorAlert } = require('../api-util/operatorAlert');
 
 // Every read is billed, and chat and review pushes wait for the next one.
 // Sharetribe asks integrations that need a quick reaction not to poll more
@@ -29,6 +30,13 @@ const STARTUP_DELAY_MS = 20 * 1000;
 
 // A backlog after downtime is drained in one tick, but never unboundedly.
 const MAX_PAGES_PER_TICK = 10;
+
+// Nothing on the site shows that notifications stopped going out, so a watch
+// tells the operator. A poll still running after this long is stuck, not slow,
+const STUCK_AFTER_MS = 10 * 60 * 1000;
+// and failing this long without one good poll is an outage, not a blip.
+const FAILING_AFTER_MS = 15 * 60 * 1000;
+const WATCH_INTERVAL_MS = 5 * 60 * 1000;
 
 const buildConsumers = integrationSdk =>
   [
@@ -85,10 +93,54 @@ const drain = async (consumer, feed) => {
       }
       if (!result.fullPage) break;
     }
+    consumer.failingSince = null;
   } catch (error) {
     // A broken consumer must never take the web server down with it.
+    consumer.failingSince = consumer.failingSince || Date.now();
+    consumer.lastError = error.message;
     console.error(`[${consumer.name}] сбой опроса:`, error.message);
   }
+};
+
+const minutesSince = (time, now) => Math.round((now - time) / 60000);
+
+const problemsOf = (lanes, consumers, now) => [
+  ...lanes
+    .filter(lane => lane.running && now - lane.startedAt >= STUCK_AFTER_MS)
+    .map(
+      lane =>
+        `опрос (${lane.consumers.map(consumer => consumer.name).join(', ')}) не завершается ${minutesSince(
+          lane.startedAt,
+          now
+        )} мин`
+    ),
+  ...consumers
+    .filter(consumer => consumer.failingSince && now - consumer.failingSince >= FAILING_AFTER_MS)
+    .map(
+      consumer =>
+        `${consumer.name} падает ${minutesSince(consumer.failingSince, now)} мин: ${consumer.lastError}`
+    ),
+];
+
+/** One message when polling breaks down and one when it works again, not one every check. */
+const watch = (lanes, consumers) => {
+  let alerted = false;
+
+  return async () => {
+    const problems = problemsOf(lanes, consumers, Date.now());
+    if (problems.length > 0 && !alerted) {
+      alerted = true;
+      console.error('[events] сторож:', problems.join('; '));
+      await sendOperatorAlert(
+        `⚠️ YouDu: обработка событий Sharetribe остановилась — ${problems.join('; ')}. ` +
+          'Пока это так, не уходят уведомления об откликах и сообщениях. Обычно помогает перезапуск сервера.'
+      );
+    } else if (problems.length === 0 && alerted) {
+      alerted = false;
+      console.log('[events] сторож: обработка событий снова идёт');
+      await sendOperatorAlert('✅ YouDu: обработка событий Sharetribe снова идёт.');
+    }
+  };
 };
 
 /**
@@ -104,6 +156,7 @@ const startPolling = (integrationSdk, consumers) => {
 
   const runLane = async (lane, feed) => {
     lane.running = true;
+    lane.startedAt = Date.now();
     try {
       for (const consumer of lane.consumers) {
         await drain(consumer, feed);
@@ -125,6 +178,7 @@ const startPolling = (integrationSdk, consumers) => {
       timers.push(setInterval(tick, POLL_INTERVAL_MS));
     }, STARTUP_DELAY_MS)
   );
+  timers.push(setInterval(watch(lanes, consumers), WATCH_INTERVAL_MS));
 };
 
 const startEventPoller = () => {

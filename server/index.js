@@ -50,6 +50,7 @@ const sdkUtils = require('./api-util/sdk');
 const { isLoopbackRequest } = require('./api-util/clientAddress');
 const { startReminderTimer, stopReminderTimer } = require('./reminders/timer');
 const { startEventPoller, stopEventPoller } = require('./reminders/eventPoller');
+const { startBackgroundJobs, stopBackgroundJobs } = require('./reminders/backgroundJobs');
 
 const buildPath = path.resolve(__dirname, '..', 'build');
 const dev = process.env.REACT_APP_ENV === 'development';
@@ -357,27 +358,21 @@ if (cspEnabled) {
   });
 }
 
-const server = app.listen(PORT, async () => {
+const server = app.listen(PORT, () => {
   const mode = dev ? 'development' : 'production';
   console.log(`Listening to port ${PORT} in ${mode} mode`);
   if (dev) {
     console.log(`Open http://localhost:${PORT}/ and start hacking!`);
   }
   
-  // Initialize database if DATABASE_URL is set
   if (process.env.DATABASE_URL) {
-    try {
-      const db = require('./db');
-      await db.initDatabase();
-      console.log('Database initialized successfully');
-
-      // Only after the schema exists: the sweep writes to reminder_log and the
-      // event poller keeps its place in event_cursors.
-      startReminderTimer();
-      startEventPoller();
-    } catch (error) {
-      console.error('Failed to initialize database:', error);
-    }
+    const db = require('./db');
+    // Only after the schema exists: the sweep writes to reminder_log and the
+    // event poller keeps its place in event_cursors.
+    startBackgroundJobs({
+      initDatabase: db.initDatabase,
+      start: [startReminderTimer, startEventPoller],
+    });
   }
 });
 
@@ -386,6 +381,7 @@ const server = app.listen(PORT, async () => {
 ['SIGINT', 'SIGTERM'].forEach(signal => {
   process.on(signal, () => {
     console.log('Shutting down...');
+    stopBackgroundJobs();
     stopReminderTimer();
     stopEventPoller();
     server.close(() => {
