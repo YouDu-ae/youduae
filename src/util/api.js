@@ -230,6 +230,14 @@ export const fetchCategorySpecialists = () => {
   });
 };
 
+// A task prepared outside the site, such as by the YouDu plugin in ChatGPT,
+// under the token from its link. See `server/api/task-link-draft.js`.
+export const fetchTaskLinkDraft = token => {
+  return get(`/api/task-drafts/${encodeURIComponent(token)}`, {
+    headers: { 'Content-Type': 'application/json' },
+  });
+};
+
 // Completed-order counts for a category, city-wide and for one district.
 //
 // Coordinates are optional: without them only the city figure comes back. Cells

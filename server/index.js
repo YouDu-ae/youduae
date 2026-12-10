@@ -37,6 +37,7 @@ const passport = require('passport');
 
 const auth = require('./auth');
 const apiRouter = require('./apiRouter');
+const { createMcpRouter } = require('./mcp/route');
 const wellKnownRouter = require('./wellKnownRouter');
 const webmanifestResourceRoute = require('./resources/webmanifest');
 const robotsTxtRoute = require('./resources/robotsTxt');
@@ -227,6 +228,10 @@ if (!dev) {
 // We use passport to enable authenticating with
 // a 3rd party identity provider (e.g. Facebook or Google)
 app.use(passport.initialize());
+
+// The YouDu plugin in ChatGPT. Mounted before the site-wide parsers below,
+// it reads its small JSON bodies with a limit of its own.
+app.use('/mcp', createMcpRouter());
 
 // Guest listing creation sends up to 8 client-compressed photos as base64 in
 // one JSON request. Compressed photos are a few hundred KB each, so 12MB leaves

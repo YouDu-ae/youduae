@@ -199,6 +199,20 @@ const initDatabase = async () => {
         ADD COLUMN IF NOT EXISTS filled_fields TEXT[] NOT NULL DEFAULT '{}',
         ADD COLUMN IF NOT EXISTS last_tool_at TIMESTAMP;
 
+      -- Tasks prepared outside the site, such as by the ChatGPT plugin. The
+      -- token in the link opens the task wizard filled in; nothing is
+      -- published until the person publishes it there.
+      CREATE TABLE IF NOT EXISTS task_link_drafts (
+        token VARCHAR(64) PRIMARY KEY,
+        source VARCHAR(30) NOT NULL,
+        fields JSONB NOT NULL,
+        created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+        opened_at TIMESTAMP
+      );
+
+      CREATE INDEX IF NOT EXISTS idx_task_link_drafts_created
+        ON task_link_drafts (created_at);
+
       -- Where each consumer of Sharetribe events stopped reading. Events are
       -- strictly ordered by sequence_id, so resuming after the stored value
       -- neither skips nor repeats one across restarts. A NULL sequence_id means
@@ -1535,6 +1549,86 @@ const saveMarketplaceSnapshots = async rows => {
 };
 
 /**
+ * Specialists' offer prices per category and per subcategory, from the context
+ * views. Offers older than a year are left out: prices drift.
+ *
+ * @returns {Promise<Array<{ level: 'category'|'subcategory', category: string,
+ *   subcategory: string|null, offers: number, tasks: number, specialists: number,
+ *   p25: number, p50: number, p75: number }>>}
+ */
+const getOfferPriceStats = async () => {
+  const result = await pool.query(`
+    SELECT
+      l.category,
+      l.subcategory,
+      GROUPING(l.subcategory) = 0 AS by_subcategory,
+      COUNT(*) AS offers,
+      COUNT(DISTINCT t.listing_id) AS tasks,
+      COUNT(DISTINCT t.specialist_id) AS specialists,
+      percentile_cont(0.25) WITHIN GROUP (ORDER BY t.offer_price) AS p25,
+      percentile_cont(0.5) WITHIN GROUP (ORDER BY t.offer_price) AS p50,
+      percentile_cont(0.75) WITHIN GROUP (ORDER BY t.offer_price) AS p75
+    FROM ctx_transactions t
+    JOIN ctx_listings l ON l.listing_id = t.listing_id
+    WHERE NOT l.deleted
+      AND l.category IS NOT NULL
+      AND t.offer_price > 0
+      AND COALESCE(t.currency, 'AED') = 'AED'
+      AND t.offered_at > NOW() - INTERVAL '365 days'
+    GROUP BY GROUPING SETS ((l.category), (l.category, l.subcategory))
+  `);
+  return (
+    result.rows
+      // Tasks without a subcategory form a group of their own; it is not a subcategory.
+      .filter(row => !row.by_subcategory || row.subcategory)
+      .map(row => ({
+        level: row.by_subcategory ? 'subcategory' : 'category',
+        category: row.category,
+        subcategory: row.by_subcategory ? row.subcategory : null,
+        offers: Number(row.offers),
+        tasks: Number(row.tasks),
+        specialists: Number(row.specialists),
+        p25: Number(row.p25),
+        p50: Number(row.p50),
+        p75: Number(row.p75),
+      }))
+  );
+};
+
+// A link prepared in ChatGPT is meant for the next few days, not for later.
+const TASK_LINK_DRAFT_DAYS = 14;
+
+/**
+ * Saves the fields of a task prepared outside the site under the link's token.
+ * Drafts past their days are dropped on the way, so the table stays small.
+ */
+const saveTaskLinkDraft = async ({ token, source, fields }) => {
+  await pool.query(
+    `DELETE FROM task_link_drafts WHERE created_at < NOW() - make_interval(days => $1)`,
+    [TASK_LINK_DRAFT_DAYS]
+  );
+  await pool.query(
+    'INSERT INTO task_link_drafts (token, source, fields) VALUES ($1, $2, $3)',
+    [token, source, JSON.stringify(fields)]
+  );
+};
+
+/**
+ * The fields behind a link's token, or null once the link has expired. The
+ * first opening is kept, to see how many prepared tasks reach the wizard.
+ */
+const openTaskLinkDraft = async token => {
+  const result = await pool.query(
+    `UPDATE task_link_drafts
+        SET opened_at = COALESCE(opened_at, CURRENT_TIMESTAMP)
+      WHERE token = $1 AND created_at >= NOW() - make_interval(days => $2)
+      RETURNING fields`,
+    [token, TASK_LINK_DRAFT_DAYS]
+  );
+  return result.rows[0]?.fields || null;
+};
+
+/**
  * Records a deletion request. Returns true only the first time, so a repeated
  * tap does not alert the operator twice.
  */
@@ -1744,6 +1838,12 @@ module.exports = {
   archiveMarketplaceEvents,
   getLastIncomingMessageTimes,
   saveMarketplaceSnapshots,
+  // Price hints
+  getOfferPriceStats,
+  // Tasks prepared by link
+  TASK_LINK_DRAFT_DAYS,
+  saveTaskLinkDraft,
+  openTaskLinkDraft,
   // Account deletion
   recordDeletionRequest,
   completeDeletionRequest,

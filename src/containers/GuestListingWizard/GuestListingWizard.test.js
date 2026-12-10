@@ -1,7 +1,9 @@
 import React from 'react';
 import '@testing-library/jest-dom';
+import { MemoryRouter } from 'react-router-dom';
 
 import { renderWithProviders as render, testingLibrary } from '../../util/testHelpers';
+import { fetchTaskLinkDraft } from '../../util/api';
 
 import GuestListingWizard from './GuestListingWizard';
 
@@ -54,10 +56,18 @@ jest.mock('../../components/LocationAutocompleteInput/LocationAutocompleteInputI
   null
 );
 
+// What the wizard finds saved in the browser from an earlier visit.
+const mockStorage = { saved: null };
+
 jest.mock('../../util/guestListingStorage', () => ({
-  getGuestListingData: async () => null,
+  getGuestListingData: async () => mockStorage.saved,
   saveGuestListingData: async () => {},
   saveImagesToStorage: async () => [],
+}));
+
+jest.mock('../../util/api', () => ({
+  ...jest.requireActual('../../util/api'),
+  fetchTaskLinkDraft: jest.fn(),
 }));
 
 const mockConfig = {
@@ -111,6 +121,7 @@ describe('GuestListingWizard with the voice assistant', () => {
     mockIntake.props = null;
     mockIntake.mounts = 0;
     mockIntake.unmounts = 0;
+    mockStorage.saved = null;
   });
 
   // «Далее» used to end the conversation without a word: the assistant lived
@@ -198,5 +209,80 @@ describe('GuestListingWizard with the voice assistant', () => {
 
     voiceFills({ category: 'cleaning' });
     expect(mockIntake.props.currentFields.subcategory).toBe('');
+  });
+});
+
+describe('GuestListingWizard opened from a task prepared in ChatGPT', () => {
+  const prepared = {
+    title: 'Почистить кондиционер',
+    description: 'Два сплит-системы в квартире, капает вода из внутреннего блока.',
+    category: 'repairs_main',
+    subcategory: 'electric_work',
+    deadline: 'week',
+    price: 350,
+  };
+
+  const renderFromLink = async () => {
+    render(
+      <MemoryRouter initialEntries={['/l/new?draft=tok_123456789012345']}>
+        <GuestListingWizard />
+      </MemoryRouter>,
+      { initialState: signedIn }
+    );
+    await waitFor(() => expect(fetchTaskLinkDraft).toHaveBeenCalledWith('tok_123456789012345'));
+    // Lets the saved form and the draft land before the test looks at the form.
+    await act(async () => {});
+  };
+
+  beforeEach(() => {
+    mockIntake.props = null;
+    mockStorage.saved = null;
+    fetchTaskLinkDraft.mockReset();
+    fetchTaskLinkDraft.mockResolvedValue({ fields: prepared });
+  });
+
+  it('fills the form with the prepared task', async () => {
+    await renderFromLink();
+
+    expect(
+      await screen.findByDisplayValue('Почистить кондиционер')
+    ).toBeInTheDocument();
+    expect(mockIntake.props.currentFields).toMatchObject({
+      description: prepared.description,
+      category: 'repairs_main',
+      subcategory: 'electric_work',
+      deadline: 'week',
+      price: 350,
+    });
+  });
+
+  // The prepared task is a new one; an unfinished task's address and photos
+  // would end up on it otherwise.
+  it('does not mix it with an unfinished task saved earlier', async () => {
+    mockStorage.saved = {
+      title: 'Старое задание про уборку',
+      description: 'Генеральная уборка квартиры после ремонта.',
+      category: 'cleaning',
+      location: { selectedPlace: { address: 'Dubai Marina' } },
+      images: ['photo-1'],
+    };
+    await renderFromLink();
+
+    expect(await screen.findByDisplayValue('Почистить кондиционер')).toBeInTheDocument();
+    expect(mockIntake.props.currentFields.address).toBeUndefined();
+  });
+
+  it('keeps the person’s edits when the same link is opened again', async () => {
+    mockStorage.saved = { ...prepared, title: 'Почистить два кондиционера', linkDraftToken: 'tok_123456789012345' };
+    await renderFromLink();
+
+    expect(await screen.findByDisplayValue('Почистить два кондиционера')).toBeInTheDocument();
+  });
+
+  it('opens the empty form when the link has expired', async () => {
+    fetchTaskLinkDraft.mockRejectedValue(new Error('Draft not found'));
+    await renderFromLink();
+
+    await waitFor(() => expect(mockIntake.props.currentFields.title).toBe(''));
   });
 });

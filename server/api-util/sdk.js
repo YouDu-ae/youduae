@@ -130,6 +130,28 @@ exports.getSdk = (req, res) => {
   );
 };
 
+let anonymousSdk = null;
+
+// For calls that have no visitor behind them, such as the ChatGPT plugin:
+// public data only, and no cookies to read or write.
+exports.getAnonymousSdk = () => {
+  if (!anonymousSdk) {
+    anonymousSdk = getSDKProxy(
+      sharetribeSdk.createInstance({
+        transitVerbose: TRANSIT_VERBOSE,
+        clientId: CLIENT_ID,
+        httpAgent,
+        httpsAgent,
+        tokenStore: sharetribeSdk.tokenStore.memoryStore(),
+        typeHandlers,
+        ...baseUrlMaybe,
+        ...assetCdnBaseUrlMaybe,
+      })
+    );
+  }
+  return anonymousSdk;
+};
+
 // Trusted token is powerful, it should not be passed away from the server.
 exports.getTrustedSdk = req => {
   const userToken = getUserToken(req);

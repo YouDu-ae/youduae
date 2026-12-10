@@ -72,6 +72,27 @@ describe('GET /api/search-executors', () => {
     expect(mockFetchReputation).toHaveBeenCalledWith('anna', 'specialist');
   });
 
+  it('leaves out banned and deleted accounts', async () => {
+    const banned = user('ban', ['repair']);
+    banned.attributes.banned = true;
+    const deleted = user('gone', ['repair']);
+    deleted.attributes.deleted = true;
+    mockUsersQuery.mockResolvedValue({
+      data: { data: [user('anna', ['repair']), banned, deleted], included: [], meta: { totalPages: 1 } },
+    });
+
+    const { data } = await call(handler, 'repair');
+
+    expect(data.map(executor => executor.id)).toEqual(['anna']);
+  });
+
+  it('gives the ChatGPT plugin the same list as the site', async () => {
+    const fromSite = await call(handler, 'repair');
+    const forPlugin = await handler.getExecutors('repair');
+
+    expect(forPlugin).toEqual(fromSite);
+  });
+
   it('reads the users once for every category', async () => {
     await call(handler, 'repair');
     const { data } = await call(handler, 'cleaning');

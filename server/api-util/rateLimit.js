@@ -93,8 +93,19 @@ const voiceToolLimiter = createLimiter({
   message: 'Слишком много запросов голосового помощника.',
 });
 
+/**
+ * The ChatGPT plugin. Every ChatGPT user reaches us from OpenAI's few
+ * addresses, so this caps a looping client rather than one person.
+ */
+const mcpLimiter = createLimiter({
+  windowMs: 5 * MINUTE,
+  limit: 600,
+  message: 'Too many requests to the YouDu plugin. Try again in a few minutes.',
+});
+
 module.exports = {
   apiLimiter,
+  mcpLimiter,
   expensiveLimiter,
   writeLimiter,
   placesLimiter,

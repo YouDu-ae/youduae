@@ -113,6 +113,7 @@ const fetchExecutors = async category => {
   const { items: users, included } = await usersCache.get('all', loadUsers);
 
   const filteredUsers = users.filter(user => {
+    if (user.attributes?.banned || user.attributes?.deleted) return false;
     const serviceCategories = user.attributes?.profile?.publicData?.serviceCategories;
     return Array.isArray(serviceCategories) && serviceCategories.includes(category);
   });
@@ -134,6 +135,9 @@ const fetchExecutors = async category => {
   };
 };
 
+/** Specialists of a category, best first. The site's catalog and the ChatGPT plugin share it. */
+const getExecutors = category => executorsCache.get(category, () => fetchExecutors(category));
+
 module.exports = (req, res) => {
   const { category } = req.query;
 
@@ -145,8 +149,7 @@ module.exports = (req, res) => {
     return res.status(500).json({ error: 'Integration API credentials not configured' });
   }
 
-  executorsCache
-    .get(category, () => fetchExecutors(category))
+  getExecutors(category)
     .then(payload => {
       res.set('Cache-Control', `public, max-age=${CACHE_TTL_MS / 1000}`);
       res.status(200).json(payload);
@@ -168,3 +171,5 @@ module.exports = (req, res) => {
       });
     });
 };
+
+module.exports.getExecutors = getExecutors;

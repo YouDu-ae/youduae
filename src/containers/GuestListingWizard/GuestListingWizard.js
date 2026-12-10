@@ -19,6 +19,7 @@ import {
 } from '../../util/guestListingStorage';
 import LocationAutocompleteInputImpl from '../../components/LocationAutocompleteInput/LocationAutocompleteInputImpl';
 import { parse } from '../../util/urlHelpers';
+import { fetchTaskLinkDraft } from '../../util/api';
 
 import css from './GuestListingWizard.module.css';
 
@@ -168,6 +169,7 @@ const GuestListingWizard = () => {
           price: savedData.price || '',
           images: savedData.images || [],
           voiceSessionId: savedData.voiceSessionId || '',
+          linkDraftToken: savedData.linkDraftToken || '',
         });
 
         // Если есть сохраненная категория, загружаем подкатегории
@@ -188,18 +190,50 @@ const GuestListingWizard = () => {
       setDraftLoaded(true);
     };
 
-    getGuestListingData()
-      .then(savedData => {
-        if (!cancelled) {
-          applySavedData(savedData);
-        }
-      })
-      .catch(error => {
-        console.error('Не удалось прочитать черновик задания:', error);
-        if (!cancelled) {
-          applySavedData(null);
-        }
+    // A task prepared in ChatGPT is a new task: it replaces an unfinished one
+    // rather than borrowing its address and photos. linkDraftToken marks it as
+    // applied, so a reload keeps the person's edits instead of refilling the form.
+    const applyLinkDraft = (fields, token) => {
+      setFormData({
+        title: fields.title || '',
+        description: fields.description || '',
+        category: fields.category || '',
+        subcategory: fields.subcategory || '',
+        deadline: fields.deadline || '',
+        paymentMethod: '',
+        location: null,
+        price: fields.price || '',
+        images: [],
+        voiceSessionId: '',
+        linkDraftToken: token,
       });
+      const selectedCategory = categories.find(cat => cat.id === fields.category);
+      setAvailableSubcategories(selectedCategory?.subcategories || []);
+      setDraftLoaded(true);
+    };
+
+    const draftToken = String(parse(location.search).draft || '');
+    const readLinkDraft = draftToken
+      ? fetchTaskLinkDraft(draftToken)
+          .then(response => response?.fields || null)
+          .catch(() => null)
+      : Promise.resolve(null);
+
+    const readSavedData = getGuestListingData().catch(error => {
+      console.error('Не удалось прочитать черновик задания:', error);
+      return null;
+    });
+
+    Promise.all([readSavedData, readLinkDraft]).then(([savedData, linkFields]) => {
+      if (cancelled) {
+        return;
+      }
+      if (linkFields && savedData?.linkDraftToken !== draftToken) {
+        applyLinkDraft(linkFields, draftToken);
+      } else {
+        applySavedData(savedData);
+      }
+    });
 
     return () => {
       cancelled = true;
