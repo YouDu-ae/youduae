@@ -18,7 +18,7 @@ module.exports = {
   readTime: 3,
   featured: true,
   status: 'published',
-  image: '/static/blog/youdu-plagin-chatgpt.jpg',
+  image: '/static/blog/youdu-plagin-chatgpt-v2.jpg',
   content: {
     ru: `
 <p>Всё больше людей задают бытовые вопросы не поисковику, а ChatGPT: «Сколько стоит почистить кондиционер в Дубае?», «Где найти сантехника?», «Кто соберёт шкаф на этой неделе?». Мы сделали плагин YouDu для ChatGPT, чтобы на такие вопросы отвечали не догадки, а настоящие данные нашей площадки.</p>
