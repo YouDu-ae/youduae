@@ -15,7 +15,7 @@ const { fetchListingCategories } = require('../api-util/listingCategories');
 const { getAnonymousSdk } = require('../api-util/sdk');
 const { getPriceHintWithBasis } = require('../api-util/priceHints');
 const { validateTaskFields, DEADLINES } = require('../api-util/voiceTools');
-const { getExecutors } = require('../api/search-executors');
+const { getRecommendableExecutors } = require('../api/search-executors');
 
 const DEFAULT_SPECIALISTS = 5;
 const MAX_SPECIALISTS = 10;
@@ -28,7 +28,7 @@ const withUtm = url =>
 
 const defaultDeps = {
   loadCategories: () => fetchListingCategories(getAnonymousSdk()),
-  getExecutors,
+  getRecommendableExecutors,
   getPriceHint: getPriceHintWithBasis,
   saveDraft: db.saveTaskLinkDraft,
   newToken: () => crypto.randomBytes(18).toString('base64url'),
@@ -41,6 +41,24 @@ const unknownCategory = id => ({
   error: `There is no category "${id}". Call list_categories for the valid ids.`,
 });
 
+const findSubcategory = (category, id) => category.subcategories.find(item => item.id === id) || null;
+
+const unknownSubcategory = (id, category) => ({
+  ok: false,
+  error: `"${id}" is not a subcategory of ${category.id}. Call list_categories for the valid ids.`,
+});
+
+// A profile keeps the services it offers as a JSON string: { categoryId: [subcategoryId, ...] }.
+const offersService = (specialist, categoryId, subcategoryId) => {
+  const raw = specialist.publicData?.subcategories;
+  try {
+    const services = typeof raw === 'string' ? JSON.parse(raw) : raw || {};
+    return Array.isArray(services[categoryId]) && services[categoryId].includes(subcategoryId);
+  } catch (e) {
+    return false;
+  }
+};
+
 const listCategories = async (args, deps) => {
   const categories = await deps.loadCategories();
   return {
@@ -49,16 +67,27 @@ const listCategories = async (args, deps) => {
   };
 };
 
-const findSpecialists = async ({ category, limit = DEFAULT_SPECIALISTS }, deps) => {
+const findSpecialists = async ({ category, subcategory, limit = DEFAULT_SPECIALISTS }, deps) => {
   const known = findCategory(await deps.loadCategories(), category);
   if (!known) return unknownCategory(category);
+  const sub = subcategory ? findSubcategory(known, subcategory) : null;
+  if (subcategory && !sub) return unknownSubcategory(subcategory, known);
 
-  const { data } = await deps.getExecutors(known.id);
+  const { data } = await deps.getRecommendableExecutors(known.id);
+  const matching = sub ? data.filter(specialist => offersService(specialist, known.id, sub.id)) : data;
   return {
     ok: true,
     category: { id: known.id, name: known.name },
-    total_specialists: data.length,
-    specialists: data.slice(0, Math.min(limit, MAX_SPECIALISTS)).map(specialist => ({
+    subcategory: sub ? { id: sub.id, name: sub.name } : null,
+    total_specialists: matching.length,
+    note:
+      matching.length > 0
+        ? 'Only specialists who agreed to be recommended with AI are listed. ' +
+          'The full catalog of the category, with everyone else, is at category_url.'
+        : 'No specialist who agreed to be recommended with AI lists this service yet. ' +
+          'The user can still post the task with prepare_task: YouDu shows new tasks to the specialists ' +
+          'of the category, and the full catalog is at category_url.',
+    specialists: matching.slice(0, Math.min(limit, MAX_SPECIALISTS)).map(specialist => ({
       name: specialist.displayName,
       verified: specialist.isVerified,
       rating: specialist.reviews.count > 0 ? specialist.reviews.averageRating : null,
@@ -74,13 +103,8 @@ const getPriceEstimate = async ({ category, subcategory }, deps) => {
   const known = findCategory(await deps.loadCategories(), category);
   if (!known) return unknownCategory(category);
 
-  const sub = subcategory ? known.subcategories.find(item => item.id === subcategory) : null;
-  if (subcategory && !sub) {
-    return {
-      ok: false,
-      error: `"${subcategory}" is not a subcategory of ${known.id}. Call list_categories for the valid ids.`,
-    };
-  }
+  const sub = subcategory ? findSubcategory(known, subcategory) : null;
+  if (subcategory && !sub) return unknownSubcategory(subcategory, known);
 
   const estimate = {
     category: { id: known.id, name: known.name },

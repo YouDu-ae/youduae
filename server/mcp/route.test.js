@@ -12,7 +12,7 @@ const { createMcpServer } = require('./server');
 
 const fakeDeps = {
   loadCategories: async () => [{ id: 'repairs_main', name: 'Ремонт и строительство', subcategories: [] }],
-  getExecutors: async () => ({ data: [] }),
+  getRecommendableExecutors: async () => ({ data: [] }),
   getPriceHint: async () => null,
   saveDraft: async () => {},
   newToken: () => 'tok_abcdefghijklmnopqrst',

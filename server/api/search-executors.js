@@ -135,8 +135,22 @@ const fetchExecutors = async category => {
   };
 };
 
-/** Specialists of a category, best first. The site's catalog and the ChatGPT plugin share it. */
+/** Specialists of a category, best first, as the site's catalog shows them. */
 const getExecutors = category => executorsCache.get(category, () => fetchExecutors(category));
+
+// The privacy policy lets AI recommend a specialist only after a separate
+// consent, kept in privateData (see src/util/aiRecommendationsConsent.js).
+const hasAiRecommendationsConsent = user =>
+  user.attributes?.profile?.privateData?.aiRecommendationsConsent?.granted === true;
+
+/** The same list in the same order, limited to the specialists an AI may recommend. */
+const getRecommendableExecutors = async category => {
+  const { data, meta } = await getExecutors(category);
+  const { items: users } = await usersCache.get('all', loadUsers);
+  const consenting = new Set(users.filter(hasAiRecommendationsConsent).map(user => user.id.uuid));
+  const recommendable = data.filter(executor => consenting.has(executor.id));
+  return { data: recommendable, meta: { ...meta, totalCount: recommendable.length } };
+};
 
 module.exports = (req, res) => {
   const { category } = req.query;
@@ -173,3 +187,4 @@ module.exports = (req, res) => {
 };
 
 module.exports.getExecutors = getExecutors;
+module.exports.getRecommendableExecutors = getRecommendableExecutors;

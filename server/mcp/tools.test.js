@@ -12,17 +12,18 @@ const categories = [
   { id: 'Help_home', name: 'Уборка и помощь в доме', subcategories: [] },
 ];
 
-const specialist = (id, { verified = false, reviews = 0, rating = 0, completed = 0 } = {}) => ({
+const specialist = (id, { verified = false, reviews = 0, rating = 0, completed = 0, services } = {}) => ({
   id,
   displayName: `Мастер ${id}`,
   isVerified: verified,
   reviews: { count: reviews, averageRating: rating },
   completedTasks: completed,
+  publicData: services ? { subcategories: JSON.stringify(services) } : {},
 });
 
 const fakeDeps = (overrides = {}) => ({
   loadCategories: async () => categories,
-  getExecutors: jest.fn(async () => ({
+  getRecommendableExecutors: jest.fn(async () => ({
     data: [specialist('a', { verified: true, reviews: 3, rating: 4.7, completed: 5 }), specialist('b')],
   })),
   getPriceHint: jest.fn(async () => null),
@@ -42,11 +43,13 @@ describe('findSpecialists', () => {
     const deps = fakeDeps();
     const result = await findSpecialists({ category: 'repairs_main' }, deps);
 
-    expect(deps.getExecutors).toHaveBeenCalledWith('repairs_main');
+    expect(deps.getRecommendableExecutors).toHaveBeenCalledWith('repairs_main');
     expect(result).toEqual({
       ok: true,
       category: { id: 'repairs_main', name: 'Ремонт и строительство' },
+      subcategory: null,
       total_specialists: 2,
+      note: expect.stringContaining('agreed to be recommended with AI'),
       specialists: [
         {
           name: 'Мастер a',
@@ -71,11 +74,43 @@ describe('findSpecialists', () => {
 
   it('returns no more than asked for and never more than ten', async () => {
     const many = Array.from({ length: 15 }, (_, i) => specialist(`s${i}`));
-    const deps = fakeDeps({ getExecutors: async () => ({ data: many }) });
+    const deps = fakeDeps({ getRecommendableExecutors: async () => ({ data: many }) });
 
     expect((await findSpecialists({ category: 'repairs_main', limit: 1 }, deps)).specialists).toHaveLength(1);
     expect((await findSpecialists({ category: 'repairs_main', limit: 50 }, deps)).specialists).toHaveLength(10);
     expect((await findSpecialists({ category: 'repairs_main' }, deps)).total_specialists).toBe(15);
+  });
+
+  it('narrows the list to the specialists who offer the subcategory', async () => {
+    const deps = fakeDeps({
+      getRecommendableExecutors: async () => ({
+        data: [
+          specialist('a', { services: { repairs_main: ['plumbing'] } }),
+          specialist('b', { services: { repairs_main: ['hvac', 'plumbing'] } }),
+          specialist('c'),
+        ],
+      }),
+    });
+    const result = await findSpecialists({ category: 'repairs_main', subcategory: 'hvac' }, deps);
+
+    expect(result.subcategory).toEqual({ id: 'hvac', name: 'Кондиционеры' });
+    expect(result.specialists.map(item => item.name)).toEqual(['Мастер b']);
+    expect(result.total_specialists).toBe(1);
+  });
+
+  it('says so when nobody offers the service yet and points to posting a task', async () => {
+    const result = await findSpecialists({ category: 'repairs_main', subcategory: 'hvac' }, fakeDeps());
+
+    expect(result).toMatchObject({ ok: true, total_specialists: 0, specialists: [] });
+    expect(result.note).toContain('prepare_task');
+  });
+
+  it('rejects a subcategory of another category', async () => {
+    const deps = fakeDeps();
+    const result = await findSpecialists({ category: 'Help_home', subcategory: 'hvac' }, deps);
+
+    expect(result).toEqual({ ok: false, error: expect.stringContaining('list_categories') });
+    expect(deps.getRecommendableExecutors).not.toHaveBeenCalled();
   });
 
   it('points to list_categories for a category that does not exist', async () => {
@@ -83,7 +118,7 @@ describe('findSpecialists', () => {
     const result = await findSpecialists({ category: 'plumbing' }, deps);
 
     expect(result).toEqual({ ok: false, error: expect.stringContaining('list_categories') });
-    expect(deps.getExecutors).not.toHaveBeenCalled();
+    expect(deps.getRecommendableExecutors).not.toHaveBeenCalled();
   });
 });
 

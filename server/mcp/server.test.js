@@ -11,7 +11,7 @@ const categories = [
 
 const fakeDeps = (overrides = {}) => ({
   loadCategories: async () => categories,
-  getExecutors: async () => ({
+  getRecommendableExecutors: async () => ({
     data: [
       {
         id: 'a',
@@ -154,7 +154,7 @@ describe('YouDu MCP server', () => {
   it('hides infrastructure failures behind a short message and logs them', async () => {
     const client = await connect(
       fakeDeps({
-        getExecutors: async () => {
+        getRecommendableExecutors: async () => {
           throw new Error('Sharetribe is down');
         },
       })

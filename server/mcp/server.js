@@ -10,7 +10,8 @@ const tools = require('./tools');
 
 // ChatGPT weighs the first 512 characters most.
 const INSTRUCTIONS =
-  'YouDu is a marketplace for home services and repairs in the UAE, mostly Dubai. ' +
+  'YouDu is a marketplace for everyday services in the UAE, mostly Dubai: repairs, cleaning, beauty, tutors, ' +
+  'moving, couriers, photo and video, car services, visa and legal help. ' +
   'Customers post a task for free, Russian-speaking specialists reply with their own price offers, ' +
   'and the customer picks one by price, rating and reviews. Map what the user needs to a category ' +
   'with list_categories, then use find_specialists, get_price_estimate or prepare_task. ' +
@@ -84,11 +85,14 @@ const createMcpServer = (deps = tools.defaultDeps) => {
     {
       title: 'Find specialists on YouDu',
       description:
-        'Use this when the user looks for a specialist or handyman in the UAE for a home service or repair. ' +
-        'Returns YouDu specialists of a category, verified and well-reviewed ones first, with links to their ' +
-        'public profiles. To hire one, the user posts a task on YouDu and specialists reply with offers.',
+        'Use this when the user looks for a specialist in the UAE, such as a handyman, cleaner, nail or hair ' +
+        'master, tutor, mover or courier. Returns YouDu specialists of a category, or only those who offer a ' +
+        'given subcategory, who agreed to be recommended with AI, verified and well-reviewed ones first, with ' +
+        'links to their public profiles and to the full catalog. To hire one, the user posts a task on YouDu ' +
+        'and specialists reply with offers.',
       inputSchema: {
         category: categoryId,
+        subcategory: subcategoryId,
         limit: z
           .number()
           .int()
@@ -99,7 +103,9 @@ const createMcpServer = (deps = tools.defaultDeps) => {
       },
       outputSchema: {
         category: z.object(named),
+        subcategory: z.object(named).nullable(),
         total_specialists: z.number().int(),
+        note: z.string(),
         specialists: z.array(
           z.object({
             name: z.string(),
@@ -122,7 +128,8 @@ const createMcpServer = (deps = tools.defaultDeps) => {
     {
       title: 'Get typical prices on YouDu',
       description:
-        'Use this when the user asks how much a home service or repair costs in the UAE. Returns the usual ' +
+        'Use this when the user asks how much a service costs in the UAE, such as a repair, cleaning, a beauty ' +
+        'treatment, lessons or a move. Returns the usual ' +
         'range of prices that specialists offered on YouDu for that kind of task over the last 12 months, ' +
         'in AED, or no range when YouDu has too few offers for it.',
       inputSchema: { category: categoryId, subcategory: subcategoryId },

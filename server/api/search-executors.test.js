@@ -10,12 +10,17 @@ jest.mock('../api-util/reputation', () => ({
   fetchReputation: (...args) => mockFetchReputation(...args),
 }));
 
-const user = (id, serviceCategories, isVerified = false) => ({
+const user = (id, serviceCategories, isVerified = false, aiConsent) => ({
   id: { uuid: id },
   type: 'user',
   attributes: {
     createdAt: '2026-10-01T10:00:00Z',
-    profile: { displayName: id, publicData: { serviceCategories }, metadata: { isVerified } },
+    profile: {
+      displayName: id,
+      publicData: { serviceCategories },
+      privateData: aiConsent === undefined ? {} : { aiRecommendationsConsent: { granted: aiConsent } },
+      metadata: { isVerified },
+    },
   },
   relationships: {},
 });
@@ -86,11 +91,28 @@ describe('GET /api/search-executors', () => {
     expect(data.map(executor => executor.id)).toEqual(['anna']);
   });
 
-  it('gives the ChatGPT plugin the same list as the site', async () => {
-    const fromSite = await call(handler, 'repair');
-    const forPlugin = await handler.getExecutors('repair');
+  it('gives the ChatGPT plugin only the specialists who agreed to AI recommendations', async () => {
+    mockUsersQuery.mockResolvedValue({
+      data: {
+        data: [
+          user('anna', ['repair'], false, true),
+          user('li', ['repair'], true),
+          user('omar', ['repair'], false, false),
+          user('sara', ['repair'], true, true),
+        ],
+        included: [],
+        meta: { totalPages: 1 },
+      },
+    });
 
-    expect(forPlugin).toEqual(fromSite);
+    const fromSite = await call(handler, 'repair');
+    const forPlugin = await handler.getRecommendableExecutors('repair');
+
+    expect(fromSite.data.map(executor => executor.id)).toEqual(['li', 'sara', 'anna', 'omar']);
+    expect(forPlugin.data.map(executor => executor.id)).toEqual(['sara', 'anna']);
+    expect(forPlugin.meta.totalCount).toBe(2);
+    expect(forPlugin.data[0]).not.toHaveProperty('privateData');
+    expect(mockUsersQuery).toHaveBeenCalledTimes(1);
   });
 
   it('reads the users once for every category', async () => {
