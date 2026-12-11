@@ -1,7 +1,7 @@
 {
   "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
   "name": "youdu",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "description": "Usual prices and trusted specialists for everyday services in the UAE, from repairs and cleaning to beauty and tutors, and tasks prepared for YouDu.",
   "author": {
     "name": "YOUDU DIGITAL PORTAL",
@@ -37,9 +37,9 @@
       "interface": {
         "displayName": "YouDu",
         "shortDescription": "Specialists & prices in Dubai",
-        "longDescription": "YouDu is a marketplace for everyday services in the UAE, mostly in Dubai: repairs and air conditioning, cleaning, beauty, tutors, moving, couriers, photo and video, car services, help with visas and documents. Customers post a task for free, specialists reply with their own price offers, and the customer chooses by price, rating and reviews.\n\nWith YouDu in ChatGPT you can:\n- find out what a job usually costs, from the offers specialists made on YouDu over the last 12 months, for example for AC cleaning and repair, plumbing, electrical work or cleaning;\n- see YouDu specialists of a category or of a specific service with their rating, reviews, completed tasks and verification mark, verified and well-reviewed ones first, with links to their public profiles;\n- prepare a task from your description and get a link that opens the YouDu task form already filled in.\n\nWho it is for: people in the UAE who need a repair, cleaning, a beauty treatment, lessons or another service and want a fair price and a trusted specialist. You can ask in English or Russian.\n\nLimitations: YouDu works in the UAE only, and most specialists are in Dubai. Prices are usual ranges, not quotes: the final price is agreed with the specialist. Where YouDu has too few offers for a service, the plugin says so instead of naming a price. Only specialists who agreed to be recommended with AI are listed; the full catalog is on youdu.ae. The plugin never publishes a task, contacts a specialist or takes a payment: you open the link, add the address and photos and publish the task on youdu.ae yourself. No sign-in is needed.",
+        "longDescription": "YouDu is a marketplace for everyday services in the UAE, mostly in Dubai: repairs and air conditioning, cleaning, beauty, tutors, moving, couriers, photo and video, car services, help with visas and documents. Customers post a task, specialists reply with their offers, and the customer chooses by rating, reviews and the terms offered.\n\nWith YouDu in ChatGPT you can:\n- find out what a job usually costs, from the offers specialists made on YouDu over the last 12 months, for example for AC cleaning and repair, plumbing, electrical work or cleaning;\n- see YouDu specialists of a category or of a specific service with their rating, reviews, completed tasks and verification mark, verified and well-reviewed ones first, with links to their public profiles;\n- prepare a task from your description and get a link that opens the YouDu task form already filled in.\n\nWho it is for: people in the UAE who need a repair, cleaning, a beauty treatment, lessons or another service and want to know the usual cost and find a trusted specialist. You can ask in English or Russian.\n\nLimitations: YouDu works in the UAE only, and most specialists are in Dubai. Prices are usual ranges, not quotes: the final price is agreed with the specialist. Where YouDu has too few offers for a service, the plugin says so instead of naming a price. Only specialists who agreed to be recommended with AI are listed; the full catalog is on youdu.ae. The plugin never publishes a task, contacts a specialist or takes a payment: you open the link, add the address and photos and publish the task on youdu.ae yourself. No sign-in is needed.",
         "developerName": "YOUDU DIGITAL PORTAL",
-        "category": "Lifestyle",
+        "category": "Productivity",
         "capabilities": [
           "Usual prices for services in the UAE",
           "Specialists with ratings and reviews",
@@ -114,17 +114,17 @@
           ]
         },
         "commerce": false,
-        "commerce_description": "YouDu does not sell anything or take payments in ChatGPT. Posting a task on YouDu is free."
+        "commerce_description": "YouDu does not sell anything or take payments in ChatGPT."
       },
       "publication": {
         "countries": [
           "AE"
         ],
-        "release_notes": "First release: usual prices, specialists and prepared tasks for everyday services in the UAE.",
+        "release_notes": "First release: usual costs, specialists and prepared tasks for everyday services in the UAE.",
         "translations": {
           "ru-RU": {
             "subtitle": "Мастера и цены в Дубае",
-            "description": "YouDu — площадка повседневных услуг в ОАЭ, в основном в Дубае: ремонт и кондиционеры, уборка, красота, репетиторы, переезды, курьеры, фото и видео, автоуслуги, помощь с визами и документами. Заказчик бесплатно публикует задание, исполнители откликаются со своей ценой, а заказчик выбирает по цене, рейтингу и отзывам.\n\nС YouDu в ChatGPT можно:\n- узнать, сколько обычно стоит работа, по откликам исполнителей на YouDu за последние 12 месяцев — например, чистка и ремонт кондиционеров, сантехника, электрика, уборка;\n- посмотреть исполнителей YouDu нужной категории или конкретной услуги с рейтингом, отзывами, числом выполненных заданий и отметкой о проверке — проверенные и с хорошими отзывами первыми, со ссылками на их профили;\n- подготовить задание по вашему описанию и получить ссылку на форму YouDu, где оно уже заполнено.\n\nОграничения: YouDu работает только в ОАЭ, большинство исполнителей — в Дубае. Цены — обычный диапазон, а не предложение: итоговую цену вы согласуете с исполнителем. Если откликов по услуге мало, плагин так и скажет, а не придумает цифру. В списке только исполнители, согласившиеся на рекомендации с помощью ИИ; полный каталог — на youdu.ae. Плагин ничего не публикует, не связывается с исполнителями и не принимает оплату: задание вы публикуете сами на youdu.ae. Входить в аккаунт не нужно."
+            "description": "YouDu — площадка повседневных услуг в ОАЭ, в основном в Дубае: ремонт и кондиционеры, уборка, красота, репетиторы, переезды, курьеры, фото и видео, автоуслуги, помощь с визами и документами. Заказчик публикует задание, исполнители откликаются со своими предложениями, а заказчик выбирает по рейтингу, отзывам и условиям.\n\nС YouDu в ChatGPT можно:\n- узнать, сколько обычно стоит работа, по откликам исполнителей на YouDu за последние 12 месяцев — например, чистка и ремонт кондиционеров, сантехника, электрика, уборка;\n- посмотреть исполнителей YouDu нужной категории или конкретной услуги с рейтингом, отзывами, числом выполненных заданий и отметкой о проверке — проверенные и с хорошими отзывами первыми, со ссылками на их профили;\n- подготовить задание по вашему описанию и получить ссылку на форму YouDu, где оно уже заполнено.\n\nОграничения: YouDu работает только в ОАЭ, большинство исполнителей — в Дубае. Цены — обычный диапазон, а не предложение: итоговую цену вы согласуете с исполнителем. Если откликов по услуге мало, плагин так и скажет, а не придумает цифру. В списке только исполнители, согласившиеся на рекомендации с помощью ИИ; полный каталог — на youdu.ae. Плагин ничего не публикует, не связывается с исполнителями и не принимает оплату: задание вы публикуете сами на youdu.ae. Входить в аккаунт не нужно."
           }
         }
       }
