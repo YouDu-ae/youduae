@@ -9,9 +9,11 @@ const PageBuilder = loadable(() =>
 const fallbackTermsRu = `
 # Пользовательское соглашение YouDu.ae
 
-**Последнее обновление:** 4 ноября 2025 г.
+**Последнее обновление:** 11 декабря 2026 г.
 
-**Домен:** youdu.ae (и связанные поддомены/приложения) — далее «Сервис», «Платформа», «Мы».
+**Оператор:** YOUDU DIGITAL PORTAL — индивидуальное предприятие (Sole Establishment) Aleksandr Gross, лицензия DET eTrader № 1668069, Дубай, ОАЭ (далее — «Оператор»).
+
+**Домен:** youdu.ae (и связанные поддомены, приложения и плагин YouDu для ChatGPT) — далее «Сервис», «Платформа», «Мы».
 
 Нажимая «Зарегистрироваться», «Войти» или используя Сервис, вы («Пользователь») принимаете это Соглашение и Политику обработки и защиты информации (Privacy Policy). Если вы не согласны — не используйте Платформу.
 
@@ -138,6 +140,8 @@ const fallbackTermsRu = `
 
 **12.2.** Мы не отвечаем за работоспособность сторонних сервисов, но стремимся выбирать надёжных поставщиков.
 
+**12.3.** Плагин YouDu для ChatGPT. Ответы в ChatGPT составляет ChatGPT (OpenAI) по данным YouDu; пользование ChatGPT регулируется условиями OpenAI. Цена в ответе — обычный диапазон по прошлым откликам на YouDu, а не предложение и не гарантия: итоговую цену вы согласуете с Исполнителем. Список специалистов — подсказка, выбор за вами. Плагин не публикует задания, не связывается с Исполнителями и ничего не оплачивает: задание вы публикуете сами на сайте YouDu. Мы не отвечаем за то, как ChatGPT пересказывает или дополняет данные YouDu, поэтому перед публикацией проверяйте задание на сайте.
+
 ---
 
 ## 13. Ограничение ответственности
@@ -222,9 +226,11 @@ const fallbackTermsRu = `
 const fallbackTermsEn = `
 # YouDu.ae Terms of Service
 
-**Last updated:** 4 November 2025
+**Last updated:** 11 December 2026
 
-**Domain:** youdu.ae (and related subdomains/apps) — hereinafter the “Service”, “Platform”, “We”.
+**Operator:** YOUDU DIGITAL PORTAL, a sole establishment of Aleksandr Gross, DET eTrader licence No. 1668069, Dubai, UAE (the “Operator”).
+
+**Domain:** youdu.ae (and related subdomains, apps and the YouDu plugin for ChatGPT) — hereinafter the “Service”, “Platform”, “We”.
 
 By clicking “Sign up”, “Log in”, or otherwise using the Service, you (“User”) accept these Terms and the Privacy Policy. If you do not agree, please stop using the Platform.
 
@@ -350,6 +356,8 @@ We may delete such jobs, block accounts, and report to competent authorities if 
 **12.1.** The Platform may embed third-party services: maps, analytics, payments, KYC/anti-fraud, messengers. Their use is governed by their own terms/policies.
 
 **12.2.** We are not responsible for third-party services’ performance, but we strive to select reliable providers.
+
+**12.3.** The YouDu plugin for ChatGPT. Answers in ChatGPT are written by ChatGPT (OpenAI) from YouDu's data; your use of ChatGPT is governed by OpenAI's terms. A price in an answer is the usual range of past offers on YouDu, not an offer or a guarantee: you agree the final price with the Specialist. The list of specialists is a suggestion; the choice is yours. The plugin does not publish tasks, contact Specialists or pay for anything: you publish the task yourself on the YouDu website. We are not responsible for how ChatGPT retells or adds to YouDu's data, so check the task on the website before publishing it.
 
 ---
 

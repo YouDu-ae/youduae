@@ -10,9 +10,9 @@ const PageBuilder = loadable(() =>
 const fallbackPrivacyPolicyRu = `
 # Политика обработки и защиты информации
 
-**Последнее обновление:** 28 октября 2026 года
+**Последнее обновление:** 11 декабря 2026 года
 
-**Контролёр:** Aleksandr Gross, действующий как индивидуальный оператор платформы «YouDu.ae» (MVP-версия).
+**Контролёр:** Aleksandr Gross, владелец индивидуального предприятия YOUDU DIGITAL PORTAL (Sole Establishment, лицензия DET eTrader № 1668069, Дубай), через которое работает платформа YouDu: сайт youdu.ae, приложение YouDu и плагин YouDu для ChatGPT.
 
 **Контакты по приватности:** info@youdu.ae  
 United Arab Emirates.
@@ -26,6 +26,7 @@ United Arab Emirates.
 - **Профиль специалиста:** районы работы, языки общения, минимальная стоимость работ, когда вы работаете — если вы их укажете.
 - **История действий на площадке:** когда создано или изменено задание, отправлен или принят отклик, пройден этап сделки, отправлено сообщение, оставлен отзыв, изменён профиль — с датой и прежним значением.
 - **Голос** — только если вы пользуетесь голосовым помощником (раздел «Голосовой помощник»).
+- **Запросы из ChatGPT** — только если вы пользуетесь плагином YouDu в ChatGPT (раздел «Плагин YouDu для ChatGPT»).
 - **Техданные:** IP, User-Agent, события интерфейса, strictly-necessary cookies. (Маркетинговые/аналитические cookies — только при вашем согласии.)
 
 ---
@@ -37,12 +38,15 @@ United Arab Emirates.
 - **Верификация (KYC), рассылки, нестрого-необходимые cookies/аналитика** — по вашему согласию, которое можно отозвать в любой момент.
 - **Рейтинг и рекомендации специалистов с помощью ИИ** — по отдельному согласию специалиста (раздел «Рейтинг и рекомендации специалистов»).
 - **Голосовой помощник** — по вашему явному согласию (раздел «Голосовой помощник»).
+- **Плагин YouDu для ChatGPT** — исполнение вашего запроса; профили специалистов — по их отдельному согласию на рекомендации с помощью ИИ (раздел «Плагин YouDu для ChatGPT»).
 
 ---
 
 ## 3. Передача и обработчики
 
 Мы используем подрядчиков (хостинг, e-mail/OTP, распознавание речи для голосового помощника — OpenAI, анти-фрод/KYC при включении). Они обрабатывают данные по нашим инструкциям и только в нужных целях. Список ключевых обработчиков доступен по запросу.
+
+Когда вы пользуетесь плагином YouDu в ChatGPT, данные из ответов YouDu получает OpenAI как самостоятельный оператор ChatGPT, а не как наш подрядчик (раздел «Плагин YouDu для ChatGPT»).
 
 ---
 
@@ -89,6 +93,18 @@ YouDu может с помощью искусственного интеллек
 
 ---
 
+## Плагин YouDu для ChatGPT
+
+С плагином YouDu в ChatGPT можно узнать, сколько обычно стоит услуга в ОАЭ, найти специалистов YouDu и подготовить задание. Плагин работает, только если вы сами подключили YouDu в ChatGPT. Переписку в ChatGPT обрабатывает OpenAI по своей политике конфиденциальности, YouDu её не видит.
+
+- **Что YouDu получает от ChatGPT:** только то, что нужно для ответа: категорию услуги, а если вы готовите задание — его название, описание, бюджет и срок в том виде, в каком ChatGPT составил их с ваших слов. Ваше имя, e-mail, аккаунт ChatGPT и остальную переписку мы не получаем. Другие служебные сведения, которые ChatGPT может приложить к запросу, например язык, мы не сохраняем.
+- **Что YouDu передаёт в ChatGPT:** названия категорий; обычные цены — обобщённую статистику откликов без персональных данных; о специалистах — имя, как оно указано в профиле, отметку о верификации, рейтинг, число отзывов и выполненных заданий и ссылку на публичный профиль. Телефоны, e-mail и адреса специалистов в ChatGPT не передаются.
+- **Только специалисты с согласием:** плагин показывает только тех специалистов, кто дал отдельное согласие на рекомендации с помощью ИИ (раздел «Рейтинг и рекомендации специалистов»). Если согласие отозвано, профиль перестаёт появляться в ответах плагина в течение нескольких минут. В уже состоявшихся разговорах эти сведения может хранить OpenAI.
+- **Подготовленное задание:** черновик хранится в базе YouDu и открывается по случайной ссылке. Через 14 дней ссылка перестаёт открываться, а черновик удаляется при ближайшей очистке базы. Плагин ничего не публикует: задание публикуете вы на youdu.ae, проверив поля и добавив адрес и фото. Не пересылайте ссылку посторонним — по ней виден текст задания.
+- **Служебные записи:** в журналах сервера остаются время запроса, вызванная функция, категория и результат — без текста задания, — а также технические данные соединения. Они нужны, чтобы сервис работал и был защищён от злоупотреблений.
+
+---
+
 ## 6. Безопасность
 
 Применяем меры: шифрование в транзите (HTTPS), ограничение доступа, журналы событий, резервное копирование. При инциденте уведомим вас и регулятора, если это требуется PDPL.
@@ -131,9 +147,9 @@ YouDu может с помощью искусственного интеллек
 
 ---
 
-## 12. Изменения и будущая компания
+## 12. Изменения Политики
 
-При регистрации юрлица контролёр будет изменён на компанию. Мы обновим эту Политику и уведомим пользователей. Вы вправе удалить аккаунт до вступления изменений в силу.
+Платформа работает через индивидуальное предприятие YOUDU DIGITAL PORTAL (см. начало Политики). Если оператором станет другое юридическое лицо, мы обновим Политику и заранее уведомим пользователей. Вы вправе удалить аккаунт до вступления изменений в силу.
 
 ---
 
@@ -146,9 +162,9 @@ YouDu может с помощью искусственного интеллек
 const fallbackPrivacyPolicyEn = `
 # Privacy Policy
 
-**Last updated:** 28 October 2026
+**Last updated:** 11 December 2026
 
-**Controller:** Aleksandr Gross, acting as the individual operator of the YouDu.ae platform (MVP version).
+**Controller:** Aleksandr Gross, owner of the sole establishment YOUDU DIGITAL PORTAL (DET eTrader licence No. 1668069, Dubai), which operates the YouDu platform: the youdu.ae website, the YouDu app and the YouDu plugin for ChatGPT.
 
 **Privacy contact:** info@youdu.ae  
 United Arab Emirates.
@@ -162,6 +178,7 @@ United Arab Emirates.
 - **Specialist profile:** service areas, languages, minimum job price and when you work — if you provide them.
 - **Activity history on the platform:** when a task is created or changed, an offer is sent or accepted, a deal moves to a new stage, a message is sent, a review is left or a profile is changed — with the date and the previous value.
 - **Voice** — only if you use the voice assistant (see "Voice Assistant").
+- **Requests from ChatGPT** — only if you use the YouDu plugin in ChatGPT (see "YouDu Plugin for ChatGPT").
 - **Technical data:** IP, User-Agent, interface events, strictly necessary cookies. (Marketing/analytics cookies are used only with your consent.)
 
 ---
@@ -173,12 +190,15 @@ United Arab Emirates.
 - **Verification (KYC), newsletters, non-essential cookies/analytics** — based on your consent, which you can withdraw at any time.
 - **AI ranking and recommendation of specialists** — based on the specialist's separate consent (see "Specialist Ranking and Recommendations").
 - **Voice assistant** — based on your explicit consent (see "Voice Assistant").
+- **YouDu plugin for ChatGPT** — performing your request; specialists' profiles — based on their separate consent to AI recommendations (see "YouDu Plugin for ChatGPT").
 
 ---
 
 ## 3. Sharing and Processors
 
 We use processors (hosting, e-mail/OTP, speech recognition for the voice assistant — OpenAI, anti-fraud/KYC if enabled). They operate under our instructions and only for the intended purposes. A list of key processors is available on request.
+
+When you use the YouDu plugin in ChatGPT, OpenAI receives the data in YouDu's answers as the independent operator of ChatGPT, not as our processor (see "YouDu Plugin for ChatGPT").
 
 ---
 
@@ -225,6 +245,18 @@ The voice assistant lets you describe a task by voice instead of filling in the 
 
 ---
 
+## YouDu Plugin for ChatGPT
+
+With the YouDu plugin in ChatGPT you can find out what a service usually costs in the UAE, find YouDu specialists and prepare a task. The plugin works only if you have added YouDu in ChatGPT yourself. Your conversation in ChatGPT is processed by OpenAI under its own privacy policy; YouDu does not see it.
+
+- **What YouDu receives from ChatGPT:** only what is needed for the answer: the type of service and, if you prepare a task, its title, description, budget and deadline as ChatGPT has put them together from your words. We do not receive your name, e-mail, ChatGPT account or the rest of the conversation. We do not keep other technical details ChatGPT may attach to a request, such as the language.
+- **What YouDu passes to ChatGPT:** category names; usual prices — aggregate statistics of offers with no personal data; about specialists — the name as shown on the profile, the verification mark, rating, number of reviews and completed tasks, and a link to the public profile. Specialists' phone numbers, e-mail addresses and home addresses are never passed to ChatGPT.
+- **Only specialists who consented:** the plugin shows only specialists who gave the separate consent to AI recommendations (see "Specialist Ranking and Recommendations"). If consent is withdrawn, the profile stops appearing in the plugin's answers within a few minutes. OpenAI may keep this information in conversations that have already taken place.
+- **A prepared task:** the draft is kept in YouDu's database and opens with a random link. After 14 days the link stops working, and the draft is deleted at the next database clean-up. The plugin never publishes anything: you publish the task on youdu.ae after checking the fields and adding the address and photos. Do not share the link with others — it shows the text of the task.
+- **Service records:** server logs keep the time of a request, the function called, the category and the result — without the text of the task — plus technical connection data. They keep the service running and protected from abuse.
+
+---
+
 ## 6. Security
 
 We apply measures such as HTTPS encryption, access controls, event logging, and backups. If an incident occurs, we will notify you and the regulator when required by PDPL.
@@ -267,9 +299,9 @@ We follow UAE PDPL principles: transparency, purpose limitation, minimization, s
 
 ---
 
-## 12. Changes and Future Company Setup
+## 12. Changes to This Policy
 
-If a legal entity is incorporated, the controller will change to that company. We will update this Policy and notify users. You may delete your account before the changes take effect.
+The platform is operated through the sole establishment YOUDU DIGITAL PORTAL (see the top of this Policy). If another legal entity becomes the operator, we will update this Policy and notify users in advance. You may delete your account before the changes take effect.
 
 ---
 
