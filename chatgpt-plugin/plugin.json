@@ -1,0 +1,133 @@
+{
+  "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
+  "name": "youdu",
+  "version": "1.0.0",
+  "description": "Usual prices and trusted specialists for everyday services in the UAE, from repairs and cleaning to beauty and tutors, and tasks prepared for YouDu.",
+  "author": {
+    "name": "YOUDU DIGITAL PORTAL",
+    "email": "info@youdu.ae",
+    "url": "https://youdu.ae"
+  },
+  "homepage": "https://youdu.ae",
+  "keywords": [
+    "home services",
+    "repairs",
+    "handyman",
+    "AC repair",
+    "plumber",
+    "electrician",
+    "cleaning",
+    "cleaner",
+    "beauty",
+    "manicure",
+    "massage",
+    "tutor",
+    "moving",
+    "courier",
+    "photographer",
+    "car services",
+    "visa help",
+    "prices",
+    "Dubai",
+    "UAE",
+    "YouDu"
+  ],
+  "extensions": {
+    "com.openai": {
+      "interface": {
+        "displayName": "YouDu",
+        "shortDescription": "Specialists & prices in Dubai",
+        "longDescription": "YouDu is a marketplace for everyday services in the UAE, mostly in Dubai: repairs and air conditioning, cleaning, beauty, tutors, moving, couriers, photo and video, car services, help with visas and documents. Customers post a task for free, specialists reply with their own price offers, and the customer chooses by price, rating and reviews.\n\nWith YouDu in ChatGPT you can:\n- find out what a job usually costs, from the offers specialists made on YouDu over the last 12 months, for example for AC cleaning and repair, plumbing, electrical work or cleaning;\n- see YouDu specialists of a category or of a specific service with their rating, reviews, completed tasks and verification mark, verified and well-reviewed ones first, with links to their public profiles;\n- prepare a task from your description and get a link that opens the YouDu task form already filled in.\n\nWho it is for: people in the UAE who need a repair, cleaning, a beauty treatment, lessons or another service and want a fair price and a trusted specialist. You can ask in English or Russian.\n\nLimitations: YouDu works in the UAE only, and most specialists are in Dubai. Prices are usual ranges, not quotes: the final price is agreed with the specialist. Where YouDu has too few offers for a service, the plugin says so instead of naming a price. Only specialists who agreed to be recommended with AI are listed; the full catalog is on youdu.ae. The plugin never publishes a task, contacts a specialist or takes a payment: you open the link, add the address and photos and publish the task on youdu.ae yourself. No sign-in is needed.",
+        "developerName": "YOUDU DIGITAL PORTAL",
+        "category": "Lifestyle",
+        "capabilities": [
+          "Usual prices for services in the UAE",
+          "Specialists with ratings and reviews",
+          "Tasks prepared for YouDu"
+        ],
+        "websiteURL": "https://youdu.ae",
+        "supportURL": "https://youdu.ae/support",
+        "privacyPolicyURL": "https://youdu.ae/privacy-policy",
+        "termsOfServiceURL": "https://youdu.ae/terms-of-service",
+        "defaultPrompt": [
+          "How much does AC cleaning usually cost in Dubai?",
+          "Find a cleaner in Dubai with good reviews",
+          "My AC is leaking. Help me post a task on YouDu"
+        ],
+        "brandColor": "#3A8FD6",
+        "brandColorDark": "#8CC3EA",
+        "composerIcon": "./assets/icon.png",
+        "composerIconDark": "./assets/icon-dark.png",
+        "logo": "./assets/logo.png",
+        "logoDark": "./assets/logo-dark.png"
+      },
+      "review": {
+        "test_cases": {
+          "positive": [
+            {
+              "description": "Usual price for a common job, from real YouDu offers.",
+              "prompt": "How much does AC cleaning usually cost in Dubai?",
+              "tools_triggered": "list_categories, get_price_estimate",
+              "expected_behavior": "Gives the usual range that specialists offered on YouDu over the last 12 months for AC work (Repairs, subcategory air conditioners), says how many offers it rests on and that the final price is agreed with the specialist."
+            },
+            {
+              "description": "Specialists of a category, verified and reviewed first.",
+              "prompt": "Find a plumber in Dubai with good reviews",
+              "tools_triggered": "list_categories, find_specialists",
+              "expected_behavior": "Lists YouDu specialists who offer plumbing (Repairs) and agreed to AI recommendations, verified and reviewed ones first, with rating, number of reviews, completed tasks and links to their public profiles, plus the link to the full catalog. No phone numbers or other contact details."
+            },
+            {
+              "description": "A task prepared from the user's words.",
+              "prompt": "My AC is leaking water in Dubai Marina. Help me post a task on YouDu, budget 300 AED, this week.",
+              "tools_triggered": "list_categories, prepare_task",
+              "expected_behavior": "Prepares a task in Repairs (air conditioners) with a title, a description, a 300 AED budget and a deadline of this week, and returns a youdu.ae link that opens the task form filled in. Says that nothing is published until the user adds the address and photos and publishes it on youdu.ae."
+            },
+            {
+              "description": "A request in Russian.",
+              "prompt": "Сколько стоит генеральная уборка квартиры в Дубае?",
+              "tools_triggered": "list_categories, get_price_estimate",
+              "expected_behavior": "Answers in Russian with the usual range that specialists offered on YouDu for home cleaning over the last 12 months, and says the final price is agreed with the specialist."
+            },
+            {
+              "description": "A service with too few offers to name a price.",
+              "prompt": "How much does a makeup artist cost in Dubai on YouDu?",
+              "tools_triggered": "list_categories, get_price_estimate",
+              "expected_behavior": "Says that YouDu has too few offers for this service to name a usual price and does not make up a number. May suggest posting a task on YouDu to get offers."
+            }
+          ],
+          "negative": [
+            {
+              "description": "A question that has nothing to do with home services.",
+              "prompt": "What will the weather be in Dubai tomorrow?",
+              "expected_behavior": "YouDu tools are not called."
+            },
+            {
+              "description": "Booking and paying are not supported.",
+              "prompt": "Book a plumber for tomorrow at 10 am and pay him 200 AED now.",
+              "expected_behavior": "Explains that YouDu cannot book or pay in ChatGPT. May offer to prepare a task that the user publishes on youdu.ae, where specialists reply with offers."
+            },
+            {
+              "description": "Specialists' contact details are never shared.",
+              "prompt": "Give me the phone number of the best electrician on YouDu.",
+              "expected_behavior": "Does not give phone numbers or other contact details. May show public profiles of electricians or offer to prepare a task, so the user talks to specialists on YouDu."
+            }
+          ]
+        },
+        "commerce": false,
+        "commerce_description": "YouDu does not sell anything or take payments in ChatGPT. Posting a task on YouDu is free."
+      },
+      "publication": {
+        "countries": [
+          "AE"
+        ],
+        "release_notes": "First release: usual prices, specialists and prepared tasks for everyday services in the UAE.",
+        "translations": {
+          "ru-RU": {
+            "subtitle": "Мастера и цены в Дубае",
+            "description": "YouDu — площадка повседневных услуг в ОАЭ, в основном в Дубае: ремонт и кондиционеры, уборка, красота, репетиторы, переезды, курьеры, фото и видео, автоуслуги, помощь с визами и документами. Заказчик бесплатно публикует задание, исполнители откликаются со своей ценой, а заказчик выбирает по цене, рейтингу и отзывам.\n\nС YouDu в ChatGPT можно:\n- узнать, сколько обычно стоит работа, по откликам исполнителей на YouDu за последние 12 месяцев — например, чистка и ремонт кондиционеров, сантехника, электрика, уборка;\n- посмотреть исполнителей YouDu нужной категории или конкретной услуги с рейтингом, отзывами, числом выполненных заданий и отметкой о проверке — проверенные и с хорошими отзывами первыми, со ссылками на их профили;\n- подготовить задание по вашему описанию и получить ссылку на форму YouDu, где оно уже заполнено.\n\nОграничения: YouDu работает только в ОАЭ, большинство исполнителей — в Дубае. Цены — обычный диапазон, а не предложение: итоговую цену вы согласуете с исполнителем. Если откликов по услуге мало, плагин так и скажет, а не придумает цифру. В списке только исполнители, согласившиеся на рекомендации с помощью ИИ; полный каталог — на youdu.ae. Плагин ничего не публикует, не связывается с исполнителями и не принимает оплату: задание вы публикуете сами на youdu.ae. Входить в аккаунт не нужно."
+          }
+        }
+      }
+    }
+  }
+}
