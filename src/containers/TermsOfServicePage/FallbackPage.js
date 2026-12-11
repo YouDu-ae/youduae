@@ -211,7 +211,7 @@ const fallbackTermsRu = `
 
 **20.3.** Вы не можете уступать права/обязанности по Соглашению без нашего согласия; мы можем уступать в рамках корпоративной реструктуризации.
 
-**20.4.** Официальные версии: [русская/английская]. При расхождении приоритет — [Русская].
+**20.4.** Соглашение составлено на русском и английском языках. При расхождении приоритет имеет русская версия.
 
 ---
 
@@ -428,7 +428,7 @@ We may update the Terms. A new version takes effect upon publication on the webs
 
 **20.3.** You may not assign rights/obligations without our consent; we may assign them as part of corporate restructuring.
 
-**20.4.** Official versions: [Russian/English]. In case of discrepancies, the Russian version prevails.
+**20.4.** These Terms are made in Russian and English. In case of discrepancies, the Russian version prevails.
 
 ---
 
