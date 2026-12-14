@@ -15,16 +15,26 @@ const FAQ_CATEGORIES = [
     items: ['whatIsYoudu', 'howToRegister', 'isItFree'],
   },
   {
+    id: 'apps',
+    items: [
+      'customerApp',
+      'specialistApp',
+      'chatgptPlugin',
+      'chatgptConnect',
+      'chatgptSpecialists',
+    ],
+  },
+  {
     id: 'clients',
     items: ['howToCreateTask', 'howToChooseSpecialist', 'workNotDone', 'canCancelTask'],
   },
   {
     id: 'specialists',
-    items: ['howToBecomeSpecialist', 'howToGetMoreOrders', 'whatIsCommission', 'howToWithdraw'],
+    items: ['howToBecomeSpecialist', 'howToGetMoreOrders', 'whatIsCommission', 'howToGetPaid'],
   },
   {
     id: 'safety',
-    items: ['isPaymentSafe', 'paymentMethods', 'avoidScammers'],
+    items: ['howToPay', 'avoidScammers'],
   },
 ];
 
