@@ -30,7 +30,13 @@ const FAQ_CATEGORIES = [
   },
   {
     id: 'specialists',
-    items: ['howToBecomeSpecialist', 'howToGetMoreOrders', 'whatIsCommission', 'howToGetPaid'],
+    items: [
+      'howToBecomeSpecialist',
+      'howToGetMoreOrders',
+      'askForReviews',
+      'whatIsCommission',
+      'howToGetPaid',
+    ],
   },
   {
     id: 'safety',

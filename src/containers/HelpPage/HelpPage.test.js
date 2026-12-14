@@ -21,4 +21,12 @@ describe('HelpPage', () => {
 
     expect(screen.getByText('HelpPage.faqChatgptConnectAnswer')).toBeInTheDocument();
   });
+
+  it('asks specialists to collect reviews', async () => {
+    render(<HelpPage />);
+
+    await userEvent.click(screen.getByText('HelpPage.faqCategorySpecialists'));
+
+    expect(screen.getByText('HelpPage.faqAskForReviewsQuestion')).toBeInTheDocument();
+  });
 });
