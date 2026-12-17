@@ -89,4 +89,36 @@ describe('BlogArticlePage', () => {
 
     expect(articleNode.author).toEqual({ '@type': 'Person', name: 'Мария Иванова' });
   });
+
+  it('opens a flea market article with buttons to the Telegram groups', () => {
+    window.plausible = jest.fn();
+    const fleaMarket = { ...article, slug: 'analog-avito-v-dubae' };
+    const { container } = render(<BlogArticlePage />, { initialState: stateWith(fleaMarket) });
+
+    const articleBody = container.querySelector('article');
+    const links = [...articleBody.querySelectorAll('a[href^="https://t.me/"]')].map(a =>
+      a.getAttribute('href')
+    );
+    expect(links).toEqual([
+      'https://t.me/baraholkadubae',
+      'https://t.me/prodai_dubai',
+      'https://t.me/dubaibaraholka',
+    ]);
+    expect(screen.getByText('BlogArticlePage.telegramCtaTitle')).toBeInTheDocument();
+
+    testingLibrary.fireEvent.click(
+      articleBody.querySelector('a[href="https://t.me/prodai_dubai"]')
+    );
+    expect(window.plausible).toHaveBeenCalledWith('telegram_group_click', {
+      props: { group: '@prodai_dubai', place: 'blog', article: 'analog-avito-v-dubae' },
+    });
+    delete window.plausible;
+  });
+
+  it('shows no group buttons in other articles', () => {
+    const { container } = render(<BlogArticlePage />, { initialState: stateWith(article) });
+
+    const articleBody = container.querySelector('article');
+    expect(articleBody.querySelector('a[href^="https://t.me/"]')).not.toBeInTheDocument();
+  });
 });

@@ -8,6 +8,8 @@ import { Page, LayoutSingleColumn, NamedLink } from '../../components';
 import TopbarContainer from '../TopbarContainer/TopbarContainer';
 import FooterContainer from '../FooterContainer/FooterContainer';
 import NotFoundPage from '../NotFoundPage/NotFoundPage';
+import { TELEGRAM_GROUPS_ARTICLES } from '../../config/telegramGroups';
+import TelegramGroupsCta from './TelegramGroupsCta';
 
 import css from './BlogArticlePage.module.css';
 
@@ -188,6 +190,9 @@ const BlogArticlePage = props => {
           {/* Content */}
           <article className={css.article}>
             <div className={css.container}>
+              {TELEGRAM_GROUPS_ARTICLES.includes(article.slug) ? (
+                <TelegramGroupsCta articleSlug={article.slug} />
+              ) : null}
               <div 
                 className={css.content}
                 dangerouslySetInnerHTML={{ __html: articleContent }}

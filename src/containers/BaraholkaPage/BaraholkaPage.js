@@ -5,34 +5,11 @@ import { FormattedMessage, useIntl } from '../../util/reactIntl';
 import { Page, LayoutSingleColumn, NamedLink } from '../../components';
 import TopbarContainer from '../TopbarContainer/TopbarContainer';
 import FooterContainer from '../FooterContainer/FooterContainer';
+import { TELEGRAM_GROUPS } from '../../config/telegramGroups';
 
 import css from './BaraholkaPage.module.css';
 
 const CANONICAL_URL = 'https://youdu.ae/baraholka-dubai';
-
-const TELEGRAM_GROUPS = [
-  {
-    nameId: 'BaraholkaPage.group1Name',
-    handle: '@baraholkadubae',
-    url: 'https://t.me/baraholkadubae',
-    members: 25000,
-    descriptionId: 'BaraholkaPage.group1Description',
-  },
-  {
-    nameId: 'BaraholkaPage.group2Name',
-    handle: '@prodai_dubai',
-    url: 'https://t.me/prodai_dubai',
-    members: 22000,
-    descriptionId: 'BaraholkaPage.group2Description',
-  },
-  {
-    nameId: 'BaraholkaPage.group3Name',
-    handle: '@dubaibaraholka',
-    url: 'https://t.me/dubaibaraholka',
-    members: 6000,
-    descriptionId: 'BaraholkaPage.group3Description',
-  },
-];
 
 const PLATFORMS = [
   {

@@ -2305,5 +2305,7 @@
   "CategoryPrices.median": "Typical price: about {median} AED",
   "CategoryPrices.basis": "Based on {offers, plural, one {# offer} other {# offers}} from YouDu specialists on {tasks, plural, one {# task} other {# tasks}} over the last 12 months. The final price is named by the specialist in the offer and depends on the job.",
   "CategoryExecutorsPage.popularServicesTitle": "Popular services",
-  "SearchPage.pageTitle": "Tasks in the UAE"
+  "SearchPage.pageTitle": "Tasks in the UAE",
+  "BlogArticlePage.telegramCtaTitle": "YouDu flea markets on Telegram",
+  "BlogArticlePage.telegramCtaLead": "Buy and sell secondhand in Dubai’s Russian-speaking groups, with no fees and no middlemen."
 }

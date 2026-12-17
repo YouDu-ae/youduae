@@ -2305,5 +2305,7 @@
   "CategoryPrices.median": "Типичная цена — около {median} AED",
   "CategoryPrices.basis": "По {offers, plural, one {# отклику} other {# откликам}} специалистов YouDu на {tasks, plural, one {# задание} few {# задания} many {# заданий} other {# задания}} за последние 12 месяцев. Итоговую цену специалист называет в отклике: она зависит от объёма работ.",
   "CategoryExecutorsPage.popularServicesTitle": "Популярные услуги",
-  "SearchPage.pageTitle": "Задания в ОАЭ"
+  "SearchPage.pageTitle": "Задания в ОАЭ",
+  "BlogArticlePage.telegramCtaTitle": "Барахолки YouDu в Telegram",
+  "BlogArticlePage.telegramCtaLead": "Покупайте и продавайте вещи с рук в русскоязычных группах Дубая — без комиссии и посредников."
 }
