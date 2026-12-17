@@ -9,6 +9,7 @@ import { isScrollingDisabled } from '../../ducks/ui.duck';
 
 import {
   LayoutSideNavigation,
+  NamedLink,
   Page,
   PrimaryButton,
   SecondaryButton,
@@ -23,6 +24,12 @@ import FooterContainer from '../FooterContainer/FooterContainer';
 import { uploadVerificationDocuments, clearVerificationState } from './VerificationPage.duck';
 
 import css from './VerificationPage.module.css';
+
+const VERIFICATION_EMAIL = 'verification@youdu.ae';
+const BENEFITS = ['chatgpt', 'topOfList', 'badge', 'catalog', 'trust'];
+const STEPS = ['write', 'documents', 'review', 'badge'];
+
+const capitalize = str => str.charAt(0).toUpperCase() + str.slice(1);
 
 const VerificationPageComponent = props => {
   const {
@@ -139,28 +146,99 @@ const VerificationPageComponent = props => {
           <h1 className={css.title}>
             <FormattedMessage id="VerificationPage.title" />
           </h1>
-            <p className={css.description}>
-              <FormattedMessage id="VerificationPage.description" />
+          <h2 className={css.lead}>
+            <FormattedMessage id="VerificationPage.leadTitle" />
+          </h2>
+          <p className={css.description}>
+            <FormattedMessage id="VerificationPage.description" />
+          </p>
+
+          <div className={css.badgeExample}>
+            <span className={css.badgeExampleLabel}>
+              <FormattedMessage id="VerificationPage.badgeExample" />
+            </span>
+            <VerificationBadge isVerified={true} />
+          </div>
+
+          <section className={css.section}>
+            <h3 className={css.sectionTitle}>
+              <FormattedMessage id="VerificationPage.benefitsTitle" />
+            </h3>
+            <ul className={css.benefits}>
+              {BENEFITS.map(benefit => (
+                <li key={benefit} className={benefit === 'chatgpt' ? css.benefitMain : css.benefit}>
+                  <h4 className={css.benefitTitle}>
+                    <FormattedMessage id={`VerificationPage.benefit${capitalize(benefit)}Title`} />
+                  </h4>
+                  <p className={css.benefitText}>
+                    <FormattedMessage id={`VerificationPage.benefit${capitalize(benefit)}Text`} />
+                  </p>
+                  {benefit === 'chatgpt' ? (
+                    <p className={css.benefitNote}>
+                      <FormattedMessage
+                        id="VerificationPage.benefitChatgptNote"
+                        values={{
+                          settingsLink: (
+                            <NamedLink name="ProfileSettingsPage">
+                              <FormattedMessage id="VerificationPage.benefitChatgptNoteLink" />
+                            </NamedLink>
+                          ),
+                        }}
+                      />
+                    </p>
+                  ) : null}
+                </li>
+              ))}
+            </ul>
+          </section>
+
+          <section className={css.section}>
+            <h3 className={css.sectionTitle}>
+              <FormattedMessage id="VerificationPage.stepsTitle" />
+            </h3>
+            <ol className={css.steps}>
+              {STEPS.map((step, index) => (
+                <li key={step} className={css.step}>
+                  <span className={css.stepNumber}>{index + 1}</span>
+                  <div>
+                    <h4 className={css.stepTitle}>
+                      <FormattedMessage id={`VerificationPage.step${capitalize(step)}Title`} />
+                    </h4>
+                    <p className={css.stepText}>
+                      <FormattedMessage id={`VerificationPage.step${capitalize(step)}Text`} />
+                    </p>
+                  </div>
+                </li>
+              ))}
+            </ol>
+          </section>
+
+          <div className={css.contactBox}>
+            <p className={css.contactText}>
+              <FormattedMessage
+                id="VerificationPage.howToVerify"
+                values={{ email: VERIFICATION_EMAIL }}
+              />
             </p>
+            <a
+              className={css.contactButton}
+              href={`mailto:${VERIFICATION_EMAIL}?subject=${encodeURIComponent(
+                intl.formatMessage({ id: 'VerificationPage.mailSubject' })
+              )}`}
+            >
+              <FormattedMessage
+                id="VerificationPage.contactButton"
+                values={{ email: VERIFICATION_EMAIL }}
+              />
+            </a>
+            <p className={css.contactHint}>
+              <FormattedMessage id="VerificationPage.contactHint" />
+            </p>
+          </div>
 
-            <div className={css.badgeExample}>
-              <span className={css.badgeExampleLabel}>
-                <FormattedMessage id="VerificationPage.badgeExample" />
-              </span>
-              <VerificationBadge isVerified={true} />
-            </div>
-
-            <div className={css.infoSection}>
-              <p className={css.infoText}>
-                <FormattedMessage 
-                  id="VerificationPage.howToVerify" 
-                  values={{ br: <br /> }} 
-                />
-              </p>
-              <p className={css.infoText}>
-                <FormattedMessage id="VerificationPage.contactSupport" />
-              </p>
-            </div>
+          <p className={css.infoText}>
+            <FormattedMessage id="VerificationPage.contactSupport" />
+          </p>
         </div>
       </LayoutSideNavigation>
     </Page>
@@ -209,4 +287,3 @@ const VerificationPage = compose(
 )(VerificationPageComponent);
 
 export default VerificationPage;
-

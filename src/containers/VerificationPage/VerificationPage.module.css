@@ -229,3 +229,123 @@
   }
 }
 
+.lead {
+  composes: h4 from global;
+  margin: 0 0 8px;
+}
+
+.section {
+  margin-bottom: 32px;
+}
+
+.sectionTitle {
+  composes: h5 from global;
+  margin: 0 0 12px;
+  font-weight: 600;
+}
+
+.benefits,
+.steps {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.benefit,
+.benefitMain {
+  padding: 14px 16px;
+  border-radius: 12px;
+  background: #f7f7f7;
+}
+
+.benefitMain {
+  background: #fff6d6;
+  border: 1px solid var(--colorAttention);
+}
+
+.benefitTitle,
+.stepTitle {
+  margin: 0 0 4px;
+  font-size: 16px;
+  line-height: 24px;
+  font-weight: 600;
+}
+
+.benefitText,
+.stepText {
+  composes: textSmall from global;
+  margin: 0;
+  color: var(--colorGrey700);
+}
+
+.benefitNote {
+  composes: textSmall from global;
+  margin: 8px 0 0;
+  color: var(--colorGrey500);
+}
+
+.step {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  padding: 14px 16px;
+  border-radius: 12px;
+  background: #f7f7f7;
+}
+
+.stepNumber {
+  flex: none;
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  background: var(--colorWhite);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: 600;
+}
+
+.contactBox {
+  padding: 20px;
+  margin-bottom: 24px;
+  border-radius: 12px;
+  background: #fff6d6;
+}
+
+.contactText {
+  margin: 0 0 16px;
+  font-size: 16px;
+  line-height: 24px;
+}
+
+.contactButton {
+  display: block;
+  padding: 14px 16px;
+  border-radius: 12px;
+  background: var(--colorAttention);
+  color: var(--colorGrey900);
+  font-weight: 600;
+  text-align: center;
+  text-decoration: none;
+
+  &:hover {
+    background: #f9b800;
+    text-decoration: none;
+  }
+}
+
+.contactHint {
+  composes: textSmall from global;
+  margin: 8px 0 0;
+  text-align: center;
+  color: var(--colorGrey500);
+}
+
+.infoText {
+  composes: textSmall from global;
+  color: var(--colorGrey500);
+}
+
