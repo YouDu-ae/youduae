@@ -36,6 +36,7 @@ module.exports = {
 
 <h3>Барахолки в Telegram</h3>
 <p>В большинстве барахолок есть неформальная рубрика «отдам даром». Объявления там разбирают за минуты, поэтому работает только фоновое присутствие в чате: заходить раз в неделю с надеждой что-то поймать бессмысленно.</p>
+<p>Барахолки YouDu в Telegram: <a href="https://t.me/baraholkadubae" target="_blank" rel="noopener">@baraholkadubae</a>, <a href="https://t.me/prodai_dubai" target="_blank" rel="noopener">@prodai_dubai</a> и <a href="https://t.me/dubaibaraholka" target="_blank" rel="noopener">@dubaibaraholka</a>. В последней рубрика «отдам даром» есть отдельно.</p>
 <p>Как устроены барахолки в ОАЭ и чем они отличаются от Dubizzle, разобрано отдельно: <a href="/baraholka-dubai">барахолка Дубай</a>. Если интересует общая картина площадок — <a href="/blog/analog-avito-v-dubae">аналог Авито в Дубае</a>.</p>
 
 <h3>Группы в Facebook</h3>
@@ -98,6 +99,7 @@ module.exports = {
 
 <h3>Telegram flea markets</h3>
 <p>Most flea market groups have an informal “giving away” stream. Those posts are claimed within minutes, so only background presence works — dropping in once a week hoping to catch something is pointless.</p>
+<p>YouDu’s flea markets on Telegram: <a href="https://t.me/baraholkadubae" target="_blank" rel="noopener">@baraholkadubae</a>, <a href="https://t.me/prodai_dubai" target="_blank" rel="noopener">@prodai_dubai</a> and <a href="https://t.me/dubaibaraholka" target="_blank" rel="noopener">@dubaibaraholka</a>. The last one has its own “free to a good home” section.</p>
 <p>How flea markets work in the UAE and how they differ from Dubizzle is covered separately: <a href="/baraholka-dubai">Dubai flea market guide</a>. For the wider picture of platforms, see <a href="/blog/analog-avito-v-dubae">the Avito equivalent in Dubai</a>.</p>
 
 <h3>Facebook groups</h3>

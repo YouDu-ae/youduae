@@ -46,6 +46,12 @@ module.exports = {
 
 <h2>Барахолки в Telegram: то, чем реально пользуются</h2>
 <p>Русскоязычная жизнь в ОАЭ во многом происходит в Telegram, и объявления не исключение. Барахолка — это групповой чат, куда участники выкладывают вещи на продажу.</p>
+<p>YouDu ведёт три такие барахолки, подписывайтесь:</p>
+<ul>
+<li><a href="https://t.me/baraholkadubae" target="_blank" rel="noopener">Барахолка Дубай (@baraholkadubae)</a> — около 25 000 участников: мебель, техника, электроника, детские вещи;</li>
+<li><a href="https://t.me/prodai_dubai" target="_blank" rel="noopener">Продай Дубай (@prodai_dubai)</a> — около 22 000 участников и много новых объявлений каждый день;</li>
+<li><a href="https://t.me/dubaibaraholka" target="_blank" rel="noopener">Барахолка Дубай (@dubaibaraholka)</a> — около 6 000 участников, есть рубрика «отдам даром».</li>
+</ul>
 <p>Плюсы очевидны, как только один раз попробуешь:</p>
 <ul>
 <li>только частные продавцы, магазинов и перекупщиков модерация обычно вычищает;</li>
@@ -111,7 +117,7 @@ module.exports = {
 
 <h2>Коротко</h2>
 <p>Прямого аналога Авито в ОАЭ нет и, скорее всего, не появится: рынок уже поделён. Dubizzle закрывает поиск, барахолки в Telegram — скорость, Facebook Marketplace — мебель уезжающих, чат комплекса — всё бесплатное и близкое.</p>
-<p>Работающая схема: подписаться на барахолку и чат своего дома, а на Dubizzle заходить с конкретным запросом. И помнить, что безопасность сделки здесь целиком ваша забота — площадка в ней не участвует.</p>
+<p>Работающая схема: <a href="https://t.me/baraholkadubae" target="_blank" rel="noopener">подписаться на барахолку</a> и чат своего дома, а на Dubizzle заходить с конкретным запросом. И помнить, что безопасность сделки здесь целиком ваша забота — площадка в ней не участвует.</p>
 `,
     en: `
 <p>One of the first things people do after moving to the UAE is look for the local Avito or Craigslist. You need a fridge, a desk, a kid’s bike, and buying all of it new at Home Centre is a fast way to spend ten thousand dirhams in a weekend.</p>
@@ -139,6 +145,12 @@ module.exports = {
 
 <h2>Telegram flea markets: what people actually use</h2>
 <p>Much of Russian-speaking life in the UAE happens on Telegram, and classifieds are no exception. A flea market here is a group chat where members post items for sale.</p>
+<p>YouDu runs three of these flea markets, feel free to join:</p>
+<ul>
+<li><a href="https://t.me/baraholkadubae" target="_blank" rel="noopener">Dubai Flea Market (@baraholkadubae)</a> — about 25,000 members: furniture, appliances, electronics, kids’ items;</li>
+<li><a href="https://t.me/prodai_dubai" target="_blank" rel="noopener">Sell It Dubai (@prodai_dubai)</a> — about 22,000 members and lots of new listings every day;</li>
+<li><a href="https://t.me/dubaibaraholka" target="_blank" rel="noopener">Dubai Flea Market (@dubaibaraholka)</a> — about 6,000 members, with a “free to a good home” section.</li>
+</ul>
 <p>The upside becomes obvious after one try:</p>
 <ul>
 <li>private sellers only — moderation usually clears out shops and resellers;</li>
@@ -204,7 +216,7 @@ module.exports = {
 
 <h2>In short</h2>
 <p>There is no direct Avito equivalent in the UAE and probably never will be — the market is already divided. Dubizzle covers search, Telegram flea markets cover speed, Facebook Marketplace covers departing expats’ furniture, and the building chat covers everything free and nearby.</p>
-<p>The working setup: subscribe to a flea market and your building chat, and go to Dubizzle when you have a specific request. And remember that deal safety here is entirely your own responsibility — the platform takes no part in it.</p>
+<p>The working setup: <a href="https://t.me/baraholkadubae" target="_blank" rel="noopener">subscribe to a flea market</a> and your building chat, and go to Dubizzle when you have a specific request. And remember that deal safety here is entirely your own responsibility — the platform takes no part in it.</p>
 `,
   },
 };
