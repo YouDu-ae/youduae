@@ -484,7 +484,7 @@ export class TransactionPanelComponent extends Component {
                       listingTitle
                     ) : (
                       <NamedLink
-                        name="ListingPage"
+                        name="ListingPageCanonical"
                         params={{ id: listing.id?.uuid, slug: createSlug(listingTitle) }}
                       >
                         {listingTitle}

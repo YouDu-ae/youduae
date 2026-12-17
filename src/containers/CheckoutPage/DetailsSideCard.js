@@ -83,7 +83,7 @@ const DetailsSideCard = props => {
         >
           <H4 as="h2">
             <NamedLink
-              name="ListingPage"
+              name="ListingPageCanonical"
               params={{ id: listing?.id?.uuid, slug: createSlug(listingTitle) }}
             >
               {listingTitle}

@@ -246,6 +246,8 @@ describe('ListingPage variants', () => {
       // Has order title (rendered for )
       const orderTitle = queryAllByRole('heading', { name: 'ListingPage.orderTitle' });
       expect(orderTitle).toHaveLength(3);
+      // Only one of them is the page's h1, the copies in the order panel are h2
+      expect(queryAllByRole('heading', { level: 1 })).toHaveLength(1);
 
       // Has details section title and selected category info
       expect(getByRole('heading', { name: 'ListingPage.detailsTitle' })).toBeInTheDocument();
@@ -301,6 +303,8 @@ describe('ListingPage variants', () => {
       // Has order title (rendered for )
       const orderTitle = queryAllByRole('heading', { name: 'ListingPage.orderTitle' });
       expect(orderTitle).toHaveLength(3);
+      // Only one of them is the page's h1, the copies in the order panel are h2
+      expect(queryAllByRole('heading', { level: 1 })).toHaveLength(1);
 
       // Has details section title and selected category info
       expect(getByRole('heading', { name: 'ListingPage.detailsTitle' })).toBeInTheDocument();

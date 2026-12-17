@@ -197,44 +197,6 @@
   to { transform: rotate(360deg); }
 }
 
-/* === ERROR STATE === */
-.error {
-  text-align: center;
-  padding: 60px 20px;
-  color: #d32f2f;
-}
-
-.error h1 {
-  font-size: 28px;
-  margin-bottom: 16px;
-}
-
-.error p {
-  font-size: 16px;
-  margin-bottom: 24px;
-}
-
-.backButton,
-.retryButton {
-  display: inline-block;
-  padding: 12px 24px;
-  background: #FFC934;
-  color: #000;
-  text-decoration: none;
-  border-radius: 8px;
-  font-weight: 600;
-  border: none;
-  cursor: pointer;
-  transition: background 0.2s ease;
-}
-
-.backButton:hover,
-.retryButton:hover {
-  background: #000;
-  color: #FFF;
-  text-decoration: none;
-}
-
 /* === EMPTY STATE === */
 .empty {
   text-align: center;

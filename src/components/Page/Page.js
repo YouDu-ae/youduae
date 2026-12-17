@@ -9,7 +9,7 @@ import { useRouteConfiguration } from '../../context/routeConfigurationContext';
 import { getCustomCSSPropertiesFromConfig } from '../../util/style';
 import { useIntl, intlShape } from '../../util/reactIntl';
 import { metaTagProps } from '../../util/seo';
-import { canonicalRoutePath, withoutTrackingParams } from '../../util/routes';
+import { canonicalUrlPath, isFilteredSearch } from '../../util/routes';
 import { propTypes } from '../../util/types';
 import { apiBaseUrl } from '../../util/api';
 import { founderPerson } from '../../util/founder';
@@ -108,6 +108,7 @@ class PageComponent extends Component {
       openGraphType = 'website',
       description,
       facebookImages,
+      noindex,
       published,
       schema,
       socialSharing,
@@ -127,10 +128,9 @@ class PageComponent extends Component {
 
     const marketplaceRootURL = config.marketplaceRootURL;
     const shouldReturnPathOnly = referrer && referrer !== 'unsafe-url';
-    const canonicalPath = withoutTrackingParams(
-      canonicalRoutePath(routeConfiguration, location, shouldReturnPathOnly)
-    );
+    const canonicalPath = canonicalUrlPath(routeConfiguration, location, shouldReturnPathOnly);
     const canonicalUrl = `${marketplaceRootURL}${canonicalPath}`;
+    const isNoindex = noindex || isFilteredSearch(routeConfiguration, location);
 
     const marketplaceName = config.marketplaceName;
     const schemaTitle = intl.formatMessage({ id: 'Page.schemaTitle' }, { marketplaceName });
@@ -287,6 +287,7 @@ class PageComponent extends Component {
         >
           <title>{pageTitle}</title>
           {referrer ? <meta name="referrer" content={referrer} /> : null}
+          {isNoindex ? <meta name="robots" content="noindex, follow" /> : null}
           <link rel="canonical" href={canonicalUrl} />
 
           {faviconVariants.map(variant => {
@@ -357,6 +358,7 @@ class PageComponent extends Component {
  * @param {string} props.openGraphType - The open graph type (aka 'og:type')
  * @param {string} props.description - The description
  * @param {Array<ImageConfig>} props.facebookImages - The facebook images
+ * @param {boolean} [props.noindex] - Keep the page out of search results (links on it are still followed)
  * @param {Array<ImageConfig>} props.twitterImages - The twitter images
  * @param {string} props.published - The published date (article:published_time)
  * @param {object|array} props.schema - The schema from

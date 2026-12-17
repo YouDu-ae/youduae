@@ -121,7 +121,7 @@ const HelpPageComponent = props => {
       <LayoutSingleColumn topbar={<TopbarContainer />} footer={<FooterContainer />}>
         <div className={css.pageWrapper}>
           <div className={css.container}>
-            <H2 className={css.pageTitle}>
+            <H2 as="h1" className={css.pageTitle}>
               {intl.formatMessage({ id: 'HelpPage.title' })}
             </H2>
 

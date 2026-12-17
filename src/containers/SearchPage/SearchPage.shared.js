@@ -7,7 +7,7 @@ import {
   parseSelectFilterOptions,
   constructQueryParamName,
 } from '../../util/search';
-import { createSlug, parse, stringify } from '../../util/urlHelpers';
+import { parse, stringify } from '../../util/urlHelpers';
 import {
   getStartOf,
   parseDateFromISO8601,
@@ -489,9 +489,8 @@ export const createSearchResultSchema = (
 
   const schemaListings = listings.map((l, i) => {
     const title = l.attributes.title;
-    const pathToItem = createResourceLocatorString('ListingPage', routeConfiguration, {
+    const pathToItem = createResourceLocatorString('ListingPageCanonical', routeConfiguration, {
       id: l.id.uuid,
-      slug: createSlug(title),
     });
     return {
       '@type': 'ListItem',

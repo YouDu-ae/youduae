@@ -32,6 +32,7 @@ import {
   isVerifiedUser,
 } from '../../util/userHelpers';
 import { richText } from '../../util/richText';
+import { SERVICE_CATEGORIES, getCategoryLabel } from '../../config/serviceCategories';
 
 import { isScrollingDisabled } from '../../ducks/ui.duck';
 import { getMarketplaceEntities } from '../../ducks/marketplaceData.duck';
@@ -70,14 +71,41 @@ const MIN_LENGTH_FOR_LONG_WORDS = 20;
 const META_DESCRIPTION_MAX_LENGTH = 160;
 const NO_COMPLETED_WORKS = [];
 
-const metaDescriptionFromBio = bio => {
-  const text = bio.replace(/\s+/g, ' ').trim();
+const EMAIL_PATTERN = /[^\s@]+@[^\s@]+\.[a-z]{2,}/gi;
+const PHONE_CANDIDATE_PATTERN = /\+?\d[\d\s().-]{7,}\d/g;
+// Fewer digits than a phone number has: prices like "10 000 000" stay
+const MIN_PHONE_DIGITS = 9;
+
+// Contacts stay in the bio on the page but not in search snippets and structured data
+const withoutContacts = text =>
+  text
+    .replace(EMAIL_PATTERN, '')
+    .replace(PHONE_CANDIDATE_PATTERN, match =>
+      match.replace(/\D/g, '').length >= MIN_PHONE_DIGITS ? '' : match
+    );
+
+export const metaDescriptionFromBio = bio => {
+  const text = withoutContacts(bio)
+    .replace(/\s+/g, ' ')
+    .replace(/ ([,.;:!?])/g, '$1')
+    .replace(/[\s,;:]+$/, '')
+    .trim();
   if (text.length <= META_DESCRIPTION_MAX_LENGTH) {
     return text;
   }
   const cut = text.slice(0, META_DESCRIPTION_MAX_LENGTH - 1);
   const lastSpace = cut.lastIndexOf(' ');
   return `${(lastSpace > 0 ? cut.slice(0, lastSpace) : cut).trim()}…`;
+};
+
+// Specialists list the services they do; customers who only post tasks have none
+export const serviceLabels = (publicData, locale) => {
+  const ids = publicData?.userType === 'customer' ? publicData?.serviceCategories : null;
+  return Array.isArray(ids)
+    ? ids
+        .filter(id => SERVICE_CATEGORIES.some(category => category.id === id))
+        .map(id => getCategoryLabel(id, locale))
+    : [];
 };
 
 const capitalizeFirstLetter = str =>
@@ -565,7 +593,7 @@ export const MainContent = props => {
 
   return (
     <div>
-      <H2 as="h1" className={css.desktopHeading}>
+      <H2 className={css.desktopHeading}>
         <FormattedMessage id="ProfilePage.desktopHeading" values={{ name: displayName }} />
         <VerificationBadge isVerified={isVerified} />
       </H2>
@@ -770,11 +798,18 @@ export const ProfilePageComponent = props => {
     ? currentUser != null || userShowError != null
     : user != null || userShowError != null;
 
+  const services = serviceLabels(publicData, intl.locale === 'ru' ? 'ru' : 'en');
   const schemaTitleVars = { name: displayName, marketplaceName: config.marketplaceName };
-  const schemaTitle = intl.formatMessage({ id: 'ProfilePage.schemaTitle' }, schemaTitleVars);
-  const schemaDescription = bio?.trim()
-    ? metaDescriptionFromBio(bio)
-    : intl.formatMessage({ id: 'ProfilePage.schemaDescription' }, schemaTitleVars);
+  const schemaTitle =
+    services.length > 0
+      ? intl.formatMessage(
+          { id: 'ProfilePage.schemaTitleWithService' },
+          { ...schemaTitleVars, service: services[0] }
+        )
+      : intl.formatMessage({ id: 'ProfilePage.schemaTitle' }, schemaTitleVars);
+  const bioDescription = bio ? metaDescriptionFromBio(bio) : '';
+  const schemaDescription =
+    bioDescription || intl.formatMessage({ id: 'ProfilePage.schemaDescription' }, schemaTitleVars);
 
   if (!isDataLoaded) {
     return null;
@@ -832,6 +867,7 @@ export const ProfilePageComponent = props => {
           name: profileUser?.attributes?.profile?.displayName,
           description: schemaDescription,
           url: `${config.marketplaceRootURL}/u/${pathParams.id}`,
+          ...(services.length > 0 ? { knowsAbout: services } : {}),
         },
         name: schemaTitle,
       }}

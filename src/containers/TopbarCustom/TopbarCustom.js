@@ -180,19 +180,25 @@ const TopbarCustom = props => {
         </NamedLink>
       </li>
       <li>
-        <NamedLink name="PrivacyPolicyPage" className={css.burgerSubLink} onClick={closeBurger}>
+        <NamedLink name="BlogPage" className={css.burgerSubLink} onClick={closeBurger}>
           <FormattedMessage id="TopbarCustom.blog" />
         </NamedLink>
       </li>
       <li>
-        <NamedLink name="PrivacyPolicyPage" className={css.burgerSubLink} onClick={closeBurger}>
+        <NamedLink name="SupportPage" className={css.burgerSubLink} onClick={closeBurger}>
           <FormattedMessage id="TopbarCustom.contacts" />
         </NamedLink>
       </li>
       <li>
-        <NamedLink name="PrivacyPolicyPage" className={css.burgerSubLink} onClick={closeBurger}>
+        <a
+          href="https://t.me/youdu_ae"
+          target="_blank"
+          rel="noopener noreferrer"
+          className={css.burgerSubLink}
+          onClick={closeBurger}
+        >
           <FormattedMessage id="TopbarCustom.contactUs" />
-        </NamedLink>
+        </a>
       </li>
       <li className={css.burgerDivider} />
       <li>

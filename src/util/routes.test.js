@@ -3,8 +3,9 @@ import {
   createResourceLocatorString,
   findRouteByRouteName,
   canonicalRoutePath,
+  canonicalUrlPath,
+  isFilteredSearch,
   replaceParamsInHref,
-  withoutTrackingParams,
 } from './routes';
 
 const layoutConfig = {
@@ -138,27 +139,48 @@ describe('util/routes.js', () => {
       );
     });
   });
-  describe('withoutTrackingParams', () => {
+  describe('canonicalUrlPath', () => {
+    const LISTING_ID = '00000000-0000-0000-0000-000000000000';
+    const canonical = (pathname, search = '', hash = '') =>
+      canonicalUrlPath(routes, { pathname, search, hash });
+
     it('removes utm parameters and click ids', () => {
-      expect(withoutTrackingParams('/?utm_source=test')).toEqual('/');
-      expect(withoutTrackingParams('/app?utm_source=whatsapp&utm_medium=social')).toEqual('/app');
-      expect(withoutTrackingParams('/blog/a?gclid=1&fbclid=2&yclid=3&msclkid=4')).toEqual(
-        '/blog/a'
-      );
-    });
-    it('keeps other parameters, their encoding and the hash', () => {
-      expect(withoutTrackingParams('/s?utm_campaign=x&keywords=a%20b&page=2')).toEqual(
+      expect(canonical('/', '?utm_source=test')).toEqual('/');
+      expect(canonical('/blog/a', '?gclid=1&fbclid=2&yclid=3&msclkid=4')).toEqual('/blog/a');
+      expect(canonical('/s', '?utm_campaign=x&keywords=a%20b&page=2')).toEqual(
         '/s?keywords=a%20b&page=2'
       );
-      expect(withoutTrackingParams('/s?keywords=plumber&utm_source=tg#top')).toEqual(
-        '/s?keywords=plumber#top'
-      );
-      expect(withoutTrackingParams('/l/abc?utm_source=x#author')).toEqual('/l/abc#author');
     });
-    it('returns paths without query string unchanged', () => {
-      expect(withoutTrackingParams('/p/about')).toEqual('/p/about');
-      expect(withoutTrackingParams('/p/about#team')).toEqual('/p/about#team');
-      expect(withoutTrackingParams('/s?keywords=utm_source')).toEqual('/s?keywords=utm_source');
+    it('keeps only parameters that change the page content', () => {
+      expect(canonical('/', '?lang=en')).toEqual('/');
+      expect(canonical(`/l/${LISTING_ID}`, '?book=true')).toEqual(`/l/${LISTING_ID}`);
+      expect(canonical('/category/repairs_main', '?sub=hvac')).toEqual('/category/repairs_main');
+      expect(canonical('/blog', '?category=news&ref=tg')).toEqual('/blog?category=news');
+      expect(canonical('/s', '?keywords=utm_source')).toEqual('/s?keywords=utm_source');
+    });
+    it('drops the slug, a trailing slash, the hash and the first page number', () => {
+      expect(canonical(`/l/some-slug/${LISTING_ID}`, '', '#author')).toEqual(`/l/${LISTING_ID}`);
+      expect(canonical('/category/repairs_main/')).toEqual('/category/repairs_main');
+      expect(canonical('/p/about', '', '#team')).toEqual('/p/about');
+      expect(canonical('/s', '?page=1')).toEqual('/s');
+      expect(canonical('/s', '?page=2')).toEqual('/s?page=2');
+    });
+    it('returns the path only when asked', () => {
+      expect(canonicalUrlPath(routes, { pathname: '/s', search: '?page=2' }, true)).toEqual('/s');
+    });
+  });
+  describe('isFilteredSearch', () => {
+    const filtered = (pathname, search) => isFilteredSearch(routes, { pathname, search });
+
+    it('marks search results narrowed by keywords or filters', () => {
+      expect(filtered('/s', '?keywords=cleaning')).toBe(true);
+      expect(filtered('/s', '?pub_category=Delivery&page=2')).toBe(true);
+    });
+    it('leaves plain and paginated results, and other pages, indexable', () => {
+      expect(filtered('/s', '')).toBe(false);
+      expect(filtered('/s', '?page=3')).toBe(false);
+      expect(filtered('/s', '?utm_source=tg')).toBe(false);
+      expect(filtered('/blog', '?category=news')).toBe(false);
     });
   });
   describe('replaceUserParamsInHref', () => {

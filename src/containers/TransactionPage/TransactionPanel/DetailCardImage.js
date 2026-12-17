@@ -46,7 +46,7 @@ const DetailCardImage = props => {
           {/* Кнопка "Подробности" под изображением - только для десктопной версии */}
           {showDetailsButton && listingId && !listingDeleted && (
             <NamedLink
-              name="ListingPage"
+              name="ListingPageCanonical"
               params={{ id: listingId, slug: listingSlug }}
               className={css.viewListingDetailsButton}
               onClick={(e) => {

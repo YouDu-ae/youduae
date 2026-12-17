@@ -62,8 +62,8 @@ const ListingLink = props => {
         },
       }
     : {
-        name: 'ListingPage',
-        params: { id, slug },
+        name: 'ListingPageCanonical',
+        params: { id },
       };
   return (
     <NamedLink className={className} {...linkProps}>

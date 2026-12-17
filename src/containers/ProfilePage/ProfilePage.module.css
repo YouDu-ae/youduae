@@ -763,6 +763,15 @@
   margin-bottom: 12px;
 }
 
+.categoryLink {
+  color: inherit;
+
+  &:hover {
+    color: inherit;
+    text-decoration: underline;
+  }
+}
+
 .subcategoriesList {
   display: flex;
   flex-wrap: wrap;

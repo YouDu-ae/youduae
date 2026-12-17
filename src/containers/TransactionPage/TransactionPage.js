@@ -789,7 +789,7 @@ const confirmDeclineOffer = async () => {
                 listingTitle
               ) : (
                 <NamedLink
-                  name="ListingPage"
+                  name="ListingPageCanonical"
                   params={{ id: listing.id?.uuid, slug: createSlug(listingTitle) }}
                 >
                   {listingTitle}

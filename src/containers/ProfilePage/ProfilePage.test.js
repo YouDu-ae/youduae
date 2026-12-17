@@ -18,7 +18,8 @@ import {
   dispatchedActions,
 } from '../../util/testHelpers';
 
-import ProfilePage from './ProfilePage';
+import ProfilePage, { metaDescriptionFromBio, serviceLabels } from './ProfilePage';
+import SectionServiceCategories from './SectionServiceCategories';
 
 import {
   loadData,
@@ -137,6 +138,8 @@ describe('ProfilePage', () => {
     });
     expect(screen.getByText('ProfilePage.desktopHeading')).toBeInTheDocument();
     expect(screen.getByText('I am a great cook!')).toBeInTheDocument();
+    // The mobile and desktop headings are both in the markup, only one of them is h1
+    expect(screen.getAllByRole('heading', { level: 1 })).toHaveLength(1);
   });
 
   // YouDu takes user fields from configUser.js and ignores the ones in Console
@@ -377,5 +380,33 @@ describe('Duck', () => {
         {}
       );
     });
+  });
+});
+
+describe('Profile search snippet', () => {
+  it('leaves e-mails and phone numbers out of the description', () => {
+    expect(
+      metaDescriptionFromBio('Сантехник в Дубае. Пишите: ivan@mail.ru, +971 50 123 4567')
+    ).toEqual('Сантехник в Дубае. Пишите');
+    expect(metaDescriptionFromBio('Звоните 050-123-4567 или пишите в WhatsApp')).toEqual(
+      'Звоните или пишите в WhatsApp'
+    );
+  });
+
+  it('keeps years and prices', () => {
+    const bio = 'Опыт 2015-2020, ремонт под ключ от 10 000 000 AED';
+    expect(metaDescriptionFromBio(bio)).toEqual(bio);
+  });
+
+  it('names the known services of a specialist only', () => {
+    const specialist = { userType: 'customer', serviceCategories: ['repairs_main', 'removed'] };
+    expect(serviceLabels(specialist, 'ru')).toEqual(['Ремонт и строительство']);
+    expect(serviceLabels({ ...specialist, userType: 'provider' }, 'ru')).toEqual([]);
+    expect(serviceLabels({ userType: 'customer' }, 'ru')).toEqual([]);
+  });
+
+  it('links each service category to its page', () => {
+    render(<SectionServiceCategories publicData={{ serviceCategories: ['repairs_main'] }} />);
+    expect(screen.getByRole('link')).toHaveAttribute('href', '/category/repairs_main');
   });
 });

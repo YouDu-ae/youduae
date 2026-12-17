@@ -258,16 +258,10 @@ const PostFromDraftPage = ({ onCreateListing, onPublishListing, onUpdateListing,
         // 6. О непрошедших фотографиях говорим прямо, иначе задание уедет
         // в ленту без них и заказчик заметит это в лучшем случае потом
         if (failedImages > 0) {
-          const slug = (listing.attributes.title || title || 'listing')
-            .toLowerCase()
-            .replace(/[^a-z0-9]+/g, '-')
-            .replace(/(^-|-$)/g, '');
-
           setPartialUpload({
             failedImages,
             totalImages: images.length,
-            listingPath:
-              listingState === 'published' ? `/l/${slug}/${listingId.uuid}` : '/listing-created',
+            listingPath: listingState === 'published' ? `/l/${listingId.uuid}` : '/listing-created',
           });
           return;
         }
@@ -283,13 +277,11 @@ const PostFromDraftPage = ({ onCreateListing, onPublishListing, onUpdateListing,
           }, 1500);
         } else if (listingState === 'published') {
           // Листинг опубликован - редиректим на страницу листинга
-          const slug = (listing.attributes.title || title || 'listing')
-            .toLowerCase()
-            .replace(/[^a-z0-9]+/g, '-')
-            .replace(/(^-|-$)/g, '');
-          
-          console.log('✅ Listing is published - redirecting to listing page:', `/l/${slug}/${listingId.uuid}`);
-          history.replace(`/l/${slug}/${listingId.uuid}`);
+          console.log(
+            '✅ Listing is published - redirecting to listing page:',
+            `/l/${listingId.uuid}`
+          );
+          history.replace(`/l/${listingId.uuid}`);
         } else {
           // Неизвестное состояние - редиректим на страницу успеха
           console.log('⚠️ Unexpected listing state:', listingState, '- redirecting to ListingCreatedPage');

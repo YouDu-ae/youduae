@@ -128,27 +128,79 @@ export const canonicalRoutePath = (routes, location, pathOnly = false) => {
 
 const TRACKING_PARAM = /^(utm_[a-z0-9_]+|gclid|fbclid|yclid|msclkid)$/i;
 
+// The query of a search page defines the list it shows, so it stays in the canonical URL
+const SEARCH_ROUTE_NAMES = ['SearchPage', 'SearchPageWithListingType', 'SearchMapPage'];
+
+// Query parameters that change what other pages show. The rest (a language switch,
+// referral tags, the subcategory filter of a category page) are left out of the
+// canonical URL, so such addresses consolidate into the plain page.
+const CANONICAL_PARAMS_BY_ROUTE = {
+  BlogPage: ['category'],
+};
+
+const queryPairs = search =>
+  (search || '')
+    .replace(/^\?/, '')
+    .split('&')
+    .filter(pair => pair);
+
+const paramName = pair => pair.split('=')[0];
+
+const routeNameOf = (pathname, routes) => {
+  const matches = matchPathname(pathname, routes);
+  return matches.length === 1 ? matches[0].route.name : null;
+};
+
 /**
- * Remove ad campaign parameters (utm_*, click ids) from the query string of the given path.
- * Other parameters keep their order and encoding.
+ * The address search engines should index for the given location. Besides the listing
+ * slug it drops a trailing slash, the hash, ad campaign parameters (utm_*, click ids),
+ * the first page number and parameters that don't change the page content.
+ * Kept parameters keep their order and encoding.
  *
- * @param {String} path - path with optional query string and hash
+ * @param {Array<{ route }>} routes - Route configuration as flat array
+ * @param {Object} location - location object from React Router
+ * @param {Boolean} pathOnly - leave the query string out
  *
- * @return {String} path without tracking parameters
+ * @return {String} canonical path with the query string that belongs to it
  */
-export const withoutTrackingParams = path => {
-  const queryStart = path.indexOf('?');
-  if (queryStart === -1) {
+export const canonicalUrlPath = (routes, location, pathOnly = false) => {
+  const routePath = canonicalRoutePath(routes, location, true);
+  const path = routePath.length > 1 ? routePath.replace(/\/+$/, '') : routePath;
+  if (pathOnly) {
     return path;
   }
-  const hashStart = path.indexOf('#', queryStart);
-  const queryEnd = hashStart === -1 ? path.length : hashStart;
-  const kept = path
-    .slice(queryStart + 1, queryEnd)
-    .split('&')
-    .filter(pair => pair && !TRACKING_PARAM.test(pair.split('=')[0]));
-  const query = kept.length ? `?${kept.join('&')}` : '';
-  return `${path.slice(0, queryStart)}${query}${path.slice(queryEnd)}`;
+
+  const routeName = routeNameOf(location.pathname, routes);
+  const isSearch = SEARCH_ROUTE_NAMES.includes(routeName);
+  const contentParams = CANONICAL_PARAMS_BY_ROUTE[routeName] || [];
+  const kept = queryPairs(location.search).filter(pair => {
+    const name = paramName(pair);
+    if (TRACKING_PARAM.test(name) || pair === 'page=1') {
+      return false;
+    }
+    return isSearch || contentParams.includes(name);
+  });
+  return kept.length > 0 ? `${path}?${kept.join('&')}` : path;
+};
+
+/**
+ * Search results narrowed by keywords or filters stay out of the index: every
+ * combination would be a thin or empty page of its own. Plain pagination is indexable.
+ *
+ * @param {Array<{ route }>} routes - Route configuration as flat array
+ * @param {Object} location - location object from React Router
+ *
+ * @return {Boolean} true for a search page with keywords or filters
+ */
+export const isFilteredSearch = (routes, location) => {
+  const routeName = routeNameOf(location.pathname, routes);
+  return (
+    SEARCH_ROUTE_NAMES.includes(routeName) &&
+    queryPairs(location.search).some(pair => {
+      const name = paramName(pair);
+      return name !== 'page' && !TRACKING_PARAM.test(name);
+    })
+  );
 };
 
 // Regex that replaces {userId}, {listingId} or {userEmail} in the href string

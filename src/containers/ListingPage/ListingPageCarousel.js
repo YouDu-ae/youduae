@@ -184,12 +184,13 @@ export const ListingPageComponent = props => {
   }, [mounted, currentListing?.id?.uuid, viewerRole]);
 
   if (shouldShowPublicListingPage) {
-    return <NamedRedirect name="ListingPage" params={params} search={location.search} />;
+    return <NamedRedirect name="ListingPageCanonical" params={params} search={location.search} />;
   }
 
   const topbar = <TopbarContainer />;
 
-  if (showListingError && showListingError.status === 404) {
+  // An id that is not a UUID comes back as 400 Bad Request: no such listing either
+  if (showListingError && [400, 404].includes(showListingError.status)) {
     // 404 listing not found
     return <NotFoundPage staticContext={props.staticContext} />;
   } else if (showListingError) {
@@ -517,7 +518,7 @@ const isOnlyCustomer = !userRoles.customer && userRoles.provider; // Испол�
     authorLink={
       <NamedLink
         className={css.authorNameLink}
-        name={isVariant ? 'ListingPageVariant' : 'ListingPage'}
+        name={isVariant ? 'ListingPageVariant' : 'ListingPageCanonical'}
         params={params}
         to={{ hash: '#author' }}
       >
@@ -526,7 +527,7 @@ const isOnlyCustomer = !userRoles.customer && userRoles.provider; // Испол�
     }
     title={<FormattedMessage id="ListingPage.orderTitle" values={{ title: richTitle }} />}
     titleDesktop={
-      <H4 as="h1" className={css.orderPanelTitle}>
+      <H4 as="h2" className={css.orderPanelTitle}>
         <FormattedMessage id="ListingPage.orderTitle" values={{ title: richTitle }} />
       </H4>
     }

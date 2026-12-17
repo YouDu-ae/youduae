@@ -622,6 +622,7 @@ const BlankPage = props => {
     <Page
       title={schemaTitle}
       scrollingDisabled={scrollingDisabled}
+      noindex
       schema={{
         '@context': 'http://schema.org',
         '@type': 'WebPage',
@@ -860,6 +861,7 @@ export const AuthenticationPageComponent = props => {
     <Page
       title={schemaTitle}
       scrollingDisabled={scrollingDisabled}
+      noindex
       schema={{
         '@context': 'http://schema.org',
         '@type': 'WebPage',

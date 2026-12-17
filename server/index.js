@@ -43,6 +43,8 @@ const webmanifestResourceRoute = require('./resources/webmanifest');
 const robotsTxtRoute = require('./resources/robotsTxt');
 const sitemapResourceRoute = require('./resources/sitemap');
 const appPageRoute = require('./resources/appPage');
+const { createSeoRedirects } = require('./seoRedirects');
+const { CATEGORY_LABELS } = require('./api-util/notifyListingPublished');
 const { getExtractors } = require('./importer');
 const renderer = require('./renderer');
 const dataLoader = require('./dataLoader');
@@ -193,6 +195,9 @@ app.use(cookieParser());
 // It creates the sitemap URL with the correct marketplace URL
 app.get('/robots.txt', robotsTxtRoute);
 
+// Crawlers and tools look for the sitemap at the conventional address first
+app.get('/sitemap.xml', (req, res) => res.redirect(301, '/sitemap-index.xml'));
+
 // Handle different sitemap-* resources. E.g. /sitemap-index.xml
 app.get('/sitemap-:resource', sitemapResourceRoute);
 
@@ -258,6 +263,9 @@ app.use('/api', apiRouter);
 // The redirect has to happen before rendering: on iPhone /app opens the App Store,
 // everyone else (including link previews) gets the page with its Open Graph tags.
 app.get('/app', appPageRoute);
+
+// Pages reachable on several addresses redirect to the one in the sitemap
+app.use(createSeoRedirects(Object.keys(CATEGORY_LABELS)));
 
 const noCacheHeaders = {
   'Cache-control': 'no-cache, no-store, must-revalidate',

@@ -5,7 +5,6 @@ import classNames from 'classnames';
 import { useConfiguration } from '../../../context/configurationContext';
 import { useRouteConfiguration } from '../../../context/routeConfigurationContext';
 import { createResourceLocatorString } from '../../../util/routes';
-import { createSlug } from '../../../util/urlHelpers';
 import { propTypes } from '../../../util/types';
 import { obfuscatedCoordinates, getMapProviderApiAccess } from '../../../util/maps';
 
@@ -88,10 +87,8 @@ export class SearchMapComponent extends Component {
     const routes = this.props.routeConfiguration;
 
     const id = listing.id.uuid;
-    const slug = createSlug(listing.attributes.title);
-    const pathParams = { id, slug };
 
-    return createResourceLocatorString('ListingPage', routes, pathParams, {});
+    return createResourceLocatorString('ListingPageCanonical', routes, { id }, {});
   }
 
   onListingClicked(listings) {

@@ -52,12 +52,13 @@ const dev = process.env.REACT_APP_ENV === 'development';
 //
 // Note 3: You can add relevant searches here
 //         E.g. searchHats: { url: '/s?pub_category=hats' },
+//
+// Note 4: /login and /signup are left out: they are noindex, and the sitemap
+//         should list only pages meant for search results.
 const defaultPublicPaths = {
   landingPage: { url: '/' },
   termsOfService: { url: '/terms-of-service' },
   privacyPolicy: { url: '/privacy-policy' },
-  signup: { url: '/signup' },
-  login: { url: '/login' },
   search: { url: '/s' },
   baraholkaDubai: { url: '/baraholka-dubai' },
   cooperation: { url: '/cooperation' },

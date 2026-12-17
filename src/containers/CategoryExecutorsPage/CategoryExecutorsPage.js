@@ -6,6 +6,7 @@ import { FormattedMessage, useIntl } from '../../util/reactIntl';
 import { Page, LayoutSingleColumn, NamedLink, VerificationBadge, SubcategoryFilter } from '../../components';
 import TopbarContainer from '../TopbarContainer/TopbarContainer';
 import FooterContainer from '../FooterContainer/FooterContainer';
+import NotFoundPage from '../NotFoundPage/NotFoundPage';
 import {
   getCategoryLabel,
   SERVICE_CATEGORIES,
@@ -23,7 +24,7 @@ const subcategoryFromSearch = search => new URLSearchParams(search).get('sub') |
  *
  * Публичная страница: список исполнителей доступен всем посетителям.
  */
-const CategoryExecutorsPageComponent = () => {
+const CategoryExecutorsPageComponent = ({ staticContext }) => {
   const config = useConfiguration();
   const intl = useIntl();
   const locale = intl.locale === 'ru' ? 'ru' : 'en';
@@ -119,27 +120,7 @@ const CategoryExecutorsPageComponent = () => {
     : executors;
 
   if (!categoryExists) {
-    return (
-      <Page
-        title={intl.formatMessage({ id: 'CategoryExecutorsPage.categoryNotFound' })}
-        scrollingDisabled={false}
-      >
-        <TopbarContainer />
-        <LayoutSingleColumn topbar={<TopbarContainer />} footer={<FooterContainer />}>
-          <div className={css.error}>
-            <h1>
-              <FormattedMessage id="CategoryExecutorsPage.categoryNotFound" />
-            </h1>
-            <p>
-              <FormattedMessage id="CategoryExecutorsPage.categoryNotFoundMessage" />
-            </p>
-            <NamedLink name="LandingPage" className={css.backButton}>
-              <FormattedMessage id="CategoryExecutorsPage.goHome" />
-            </NamedLink>
-          </div>
-        </LayoutSingleColumn>
-      </Page>
-    );
+    return <NotFoundPage staticContext={staticContext} />;
   }
 
   return (

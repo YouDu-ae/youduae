@@ -470,7 +470,9 @@ const OrderPanel = props => {
         usePortal
       >
         <div className={css.modalHeading}>
-          <H1 className={css.heading}>{title}</H1>
+          <H1 as="h2" className={css.heading}>
+            {title}
+          </H1>
         </div>
 
         {showListingImage && (

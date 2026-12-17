@@ -13,7 +13,6 @@ import { lazyLoadWithDimensions } from '../../util/uiHelpers';
 import { formatMoney } from '../../util/currency';
 import { ensureListing, ensureUser } from '../../util/data';
 import { richText } from '../../util/richText';
-import { createSlug } from '../../util/urlHelpers';
 import { isBookingProcessAlias } from '../../transactions/transaction';
 import { listingCoverFallback, shouldPreviewListingCovers } from '../../util/listingCover';
 
@@ -194,7 +193,6 @@ export const ListingCard = props => {
   const currentListing = ensureListing(listing);
   const id = currentListing.id.uuid;
   const { title = '', price, publicData } = currentListing.attributes;
-  const slug = createSlug(title);
 
   const author = ensureUser(listing.author);
   const authorName = author.attributes.profile.displayName;
@@ -220,7 +218,7 @@ export const ListingCard = props => {
     : null;
 
   return (
-    <NamedLink className={classes} name="ListingPage" params={{ id, slug }}>
+    <NamedLink className={classes} name="ListingPageCanonical" params={{ id }}>
       <ListingCardImage
         renderSizes={renderSizes}
         title={title}

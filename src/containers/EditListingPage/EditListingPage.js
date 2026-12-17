@@ -232,10 +232,9 @@ export const EditListingPageComponent = props => {
           },
         }
       : {
-          name: 'ListingPage',
+          name: 'ListingPageCanonical',
           params: {
             id: listingId.uuid,
-            slug: listingSlug,
           },
         };
 
