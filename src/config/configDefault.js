@@ -7,16 +7,10 @@ import * as layout from './configLayout';
 import * as analytics from './configAnalytics';
 import * as user from './configUser';
 
+import { getPreferredLanguage } from '../util/locale';
+
 // Импортируем обе локали для moment
 import 'moment/locale/ru';
-
-// Функция для получения выбранного языка из localStorage
-const getPreferredLanguage = () => {
-  if (typeof window !== 'undefined') {
-    return localStorage.getItem('preferredLanguage') || 'ru';
-  }
-  return 'ru';
-};
 
 const preferredLang = getPreferredLanguage();
 const hardCodedLocale = process.env.NODE_ENV === 'test' ? 'en' : preferredLang;

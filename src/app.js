@@ -28,20 +28,10 @@ import { MaintenanceMode } from './components';
 import routeConfiguration from './routing/routeConfiguration';
 import Routes from './routing/Routes';
 
-// Функция для получения выбранного языка из localStorage
-const getPreferredLanguage = () => {
-  if (typeof window !== 'undefined') {
-    return localStorage.getItem('preferredLanguage') || 'ru';
-  }
-  return 'ru';
-};
-
-// Загружаем файл переводов в зависимости от выбранного языка
-const preferredLang = getPreferredLanguage();
+import { DEFAULT_LANGUAGE, getPreferredLanguage, setServerLanguage } from './util/locale';
+import { pathLanguage } from './util/languagePaths';
 import defaultMessagesRu from './translations/ru.json';
 import defaultMessagesEn from './translations/en.json';
-
-const defaultMessages = preferredLang === 'en' ? defaultMessagesEn : defaultMessagesRu;
 
 // If you want to change the language of default (fallback) translations,
 // change the imports to match the wanted locale:
@@ -80,7 +70,6 @@ const defaultMessages = preferredLang === 'en' ? defaultMessagesEn : defaultMess
 //
 // I.e. remove "const messagesInLocale" and add import for the correct locale:
 // import messagesInLocale from './translations/fr.json';
-const messagesInLocale = defaultMessages;
 
 // If translation key is missing from `messagesInLocale` (e.g. fr.json),
 // corresponding key will be added to messages from `defaultMessages` (en.json)
@@ -109,9 +98,20 @@ const addMissingTranslations = (sourceLangTranslations, targetLangTranslations) 
 //       messages with the key as the value of each message and discard the value.
 //       { 'My.translationKey1': 'My.translationKey1', 'My.translationKey2': 'My.translationKey2' }
 const isTestEnv = process.env.NODE_ENV === 'test';
-const localeMessages = isTestEnv
-  ? mapValues(defaultMessages, (val, key) => key)
-  : addMissingTranslations(defaultMessages, messagesInLocale);
+const testMessages = mapValues(defaultMessagesRu, (val, key) => key);
+// A key missing from one language falls back to the other one
+const messagesByLanguage = isTestEnv
+  ? { ru: testMessages, en: testMessages }
+  : {
+      ru: addMissingTranslations(defaultMessagesEn, defaultMessagesRu),
+      en: addMissingTranslations(defaultMessagesRu, defaultMessagesEn),
+    };
+
+// The config keeps the default locale; a page view has a language of its own
+const withLanguage = (config, language) => ({
+  ...config,
+  localization: { ...config.localization, locale: language },
+});
 
 // For customized apps, this dynamic loading of locale files is not necessary.
 // It helps locale change from configDefault.js file or hosted configs, but customizers should probably
@@ -219,7 +219,9 @@ const EnvironmentVariableWarning = props => {
 
 export const ClientApp = props => {
   const { store, hostedTranslations = {}, hostedConfig = {} } = props;
-  const appConfig = mergeConfig(hostedConfig, defaultConfig);
+  const language = getPreferredLanguage();
+  const appConfig = withLanguage(mergeConfig(hostedConfig, defaultConfig), language);
+  const messages = { ...messagesByLanguage[language], ...hostedTranslations };
 
   // Show warning on the localhost:3000, if the environment variable key contains "SECRET"
   if (appSettings.dev) {
@@ -237,12 +239,7 @@ export const ClientApp = props => {
 
   // Show MaintenanceMode if the mandatory configurations are not available
   if (!appConfig.hasMandatoryConfigurations) {
-    return (
-      <MaintenanceModeError
-        locale={appConfig.localization.locale}
-        messages={{ ...localeMessages, ...hostedTranslations }}
-      />
-    );
+    return <MaintenanceModeError locale={appConfig.localization.locale} messages={messages} />;
   }
 
   // Marketplace color and the color for <PrimaryButton> come from configs
@@ -257,11 +254,7 @@ export const ClientApp = props => {
 
   return (
     <Configurations appConfig={appConfig}>
-      <IntlProvider
-        locale={appConfig.localization.locale}
-        messages={{ ...localeMessages, ...hostedTranslations }}
-        textComponent="span"
-      >
+      <IntlProvider locale={appConfig.localization.locale} messages={messages} textComponent="span">
         <Provider store={store}>
           <HelmetProvider>
             <IncludeScripts config={appConfig} />
@@ -278,8 +271,17 @@ export const ClientApp = props => {
 ClientApp.propTypes = { store: any.isRequired };
 
 export const ServerApp = props => {
-  const { url, context, helmetContext, store, hostedTranslations = {}, hostedConfig = {} } = props;
-  const appConfig = mergeConfig(hostedConfig, defaultConfig);
+  const {
+    url,
+    context,
+    helmetContext,
+    store,
+    hostedTranslations = {},
+    hostedConfig = {},
+    language = DEFAULT_LANGUAGE,
+  } = props;
+  const appConfig = withLanguage(mergeConfig(hostedConfig, defaultConfig), language);
+  const messages = { ...messagesByLanguage[language], ...hostedTranslations };
   HelmetProvider.canUseDOM = false;
 
   // Show MaintenanceMode if the mandatory configurations are not available
@@ -287,7 +289,7 @@ export const ServerApp = props => {
     return (
       <MaintenanceModeError
         locale={appConfig.localization.locale}
-        messages={{ ...localeMessages, ...hostedTranslations }}
+        messages={messages}
         helmetContext={helmetContext}
       />
     );
@@ -295,11 +297,7 @@ export const ServerApp = props => {
 
   return (
     <Configurations appConfig={appConfig}>
-      <IntlProvider
-        locale={appConfig.localization.locale}
-        messages={{ ...localeMessages, ...hostedTranslations }}
-        textComponent="span"
-      >
+      <IntlProvider locale={appConfig.localization.locale} messages={messages} textComponent="span">
         <Provider store={store}>
           <HelmetProvider context={helmetContext}>
             <IncludeScripts config={appConfig} />
@@ -337,6 +335,7 @@ export const renderApp = (
   // component tree with the preloaded store state and components
   // shouldn't do any SDK calls in the (server) rendering lifecycle.
   const store = configureStore(preloadedState);
+  const language = pathLanguage(url.split('?')[0]);
 
   const helmetContext = {};
 
@@ -351,14 +350,21 @@ export const renderApp = (
       store={store}
       hostedTranslations={hostedTranslations}
       hostedConfig={hostedConfig}
+      language={language}
     />
   );
 
   // Let's keep react-dom/server out of the main code-chunk.
   return import('react-dom/server').then(mod => {
     const { default: ReactDOMServer } = mod;
-    const body = ReactDOMServer.renderToString(WithChunks);
-    const { helmet: head } = helmetContext;
-    return { head, body };
+    // Code outside React (configs, links) reads the language of this render
+    setServerLanguage(language);
+    try {
+      const body = ReactDOMServer.renderToString(WithChunks);
+      const { helmet: head } = helmetContext;
+      return { head, body };
+    } finally {
+      setServerLanguage(DEFAULT_LANGUAGE);
+    }
   });
 };

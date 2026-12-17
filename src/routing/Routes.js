@@ -267,7 +267,7 @@ const Routes = (props, context) => {
     const isExact = route.exact != null ? route.exact : true;
     return (
       <Route
-        key={route.name}
+        key={route.path}
         path={route.path}
         exact={isExact}
         render={matchProps => (

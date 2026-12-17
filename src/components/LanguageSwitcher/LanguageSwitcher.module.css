@@ -9,8 +9,10 @@
 }
 
 .languageButton {
+  display: inline-block;
   background: transparent;
   border: none;
+  text-decoration: none;
   cursor: pointer;
   padding: 6px 12px;
   font-size: 13px;
@@ -24,6 +26,7 @@
   &:hover {
     color: #374151;
     background-color: rgba(255, 255, 255, 0.5);
+    text-decoration: none;
   }
 
   &:focus {

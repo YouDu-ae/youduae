@@ -31,6 +31,7 @@ import configureStore from './store';
 import { createInstance, types as sdkTypes } from './util/sdkLoader';
 import { mergeConfig } from './util/configHelpers';
 import { matchPathname } from './util/routes';
+import { preferredLanguageRedirect, storedLanguage } from './util/locale';
 import * as apiUtils from './util/api';
 import * as log from './util/log';
 
@@ -45,6 +46,13 @@ import routeConfiguration from './routing/routeConfiguration';
 import { ClientApp, renderApp } from './app';
 
 const render = (store, shouldHydrate) => {
+  // Someone who picked a language with the switcher gets that version of the page
+  const languageRedirect = preferredLanguageRedirect(window.location, storedLanguage());
+  if (languageRedirect) {
+    window.location.replace(languageRedirect);
+    return;
+  }
+
   // If the server already loaded the auth information, render the app
   // immediately. Otherwise wait for the flag to be loaded and render
   // when auth information is present.

@@ -8,6 +8,7 @@ const {
   hasIntegrationCredentials,
 } = require('../api-util/specialistsSummary.js');
 const { CATEGORY_LABELS } = require('../api-util/notifyListingPublished.js');
+const { isSitemapTask, withLanguages, servicePaths } = require('../api-util/sitemapEntries.js');
 
 const isSitemapDisabled = process.env.SITEMAP_DISABLED === 'true';
 const dev = process.env.REACT_APP_ENV === 'development';
@@ -65,6 +66,12 @@ const defaultPublicPaths = {
   blog: { url: '/blog' },
   help: { url: '/help' },
 };
+
+// These pages also have an English version under /en
+const TRANSLATED_DEFAULT_PATHS = ['/', '/cooperation', '/help'];
+
+// listings.query accepts at most this many ids at once
+const LISTING_IDS_PER_QUERY = 100;
 
 const emptySitemap = `<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml"></urlset>`;
 
@@ -193,7 +200,9 @@ const sitemapDefault = (req, res, rootUrl, isPrivateMarketplace) => {
     const { search, ...restOfPaths } = defaultPublicPaths;
     const publicPaths = isPrivateMarketplace ? restOfPaths : defaultPublicPaths;
 
-    const paths = Object.values(publicPaths);
+    const paths = Object.values(publicPaths).flatMap(entry =>
+      TRANSLATED_DEFAULT_PATHS.includes(entry.url) ? withLanguages(entry.url) : [entry]
+    );
     Readable.from(paths).pipe(smStream);
 
     // Save to in-memory cache
@@ -235,9 +244,28 @@ const sitemapListings = (req, res, rootUrl, sdk) => {
   sdk.sitemapData
     .queryListings()
     .then(response => {
-      const listings = response.data.data || [];
+      // The sitemap data has ids only; dates and task statuses come from listings.query
+      const allIds = (response.data.data || []).map(l => l.id?.uuid).filter(Boolean);
+      const batches = [];
+      for (let i = 0; i < allIds.length; i += LISTING_IDS_PER_QUERY) {
+        batches.push(allIds.slice(i, i + LISTING_IDS_PER_QUERY));
+      }
+      return Promise.all(
+        batches.map(ids =>
+          sdk.listings.query({
+            ids,
+            perPage: LISTING_IDS_PER_QUERY,
+            'fields.listing': ['createdAt', 'publicData'],
+          })
+        )
+      ).then(responses => responses.flatMap(res => res.data.data || []));
+    })
+    .then(listings => {
+      const now = Date.now();
       // Use canonical URL: https://developers.google.com/search/docs/crawling-indexing/consolidate-duplicate-urls
-      const ids = listings.map(l => `l/${l.id?.uuid}`);
+      const ids = listings
+        .filter(listing => isSitemapTask(listing.attributes, now))
+        .map(listing => `l/${listing.id.uuid}`);
 
       // If there's no listings, let's just return empty sitemap
       const hasListingIds = ids.length > 0;
@@ -316,7 +344,12 @@ const sitemapPages = (req, res, rootUrl, sdk) => {
         const assetFileName = asset.attributes?.assetPath?.slice(pathPrefix.length);
         const assetName = assetFileName.split('.')[0];
         const permanentPaths = ['landing-page', 'terms-of-service', 'privacy-policy'];
-        return permanentPaths.includes(assetName) ? picked : [...picked, `p/${assetName}`];
+        if (permanentPaths.includes(assetName)) {
+          return picked;
+        }
+        // /p/about is the translated About page, the other pages are in Russian only
+        const entries = assetName === 'about' ? withLanguages('/p/about') : [`p/${assetName}`];
+        return [...picked, ...entries];
       }, []);
 
       const smStream = new SitemapStream({ hostname: rootUrl });
@@ -366,11 +399,13 @@ const sitemapSpecialists = (req, res, rootUrl) => {
   getSpecialistsSummary()
     .then(({ categories, profileIds }) => {
       // Profiles can still hold category ids the site no longer has a page for
-      const categoryPaths = Object.keys(categories)
-        .filter(categoryId => CATEGORY_LABELS[categoryId])
-        .map(categoryId => `category/${encodeURIComponent(categoryId)}`);
+      const categoryIds = Object.keys(categories).filter(categoryId => CATEGORY_LABELS[categoryId]);
+      const categoryPaths = categoryIds.flatMap(categoryId =>
+        withLanguages(`/category/${encodeURIComponent(categoryId)}`)
+      );
+      const serviceEntries = servicePaths(categoryIds).flatMap(withLanguages);
       const profilePaths = profileIds.map(id => `u/${id}`);
-      const paths = [...categoryPaths, ...profilePaths];
+      const paths = [...categoryPaths, ...serviceEntries, ...profilePaths];
 
       if (paths.length === 0) {
         res.send(emptySitemap);

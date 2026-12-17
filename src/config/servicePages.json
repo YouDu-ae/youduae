@@ -1,0 +1,27 @@
+[
+  { "slug": "ac-repair", "key": "acRepair", "categoryId": "repairs_main", "subcategoryId": "hvac" },
+  {
+    "slug": "handyman",
+    "key": "handyman",
+    "categoryId": "repairs_main",
+    "subcategoryId": "handyman"
+  },
+  {
+    "slug": "plumber",
+    "key": "plumber",
+    "categoryId": "repairs_main",
+    "subcategoryId": "plumbing"
+  },
+  {
+    "slug": "electrician",
+    "key": "electrician",
+    "categoryId": "repairs_main",
+    "subcategoryId": "electric_work"
+  },
+  {
+    "slug": "painting",
+    "key": "painting",
+    "categoryId": "repairs_main",
+    "subcategoryId": "Painting"
+  }
+]

@@ -3,13 +3,18 @@ const express = require('express');
 
 const mockGetSpecialistsSummary = jest.fn();
 const mockGetArticles = jest.fn();
+const mockQueryListingIds = jest.fn();
+const mockQueryListings = jest.fn();
 
 jest.mock('../api-util/specialistsSummary.js', () => ({
   getSpecialistsSummary: (...args) => mockGetSpecialistsSummary(...args),
   hasIntegrationCredentials: () => true,
 }));
 jest.mock('../api-util/sdk.js', () => ({
-  getSdk: () => ({}),
+  getSdk: () => ({
+    sitemapData: { queryListings: (...args) => mockQueryListingIds(...args) },
+    listings: { query: (...args) => mockQueryListings(...args) },
+  }),
   // No access-control asset means a public marketplace
   fetchAccessControlAsset: () => Promise.resolve({ data: { data: [] } }),
 }));
@@ -81,11 +86,68 @@ describe('sitemap', () => {
       profileIds: ['u-1', 'u-2'],
     });
 
-    expect(locs(await get('/sitemap-specialists.xml'))).toEqual([
+    const xml = await get('/sitemap-specialists.xml');
+    expect(locs(xml)).toEqual([
       'https://youdu.ae/category/repairs_main',
+      'https://youdu.ae/en/category/repairs_main',
+      'https://youdu.ae/category/repairs_main/ac-repair',
+      'https://youdu.ae/en/category/repairs_main/ac-repair',
+      'https://youdu.ae/category/repairs_main/handyman',
+      'https://youdu.ae/en/category/repairs_main/handyman',
+      'https://youdu.ae/category/repairs_main/plumber',
+      'https://youdu.ae/en/category/repairs_main/plumber',
+      'https://youdu.ae/category/repairs_main/electrician',
+      'https://youdu.ae/en/category/repairs_main/electrician',
+      'https://youdu.ae/category/repairs_main/painting',
+      'https://youdu.ae/en/category/repairs_main/painting',
       'https://youdu.ae/u/u-1',
       'https://youdu.ae/u/u-2',
     ]);
+    expect(xml).toContain(
+      '<xhtml:link rel="alternate" hreflang="en" href="https://youdu.ae/en/category/repairs_main"/>'
+    );
+  });
+
+  it('lists public pages with their English versions, without login and signup', async () => {
+    const pages = locs(await get('/sitemap-default.xml'));
+    expect(pages).toEqual(
+      expect.arrayContaining([
+        'https://youdu.ae/',
+        'https://youdu.ae/en',
+        'https://youdu.ae/help',
+        'https://youdu.ae/en/help',
+        'https://youdu.ae/s',
+      ])
+    );
+    expect(pages.some(url => /\/(login|signup)$/.test(url))).toBe(false);
+    expect(pages).not.toContain('https://youdu.ae/en/s');
+  });
+
+  it('lists only open tasks of the last 90 days', async () => {
+    const daysAgo = days => new Date(Date.now() - days * 24 * 60 * 60 * 1000);
+    const listing = (uuid, days, publicData = {}) => ({
+      id: { uuid },
+      attributes: { createdAt: daysAgo(days), publicData },
+    });
+    mockQueryListingIds.mockResolvedValue({
+      data: { data: ['fresh', 'old', 'taken'].map(uuid => ({ id: { uuid } })) },
+    });
+    mockQueryListings.mockResolvedValue({
+      data: {
+        data: [
+          listing('fresh', 5),
+          listing('old', 200),
+          listing('taken', 5, { status: 'in-progress' }),
+        ],
+      },
+    });
+
+    expect(locs(await get('/sitemap-recent-listings.xml'))).toEqual(['https://youdu.ae/l/fresh']);
+    expect(mockQueryListings).toHaveBeenCalledWith({
+      ids: ['fresh', 'old', 'taken'],
+      perPage: 100,
+      'fields.listing': ['createdAt', 'publicData'],
+    });
   });
 
   it('lists published blog articles', async () => {

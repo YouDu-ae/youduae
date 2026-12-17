@@ -73,6 +73,21 @@ const draftSlug = 'draft';
 
 const RedirectToLandingPage = () => <NamedRedirect name="LandingPage" />;
 
+// Pages translated in full also live under /en. The English route keeps the
+// name of the Russian one, so links and route checks treat both the same way.
+const TRANSLATED_PAGES = [
+  'LandingPage',
+  'CategoryExecutorsPage',
+  'ServicePage',
+  'CooperationPage',
+  'HelpPage',
+  'AboutPage',
+];
+const englishVersions = routes =>
+  routes
+    .filter(route => TRANSLATED_PAGES.includes(route.name))
+    .map(route => ({ ...route, path: route.path === '/' ? '/en' : `/en${route.path}` }));
+
 // NOTE: Most server-side endpoints are prefixed with /api. Requests to those
 // endpoints are indended to be handled in the server instead of the browser and
 // they will not render the application. So remember to avoid routes starting
@@ -92,7 +107,7 @@ const routeConfiguration = (layoutConfig, accessControlConfig) => {
   const isPrivateMarketplace = accessControlConfig?.marketplace?.private === true;
   const authForPrivateMarketplace = isPrivateMarketplace ? { auth: true } : {};
   
-  return [
+  const routes = [
     {
       path: '/',
       name: 'LandingPage',
@@ -101,6 +116,12 @@ const routeConfiguration = (layoutConfig, accessControlConfig) => {
     {
       path: '/category/:categoryId',
       name: 'CategoryExecutorsPage',
+      component: CategoryExecutorsPage,
+      loadData: pageDataLoadingAPI.CategoryExecutorsPage.loadData,
+    },
+    {
+      path: '/category/:categoryId/:serviceSlug',
+      name: 'ServicePage',
       component: CategoryExecutorsPage,
       loadData: pageDataLoadingAPI.CategoryExecutorsPage.loadData,
     },
@@ -523,6 +544,8 @@ const routeConfiguration = (layoutConfig, accessControlConfig) => {
       component: PreviewResolverPage ,
     },
   ];
+
+  return [...routes, ...englishVersions(routes)];
 };
 
 export default routeConfiguration;

@@ -3,6 +3,8 @@ import { Redirect } from 'react-router-dom';
 
 import { useRouteConfiguration } from '../../context/routeConfigurationContext';
 import { pathByRouteName } from '../../util/routes';
+import { pathInLanguage } from '../../util/languagePaths';
+import { getPreferredLanguage } from '../../util/locale';
 
 /**
  * This component wraps React-Router's Redirect by providing name-based routing.
@@ -20,7 +22,10 @@ import { pathByRouteName } from '../../util/routes';
 const NamedRedirect = props => {
   const routeConfiguration = useRouteConfiguration();
   const { name, search, state = {}, params = {}, push = false } = props;
-  const pathname = pathByRouteName(name, routeConfiguration, params);
+  const pathname = pathInLanguage(
+    pathByRouteName(name, routeConfiguration, params),
+    getPreferredLanguage()
+  );
   return <Redirect to={{ pathname, search, state }} push={push} />;
 };
 

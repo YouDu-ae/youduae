@@ -464,6 +464,9 @@ export class SearchPageComponent extends Component {
 
           <div className={css.layoutWrapperMain} role="main">
             <div className={css.searchResultContainer}>
+              <h1 className={css.pageTitle}>
+                <FormattedMessage id="SearchPage.pageTitle" />
+              </h1>
               <SearchFiltersMobile
                 className={css.searchFiltersMobileList}
                 urlQueryParams={validQueryParams}

@@ -29,6 +29,7 @@ describe('seoRedirectTarget', () => {
     expect(target(`/u/${LISTING_ID}/`)).toEqual(`/u/${LISTING_ID}`);
     expect(target('/blog/?category=news')).toEqual('/blog?category=news');
     expect(target('/')).toBeNull();
+    expect(target('/en/')).toEqual('/en');
   });
 
   it('fixes the letter case of a known category only', () => {
@@ -36,6 +37,9 @@ describe('seoRedirectTarget', () => {
     expect(target('/category/HELP_HOME/?sub=cleaning')).toEqual('/category/Help_home?sub=cleaning');
     expect(target('/category/Beauty_health')).toBeNull();
     expect(target('/category/unknown')).toBeNull();
+    expect(target('/en/category/beauty_health')).toEqual('/en/category/Beauty_health');
+    expect(target('/category/REPAIRS_MAIN/ac-repair/')).toEqual('/category/repairs_main/ac-repair');
+    expect(target('/en/category/repairs_main/ac-repair')).toBeNull();
   });
 
   it('removes the first page number and keeps other parameters', () => {

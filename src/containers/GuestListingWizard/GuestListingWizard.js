@@ -156,13 +156,26 @@ const GuestListingWizard = () => {
       // Get title from URL query parameter
       const queryParams = parse(location.search);
       const titleFromUrl = queryParams.title || '';
+      // Страница услуги открывает мастер с уже выбранной услугой:
+      // /l/new?category=repairs_main&subcategory=hvac. Как и название, адрес важнее черновика.
+      const urlCategory = categories.find(cat => cat.id === queryParams.category);
+      const categoryFromUrl = urlCategory
+        ? {
+            category: urlCategory.id,
+            subcategory: (urlCategory.subcategories || []).some(
+              sub => sub.id === queryParams.subcategory
+            )
+              ? queryParams.subcategory
+              : '',
+          }
+        : null;
 
       if (savedData) {
         setFormData({
           title: titleFromUrl || savedData.title || '', // URL title has priority
           description: savedData.description || '',
-          category: savedData.category || '',
-          subcategory: savedData.subcategory || '',
+          category: categoryFromUrl ? categoryFromUrl.category : savedData.category || '',
+          subcategory: categoryFromUrl ? categoryFromUrl.subcategory : savedData.subcategory || '',
           deadline: savedData.deadline || '',
           paymentMethod: savedData.paymentMethod || '',
           location: savedData.location || null,
@@ -173,18 +186,23 @@ const GuestListingWizard = () => {
         });
 
         // Если есть сохраненная категория, загружаем подкатегории
-        if (savedData.category) {
-          const selectedCategory = categories.find(cat => cat.id === savedData.category);
+        const savedCategoryId = categoryFromUrl ? categoryFromUrl.category : savedData.category;
+        if (savedCategoryId) {
+          const selectedCategory = categories.find(cat => cat.id === savedCategoryId);
           if (selectedCategory?.subcategories) {
             setAvailableSubcategories(selectedCategory.subcategories);
           }
         }
-      } else if (titleFromUrl) {
-        // If no saved data but there is title from URL
+      } else if (titleFromUrl || categoryFromUrl) {
+        // If no saved data but there is title or category from URL
         setFormData(prev => ({
           ...prev,
-          title: titleFromUrl,
+          ...(titleFromUrl ? { title: titleFromUrl } : {}),
+          ...(categoryFromUrl || {}),
         }));
+        if (categoryFromUrl) {
+          setAvailableSubcategories(urlCategory.subcategories || []);
+        }
       }
 
       setDraftLoaded(true);
@@ -839,6 +857,7 @@ const GuestListingWizard = () => {
       title={t('metaTitle')}
       description={t('metaDescription')}
       scrollingDisabled={false}
+      noindex
     >
       <TopbarContainer />
       <LayoutSingleColumn>

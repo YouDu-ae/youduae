@@ -23,6 +23,8 @@ import classNames from 'classnames';
 import { useRouteConfiguration } from '../../context/routeConfigurationContext';
 
 import { pathByRouteName, findRouteByRouteName } from '../../util/routes';
+import { pathInLanguage } from '../../util/languagePaths';
+import { getPreferredLanguage } from '../../util/locale';
 
 /**
  * This component wraps React-Router's Link by providing name-based routing.
@@ -68,7 +70,10 @@ export const NamedLink = withRouter(props => {
   };
 
   // Link props
-  const pathname = pathByRouteName(name, routeConfiguration, params);
+  const pathname = pathInLanguage(
+    pathByRouteName(name, routeConfiguration, params),
+    getPreferredLanguage()
+  );
   const active = match.url && match.url === pathname;
 
   // <a> element props

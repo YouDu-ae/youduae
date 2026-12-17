@@ -12,6 +12,11 @@ import {
   SERVICE_CATEGORIES,
   getSubcategoryLabel,
 } from '../../config/serviceCategories';
+import { findServicePage, servicePagesOfCategory } from '../../config/servicePages';
+import { localizedPath } from '../../util/languagePaths';
+import { getPreferredLanguage } from '../../util/locale';
+import { priceKey } from './CategoryExecutorsPage.duck';
+import PriceRange from './PriceRange';
 import css from './CategoryExecutorsPage.module.css';
 
 const subcategoryFromSearch = search => new URLSearchParams(search).get('sub') || null;
@@ -22,13 +27,17 @@ const subcategoryFromSearch = search => new URLSearchParams(search).get('sub') |
  * URL: /category/:categoryId
  * Например: /category/repairs_main (Ремонт и строительство)
  *
+ * Та же страница показывает отдельную услугу категории из servicePages.json:
+ * /category/repairs_main/ac-repair — свои тексты, мастера подкатегории и цены.
+ *
  * Публичная страница: список исполнителей доступен всем посетителям.
  */
 const CategoryExecutorsPageComponent = ({ staticContext }) => {
   const config = useConfiguration();
   const intl = useIntl();
   const locale = intl.locale === 'ru' ? 'ru' : 'en';
-  const { categoryId } = useParams();
+  const { categoryId, serviceSlug } = useParams();
+  const servicePage = serviceSlug ? findServicePage(categoryId, serviceSlug) : null;
   const location = useLocation();
   const history = useHistory();
   // Исполнителей грузит loadData — и на сервере, и при переходах на клиенте
@@ -99,7 +108,10 @@ const CategoryExecutorsPageComponent = ({ staticContext }) => {
     return stars;
   };
 
-  const filteredExecutors = selectedSubcategory
+  const activeSubcategory = servicePage ? servicePage.subcategoryId : selectedSubcategory;
+  const price = pageState.prices?.[priceKey(categoryId, servicePage?.subcategoryId)] || null;
+
+  const filteredExecutors = activeSubcategory
     ? executors.filter(executor => {
         let subcategories = executor.publicData?.subcategories;
 
@@ -115,67 +127,152 @@ const CategoryExecutorsPageComponent = ({ staticContext }) => {
           return false;
         }
 
-        return subcategories[categoryId].includes(selectedSubcategory);
+        return subcategories[categoryId].includes(activeSubcategory);
       })
     : executors;
 
-  if (!categoryExists) {
+  if (!categoryExists || (serviceSlug && !servicePage)) {
     return <NotFoundPage staticContext={staticContext} />;
   }
 
-  return (
-    <Page
-      title={intl.formatMessage(
-        { id: 'CategoryExecutorsPage.metaTitle' },
-        { category: categoryLabel }
-      )}
-      description={intl.formatMessage(
+  const serviceText = id => intl.formatMessage({ id: `ServicePage.${servicePage.key}.${id}` });
+  const subcategoryLabel = activeSubcategory
+    ? getSubcategoryLabel(categoryId, activeSubcategory, locale)
+    : null;
+  const categoryTitle = intl.formatMessage(
+    { id: 'CategoryExecutorsPage.pageTitle' },
+    { category: categoryLabel }
+  );
+  const heading = servicePage
+    ? serviceText('heading')
+    : `${categoryTitle}${subcategoryLabel ? ` / ${subcategoryLabel}` : ''}`;
+  const pageTitle = servicePage
+    ? serviceText('title')
+    : intl.formatMessage({ id: 'CategoryExecutorsPage.metaTitle' }, { category: categoryLabel });
+  const pageDescription = servicePage
+    ? serviceText('description')
+    : intl.formatMessage(
         { id: 'CategoryExecutorsPage.metaDescription' },
         { category: categoryLabel }
-      )}
-      scrollingDisabled={false}
-      schema={{
-        '@context': 'http://schema.org',
-        '@type': 'CollectionPage',
-        name: intl.formatMessage(
-          { id: 'CategoryExecutorsPage.schemaName' },
-          { category: categoryLabel }
-        ),
-        description: intl.formatMessage(
+      );
+
+  const language = getPreferredLanguage();
+  const absoluteUrl = path => `${config.marketplaceRootURL}${localizedPath(path, language)}`;
+  const categoryPath = `/category/${categoryId}`;
+  const breadcrumbs = servicePage
+    ? [
+        { name: intl.formatMessage({ id: 'ServicePage.breadcrumbHome' }), path: '/' },
+        { name: categoryLabel, path: categoryPath },
+        { name: subcategoryLabel, path: `${categoryPath}/${servicePage.slug}` },
+      ]
+    : null;
+  const relatedServices = servicePage ? [] : servicePagesOfCategory(categoryId);
+  // The task wizard opens with this service already chosen
+  const newTaskSearch = servicePage
+    ? `?category=${encodeURIComponent(categoryId)}&subcategory=${encodeURIComponent(
+        servicePage.subcategoryId
+      )}`
+    : '';
+
+  const collectionSchema = {
+    '@context': 'http://schema.org',
+    '@type': 'CollectionPage',
+    name: servicePage
+      ? heading
+      : intl.formatMessage({ id: 'CategoryExecutorsPage.schemaName' }, { category: categoryLabel }),
+    description: servicePage
+      ? pageDescription
+      : intl.formatMessage(
           { id: 'CategoryExecutorsPage.schemaDescription' },
           { category: categoryLabel }
         ),
-        ...(filteredExecutors.length > 0
+    ...(breadcrumbs
+      ? {
+          breadcrumb: {
+            '@type': 'BreadcrumbList',
+            itemListElement: breadcrumbs.map((crumb, index) => ({
+              '@type': 'ListItem',
+              position: index + 1,
+              name: crumb.name,
+              item: absoluteUrl(crumb.path),
+            })),
+          },
+        }
+      : {}),
+    ...(filteredExecutors.length > 0
+      ? {
+          mainEntity: {
+            '@type': 'ItemList',
+            numberOfItems: filteredExecutors.length,
+            itemListElement: filteredExecutors.map((executor, index) => ({
+              '@type': 'ListItem',
+              position: index + 1,
+              name: executor.displayName,
+              url: `${config.marketplaceRootURL}/u/${executor.id}`,
+            })),
+          },
+        }
+      : {}),
+  };
+  const serviceSchema = servicePage
+    ? {
+        '@context': 'http://schema.org',
+        '@type': 'Service',
+        name: heading,
+        serviceType: subcategoryLabel,
+        areaServed: { '@type': 'Country', name: 'United Arab Emirates' },
+        provider: { '@id': `${config.marketplaceRootURL}#organization` },
+        ...(price
           ? {
-              mainEntity: {
-                '@type': 'ItemList',
-                numberOfItems: filteredExecutors.length,
-                itemListElement: filteredExecutors.map((executor, index) => ({
-                  '@type': 'ListItem',
-                  position: index + 1,
-                  name: executor.displayName,
-                  url: `${config.marketplaceRootURL}/u/${executor.id}`,
-                })),
+              offers: {
+                '@type': 'AggregateOffer',
+                priceCurrency: 'AED',
+                lowPrice: price.low,
+                highPrice: price.high,
+                offerCount: price.offers,
               },
             }
           : {}),
-      }}
+      }
+    : null;
+
+  return (
+    <Page
+      title={pageTitle}
+      description={pageDescription}
+      scrollingDisabled={false}
+      schema={serviceSchema ? [collectionSchema, serviceSchema] : collectionSchema}
     >
       <LayoutSingleColumn topbar={<TopbarContainer />} footer={<FooterContainer />}>
         <div className={css.root}>
           <div className={css.header}>
-            <button onClick={() => history.goBack()} className={css.backLink} type="button">
-              ← <FormattedMessage id="CategoryExecutorsPage.backToCategories" />
-            </button>
-            <h1 className={css.title}>
-              <FormattedMessage
-                id="CategoryExecutorsPage.pageTitle"
-                values={{ category: categoryLabel }}
-              />
-              {selectedSubcategory
-                ? ` / ${getSubcategoryLabel(categoryId, selectedSubcategory, locale)}`
-                : ''}
-            </h1>
+            {breadcrumbs ? (
+              <nav
+                className={css.breadcrumbs}
+                aria-label={intl.formatMessage({ id: 'ServicePage.breadcrumbsLabel' })}
+              >
+                {breadcrumbs.slice(0, -1).map((crumb, index) => (
+                  <span key={crumb.path}>
+                    <NamedLink
+                      name={index === 0 ? 'LandingPage' : 'CategoryExecutorsPage'}
+                      params={index === 0 ? {} : { categoryId }}
+                      className={css.breadcrumbLink}
+                    >
+                      {crumb.name}
+                    </NamedLink>
+                    <span className={css.breadcrumbSeparator} aria-hidden="true">
+                      ›
+                    </span>
+                  </span>
+                ))}
+                <span aria-current="page">{subcategoryLabel}</span>
+              </nav>
+            ) : (
+              <button onClick={() => history.goBack()} className={css.backLink} type="button">
+                ← <FormattedMessage id="CategoryExecutorsPage.backToCategories" />
+              </button>
+            )}
+            <h1 className={css.title}>{heading}</h1>
             <p className={css.subtitle}>
               {loading ? (
                 <FormattedMessage id="CategoryExecutorsPage.loading" />
@@ -188,7 +285,56 @@ const CategoryExecutorsPageComponent = ({ staticContext }) => {
             </p>
           </div>
 
-          {!loading && !error && executors.length > 0 && (
+          {servicePage ? (
+            <>
+              <p className={css.intro}>{serviceText('intro')}</p>
+              <section className={css.section}>
+                <h2 className={css.sectionTitle}>
+                  <FormattedMessage id="ServicePage.examplesTitle" />
+                </h2>
+                <ul className={css.examples}>
+                  {[1, 2, 3, 4].map(n => (
+                    <li key={n}>{serviceText(`example${n}`)}</li>
+                  ))}
+                </ul>
+              </section>
+            </>
+          ) : null}
+
+          <PriceRange price={price} />
+
+          {servicePage ? (
+            <NamedLink
+              name="NewListingPage"
+              to={{ search: newTaskSearch }}
+              className={css.ctaButton}
+            >
+              <FormattedMessage id="ServicePage.cta" />
+            </NamedLink>
+          ) : null}
+
+          {relatedServices.length > 0 ? (
+            <section className={css.section}>
+              <h2 className={css.sectionTitle}>
+                <FormattedMessage id="CategoryExecutorsPage.popularServicesTitle" />
+              </h2>
+              <ul className={css.relatedServices}>
+                {relatedServices.map(related => (
+                  <li key={related.slug}>
+                    <NamedLink
+                      name="ServicePage"
+                      params={{ categoryId, serviceSlug: related.slug }}
+                      className={css.relatedServiceLink}
+                    >
+                      {getSubcategoryLabel(categoryId, related.subcategoryId, locale)}
+                    </NamedLink>
+                  </li>
+                ))}
+              </ul>
+            </section>
+          ) : null}
+
+          {!servicePage && !loading && !error && executors.length > 0 && (
             <SubcategoryFilter
               categoryId={categoryId}
               selectedSubcategory={selectedSubcategory}
@@ -213,7 +359,7 @@ const CategoryExecutorsPageComponent = ({ staticContext }) => {
                   id={
                     error
                       ? 'CategoryExecutorsPage.errorTitle'
-                      : selectedSubcategory
+                      : activeSubcategory
                       ? 'CategoryExecutorsPage.noExecutorsInSubcategory'
                       : 'CategoryExecutorsPage.noExecutorsTitle'
                   }
@@ -225,14 +371,14 @@ const CategoryExecutorsPageComponent = ({ staticContext }) => {
                 ) : (
                   <FormattedMessage
                     id={
-                      selectedSubcategory
+                      activeSubcategory
                         ? 'CategoryExecutorsPage.tryAnotherSubcategory'
                         : 'CategoryExecutorsPage.noExecutorsMessage'
                     }
                   />
                 )}
               </p>
-              {selectedSubcategory && !error && (
+              {selectedSubcategory && !servicePage && !error && (
                 <button
                   onClick={() => setSelectedSubcategory(null)}
                   className={css.resetFilterButton}
@@ -369,6 +515,21 @@ const CategoryExecutorsPageComponent = ({ staticContext }) => {
               </table>
             </div>
           )}
+
+          {servicePage ? (
+            <section className={css.section}>
+              <h2 className={css.sectionTitle}>
+                <FormattedMessage id="ServicePage.stepsTitle" />
+              </h2>
+              <ol className={css.steps}>
+                {[1, 2, 3].map(n => (
+                  <li key={n}>
+                    <FormattedMessage id={`ServicePage.step${n}`} />
+                  </li>
+                ))}
+              </ol>
+            </section>
+          ) : null}
         </div>
       </LayoutSingleColumn>
     </Page>

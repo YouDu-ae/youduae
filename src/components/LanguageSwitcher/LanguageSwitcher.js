@@ -1,44 +1,68 @@
 import React from 'react';
+import { useLocation } from 'react-router-dom';
+
+import { languageAlternates } from '../../util/languagePaths';
+import { getPreferredLanguage } from '../../util/locale';
 import css from './LanguageSwitcher.module.css';
 
+const LANGUAGES = [
+  { code: 'ru', label: 'RU', ariaLabel: 'Русский' },
+  { code: 'en', label: 'EN', ariaLabel: 'English' },
+];
+
+/**
+ * На страницах с переводом язык — это адрес (/help и /en/help), поэтому кнопки
+ * здесь обычные ссылки: поисковики находят по ним другую версию. На остальных
+ * страницах адрес один, и выбор просто сохраняется с перезагрузкой страницы.
+ * Сохранённый выбор потом открывает нужную версию переведённых страниц.
+ */
 const LanguageSwitcher = () => {
-  // Получаем текущий язык из localStorage или используем 'ru' по умолчанию
-  const getCurrentLanguage = () => {
-    if (typeof window !== 'undefined') {
-      return localStorage.getItem('preferredLanguage') || 'ru';
+  const location = useLocation();
+  const currentLanguage = getPreferredLanguage();
+  const alternates = languageAlternates(location.pathname);
+
+  const rememberLanguage = lang => {
+    try {
+      window.localStorage.setItem('preferredLanguage', lang);
+    } catch (e) {
+      // Private mode: the address alone still opens the chosen version
     }
-    return 'ru';
   };
 
-  const currentLanguage = getCurrentLanguage();
-
-  const handleLanguageChange = (lang) => {
-    if (typeof window !== 'undefined') {
-      localStorage.setItem('preferredLanguage', lang);
-      // Перезагружаем страницу для применения нового языка
-      window.location.reload();
-    }
+  const reloadInLanguage = lang => {
+    rememberLanguage(lang);
+    window.location.reload();
   };
 
   return (
     <div className={css.languageSwitcher}>
-      <button
-        className={`${css.languageButton} ${currentLanguage === 'ru' ? css.active : ''}`}
-        onClick={() => handleLanguageChange('ru')}
-        aria-label="Русский"
-      >
-        RU
-      </button>
-      <button
-        className={`${css.languageButton} ${currentLanguage === 'en' ? css.active : ''}`}
-        onClick={() => handleLanguageChange('en')}
-        aria-label="English"
-      >
-        EN
-      </button>
+      {LANGUAGES.map(({ code, label, ariaLabel }) => {
+        const className = `${css.languageButton} ${currentLanguage === code ? css.active : ''}`;
+        return alternates ? (
+          <a
+            key={code}
+            className={className}
+            href={`${alternates[code]}${location.search}`}
+            hrefLang={code}
+            aria-label={ariaLabel}
+            onClick={() => rememberLanguage(code)}
+          >
+            {label}
+          </a>
+        ) : (
+          <button
+            key={code}
+            type="button"
+            className={className}
+            onClick={() => reloadInLanguage(code)}
+            aria-label={ariaLabel}
+          >
+            {label}
+          </button>
+        );
+      })}
     </div>
   );
 };
 
 export default LanguageSwitcher;
-

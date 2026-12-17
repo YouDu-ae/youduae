@@ -10,6 +10,7 @@ import { getCustomCSSPropertiesFromConfig } from '../../util/style';
 import { useIntl, intlShape } from '../../util/reactIntl';
 import { metaTagProps } from '../../util/seo';
 import { canonicalUrlPath, isFilteredSearch } from '../../util/routes';
+import { languageAlternates } from '../../util/languagePaths';
 import { propTypes } from '../../util/types';
 import { apiBaseUrl } from '../../util/api';
 import { founderPerson } from '../../util/founder';
@@ -131,6 +132,18 @@ class PageComponent extends Component {
     const canonicalPath = canonicalUrlPath(routeConfiguration, location, shouldReturnPathOnly);
     const canonicalUrl = `${marketplaceRootURL}${canonicalPath}`;
     const isNoindex = noindex || isFilteredSearch(routeConfiguration, location);
+    const alternates = languageAlternates(location.pathname);
+    const hreflangPaths = alternates
+      ? { ru: alternates.ru, en: alternates.en, 'x-default': alternates.ru }
+      : {};
+    const alternateLinks = Object.entries(hreflangPaths).map(([hreflang, path]) => (
+      <link
+        key={`alternate-${hreflang}`}
+        rel="alternate"
+        hreflang={hreflang}
+        href={`${marketplaceRootURL}${path}`}
+      />
+    ));
 
     const marketplaceName = config.marketplaceName;
     const schemaTitle = intl.formatMessage({ id: 'Page.schemaTitle' }, { marketplaceName });
@@ -289,6 +302,7 @@ class PageComponent extends Component {
           {referrer ? <meta name="referrer" content={referrer} /> : null}
           {isNoindex ? <meta name="robots" content="noindex, follow" /> : null}
           <link rel="canonical" href={canonicalUrl} />
+          {alternateLinks}
 
           {faviconVariants.map(variant => {
             return (

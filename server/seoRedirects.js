@@ -4,8 +4,8 @@
  *
  * - /l/{slug}/{uuid} → /l/{uuid}
  * - a trailing slash is dropped: /category/repairs_main/ → /category/repairs_main
- * - a category typed in another letter case goes to its registered id:
- *   /category/beauty_health → /category/Beauty_health
+ * - a category typed in another letter case goes to its registered id, also on
+ *   English and service pages: /en/category/beauty_health → /en/category/Beauty_health
  * - the first page of a list has no page number: /s?page=1 → /s
  *
  * All of these are combined into one redirect, so no chain of hops appears.
@@ -13,7 +13,7 @@
 
 const UUID = '[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}';
 const LISTING_WITH_SLUG = new RegExp(`^/l/[^/]+/(${UUID})$`, 'i');
-const CATEGORY = /^\/category\/([^/]+)$/;
+const CATEGORY = /^(\/en)?\/category\/([^/]+)(\/[^/]+)?$/;
 
 // Served outside the page renderer, these keep their own URL rules
 const SKIPPED_PREFIXES = ['/api/', '/static/', '/.well-known/', '/mcp'];
@@ -44,10 +44,10 @@ const seoRedirectTarget = (url, categoryIds = []) => {
 
   const category = path.match(CATEGORY);
   if (category) {
-    const requested = category[1].toLowerCase();
-    const registered = categoryIds.find(id => id.toLowerCase() === requested);
+    const [, languagePrefix = '', requested, servicePath = ''] = category;
+    const registered = categoryIds.find(id => id.toLowerCase() === requested.toLowerCase());
     if (registered) {
-      path = `/category/${registered}`;
+      path = `${languagePrefix}/category/${registered}${servicePath}`;
     }
   }
 

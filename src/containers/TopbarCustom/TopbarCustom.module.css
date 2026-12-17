@@ -320,7 +320,8 @@
   height: auto !important;
 }
 
-.languageSwitcherWrapper :global(button) {
+.languageSwitcherWrapper :global(button),
+.languageSwitcherWrapper :global(a) {
   font-size: 13px !important;
   padding: 4px 8px !important;
   font-weight: 600 !important;
@@ -328,7 +329,8 @@
   min-width: auto !important;
 }
 
-.languageSwitcherWrapper :global(button:hover) {
+.languageSwitcherWrapper :global(button:hover),
+.languageSwitcherWrapper :global(a:hover) {
   background-color: #909090 !important;
 }
 

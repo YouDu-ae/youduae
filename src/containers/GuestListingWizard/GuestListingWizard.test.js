@@ -286,3 +286,56 @@ describe('GuestListingWizard opened from a task prepared in ChatGPT', () => {
     await waitFor(() => expect(mockIntake.props.currentFields.title).toBe(''));
   });
 });
+
+describe('GuestListingWizard opened from a service page', () => {
+  const renderWithSearch = async search => {
+    render(
+      <MemoryRouter initialEntries={[`/l/new${search}`]}>
+        <GuestListingWizard />
+      </MemoryRouter>,
+      { initialState: signedIn }
+    );
+    await waitFor(() => expect(mockIntake.props).not.toBeNull());
+  };
+
+  beforeEach(() => {
+    mockIntake.props = null;
+    mockStorage.saved = null;
+  });
+
+  it('starts with the service of the page chosen', async () => {
+    await renderWithSearch('?category=repairs_main&subcategory=electric_work');
+
+    await waitFor(() =>
+      expect(mockIntake.props.currentFields).toMatchObject({
+        category: 'repairs_main',
+        subcategory: 'electric_work',
+      })
+    );
+  });
+
+  it('puts the service over the one of an unfinished task and keeps its text', async () => {
+    mockStorage.saved = { title: 'Старое задание', category: 'cleaning', subcategory: '' };
+    await renderWithSearch('?category=repairs_main&subcategory=electric_work');
+
+    await waitFor(() =>
+      expect(mockIntake.props.currentFields).toMatchObject({
+        title: 'Старое задание',
+        category: 'repairs_main',
+        subcategory: 'electric_work',
+      })
+    );
+  });
+
+  it('ignores a service the marketplace does not have', async () => {
+    mockStorage.saved = { title: 'Старое задание', category: 'cleaning', subcategory: '' };
+    await renderWithSearch('?category=nope&subcategory=hvac');
+
+    await waitFor(() =>
+      expect(mockIntake.props.currentFields).toMatchObject({
+        title: 'Старое задание',
+        category: 'cleaning',
+      })
+    );
+  });
+});

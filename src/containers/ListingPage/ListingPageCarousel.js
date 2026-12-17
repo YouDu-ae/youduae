@@ -259,6 +259,9 @@ const isAssignmentProcess = processName === 'assignment-flow-v3';
 const workStatus = listingWorkStatus(publicData);
 const listingInProgress = workStatus === 'in-progress';
 const listingCompleted = workStatus === 'completed';
+// The task no longer takes offers: the page stays for its people but leaves search results
+const isTaskClosed =
+  currentListing.attributes.state === LISTING_STATE_CLOSED || workStatus !== 'open';
 const assignedTo = publicData.assignedTo;
 // Дополнительная проверка - если publicData.hired=true, значит исполнитель уже выбран
 const isHired = publicData.hired === true;
@@ -395,6 +398,7 @@ const isOnlyCustomer = !userRoles.customer && userRoles.provider; // Испол�
     <Page
       title={schemaTitle}
       scrollingDisabled={scrollingDisabled}
+      noindex={isTaskClosed}
       author={authorDisplayName}
       description={description}
       facebookImages={facebookImages}

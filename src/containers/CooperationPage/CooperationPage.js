@@ -9,9 +9,11 @@ import { useIntl, FormattedMessage } from '../../util/reactIntl';
 
 import SectionTaskOfTheMonth from './SectionTaskOfTheMonth';
 import SectionTutorialVideo from './SectionTutorialVideo';
+import { localizedPath } from '../../util/languagePaths';
+import { getPreferredLanguage } from '../../util/locale';
 import css from './CooperationPage.module.css';
 
-const CANONICAL_URL = 'https://youdu.ae/cooperation';
+const SITE_URL = 'https://youdu.ae';
 
 // Пока ссылки нет, блок с роликом на странице не появляется
 const TUTORIAL_VIDEO_URL = '';
@@ -117,13 +119,16 @@ const toggle = i => {
   setOpenIndex(prev => (prev === i ? null : i));
 };
 
+  const language = getPreferredLanguage();
+  const pageUrl = `${SITE_URL}${localizedPath('/cooperation', language)}`;
+
   // JSON-LD structured data for search engines and AI
   const schemaData = {
     '@context': 'https://schema.org',
     '@type': 'WebPage',
     name: SEO_TITLE,
     description: SEO_DESCRIPTION,
-    url: CANONICAL_URL,
+    url: pageUrl,
     mainEntity: {
       '@type': 'Organization',
       name: 'YouDu',
@@ -143,13 +148,13 @@ const toggle = i => {
           '@type': 'ListItem',
           position: 1,
           name: intl.formatMessage({ id: 'CooperationPage.breadcrumbHome' }),
-          item: 'https://youdu.ae'
+          item: `${SITE_URL}${localizedPath('/', language)}`
         },
         {
           '@type': 'ListItem',
           position: 2,
           name: intl.formatMessage({ id: 'CooperationPage.breadcrumbSpecialists' }),
-          item: CANONICAL_URL
+          item: pageUrl
         }
       ]
     }
@@ -187,7 +192,6 @@ const toggle = i => {
       twitterImages={ogImages}
     >
       <Helmet>
-        <link rel="canonical" href={CANONICAL_URL} />
         <meta name="keywords" content={SEO_KEYWORDS} />
         <meta name="robots" content="index, follow" />
         
