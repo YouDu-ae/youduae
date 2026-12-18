@@ -34,6 +34,7 @@ export const SERVICE_CATEGORIES = [
       { id: 'Restoration', label: { ru: 'Реставрационные работы (мебель/камень)', en: 'Restoration (Furniture/Stone)' } },
       { id: 'Floor_work', label: { ru: 'Работа с напольным покрытием', en: 'Flooring Work' } },
       { id: 'Tile_work', label: { ru: 'Плиточные работы', en: 'Tile Work' } },
+      { id: 'Piano_tuning', label: { ru: 'Настройка фортепиано', en: 'Piano Tuning' } },
     ],
   },
 
