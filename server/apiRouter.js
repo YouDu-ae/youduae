@@ -50,6 +50,7 @@ const registerDeviceToken = require('./api/register-device-token');
 const notifyNewMessage = require('./api/notify-new-message');
 const notifyNewReview = require('./api/notify-new-review');
 const notifyPortfolioModeration = require('./api/notify-portfolio-moderation');
+const performerProfile = require('./api/performer-profile');
 const notifyVerification = require('./api/notify-verification');
 const placesProxy = require('./api/places-proxy');
 const voiceAccess = require('./api/voice-access');
@@ -167,6 +168,7 @@ router.post('/register-device-token', attachUser, registerDeviceToken);
 router.post('/notify-new-message', notifyNewMessage);
 router.post('/notify-new-review', notifyNewReview);
 router.post('/notify-portfolio-moderation', writeLimiter, requireUser, notifyPortfolioModeration);
+router.post('/performer-profile', writeLimiter, performerProfile);
 router.post('/notify-verification', requireUser, notifyVerification);
 
 // Google Places (для мобильного приложения — ключ на сервере, без referrer с телефона)
