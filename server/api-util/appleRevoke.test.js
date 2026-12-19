@@ -54,7 +54,7 @@ describe('appleRevoke', () => {
   });
 
   describe('revokeAppleAuthorization', () => {
-    it('exchanges the code and revokes the refresh token', async () => {
+    it.each(['ae.youdu.mobile', 'ae.youdu.pro'])('exchanges and revokes for %s', async clientId => {
       global.fetch = jest
         .fn()
         .mockResolvedValueOnce({
@@ -65,7 +65,7 @@ describe('appleRevoke', () => {
 
       const result = await revokeAppleAuthorization({
         authorizationCode: 'code-1',
-        clientId: 'ae.youdu.mobile',
+        clientId,
       });
 
       expect(result).toEqual({ revoked: true });
@@ -73,12 +73,14 @@ describe('appleRevoke', () => {
       const [tokenUrl, tokenRequest] = global.fetch.mock.calls[0];
       expect(tokenUrl).toBe('https://appleid.apple.com/auth/token');
       const tokenForm = new URLSearchParams(tokenRequest.body);
+      expect(tokenForm.get('client_id')).toBe(clientId);
       expect(tokenForm.get('grant_type')).toBe('authorization_code');
       expect(tokenForm.get('code')).toBe('code-1');
 
       const [revokeUrl, revokeRequest] = global.fetch.mock.calls[1];
       expect(revokeUrl).toBe('https://appleid.apple.com/auth/revoke');
       const revokeForm = new URLSearchParams(revokeRequest.body);
+      expect(revokeForm.get('client_id')).toBe(clientId);
       expect(revokeForm.get('token')).toBe('r-1');
       expect(revokeForm.get('token_type_hint')).toBe('refresh_token');
     });

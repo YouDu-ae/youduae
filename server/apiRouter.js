@@ -252,6 +252,7 @@ router.post('/auth/login', login);
 
 // Mobile Google / Apple Sign-In: native ID token → Sharetribe tokens (JSON)
 router.post('/auth/mobile-idp', mobileIdp);
+router.post('/auth/performer-idp', mobileIdp.performer);
 
 // Facebook authentication endpoints
 

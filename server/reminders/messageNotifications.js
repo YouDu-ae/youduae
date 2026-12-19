@@ -25,6 +25,7 @@
 
 const { notifyNewMessage, notifyNewOffer } = require('../api/telegram-bot');
 const {
+  sendNotificationToUser,
   sendNewMessageNotification,
   sendNewOfferNotification,
   sendReviewNotification,
@@ -328,6 +329,27 @@ const handleTransition = async ({ integrationSdk, transactionRef, rootUrl, db })
   if (!recipient) return 'incomplete';
 
   const deliveries = [];
+  if (transition === 'transition/complete') {
+    const listingId = idOf(deal.transaction.relationships?.listing);
+    const completion = {
+      reminderType: 'completion-push',
+      subjectId: transactionId,
+      recipientUserId: recipient.id,
+    };
+    // One alert for the completion and the review prompt, including deals completed on the web.
+    if (listingId && db && (await db.claimReminder(completion))) {
+      deliveries.push(
+        sendNotificationToUser(
+          recipient.id,
+          {
+            title: 'Задание завершено!',
+            body: `«${deal.listing?.attributes?.title || 'Задание'}». Оставьте отзыв заказчику.`,
+          },
+          { type: 'task_completed', listingId, transactionId }
+        )
+      );
+    }
+  }
   const review = REVIEW_TRANSITIONS[transition];
   const claim = {
     reminderType: 'review-push',

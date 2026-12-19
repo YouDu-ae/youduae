@@ -5,9 +5,32 @@ const {
   notifyAdminAboutCancelledListing,
 } = require('../api-util/notifyListingPublished');
 const db = require('../db');
+const { sendNotificationToUser } = require('./send-notification');
 
 const CLIENT_ID = process.env.REACT_APP_SHARETRIBE_SDK_CLIENT_ID;
 const BASE_URL = process.env.REACT_APP_SHARETRIBE_SDK_BASE_URL;
+
+async function notifyRemovedExecutor(sdk, { listingId, transactionId, authorId, removedUserId }) {
+  if (!transactionId || !authorId || !removedUserId) return;
+  // The request can supply removedCustomerId. Only notify the actual performer of this deal.
+  const response = await sdk.transactions.show({
+    id: transactionId,
+    include: ['listing', 'customer', 'provider'],
+  });
+  const deal = response.data.data;
+  const member = name => deal.relationships?.[name]?.data?.id?.uuid;
+  if (
+    member('listing') !== listingId ||
+    member('provider') !== authorId ||
+    member('customer') !== removedUserId ||
+    deal.attributes?.lastTransition !== 'transition/accept-offer'
+  ) return;
+  await sendNotificationToUser(
+    removedUserId,
+    { title: 'Изменение по вашему заданию', body: 'Заказчик выберет другого исполнителя.' },
+    { type: 'executor_changed', listingId, transactionId }
+  );
+}
 
 /**
  * After «Сменить исполнителя»: keep a record of who was taken off the task and
@@ -16,6 +39,7 @@ const BASE_URL = process.env.REACT_APP_SHARETRIBE_SDK_BASE_URL;
  * Neither may fail the reopening, which has already happened.
  */
 const afterReopen = async ({
+  sdk,
   listingId,
   removedUserId,
   authorId,
@@ -31,6 +55,10 @@ const afterReopen = async ({
         authorId,
         transactionId,
       });
+      if (firstTime) {
+        notifyRemovedExecutor(sdk, { listingId, transactionId, authorId, removedUserId })
+          .catch(() => console.warn('Could not notify removed executor'));
+      }
     } catch (error) {
       console.error('⚠️ update-listing-status: executor change not recorded:', error.message);
     }
@@ -256,6 +284,7 @@ module.exports = async (req, res) => {
       if (reopening) {
         const { authorId, removedUserId, transactionId, excluded } = reopening;
         return afterReopen({
+          sdk,
           listingId: listingUUID.uuid,
           removedUserId,
           authorId,

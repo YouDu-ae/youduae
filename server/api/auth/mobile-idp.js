@@ -3,6 +3,7 @@ const https = require('https');
 const sharetribeSdk = require('sharetribe-flex-sdk');
 const sharetribeIntegrationSdk = require('sharetribe-flex-integration-sdk');
 const { typeHandlers } = require('../../api-util/sdk');
+const { APPLE_PRO_CLIENT_ID } = require('../../api-util/appleRevoke');
 
 const CLIENT_ID = process.env.REACT_APP_SHARETRIBE_SDK_CLIENT_ID;
 const CLIENT_SECRET = process.env.SHARETRIBE_SDK_CLIENT_SECRET;
@@ -16,14 +17,12 @@ const APPLE_CLIENT_ID = process.env.APPLE_CLIENT_ID || 'com.youdu.mobile';
 
 const ALLOWED_IDP_IDS = new Set(['google', 'apple']);
 
-/** YouDuMobile is for заказчики only (Sharetribe userType = provider) */
-const MOBILE_ALLOWED_USER_TYPE = 'provider';
-
 const httpAgent = new http.Agent({ keepAlive: true });
 const httpsAgent = new https.Agent({ keepAlive: true });
 const baseUrlMaybe = BASE_URL ? { baseUrl: BASE_URL } : {};
 
-const resolveIdpClientId = (idpId, fromBody) => {
+const resolveIdpClientId = (idpId, fromBody, isPro) => {
+  if (isPro) return idpId === 'apple' ? APPLE_PRO_CLIENT_ID : GOOGLE_CLIENT_ID;
   if (fromBody) return fromBody;
   if (idpId === 'google') return GOOGLE_CLIENT_ID;
   if (idpId === 'apple') return APPLE_CLIENT_ID;
@@ -72,6 +71,9 @@ const sharetribeErrorSummary = err => {
 };
 
 const roleMismatchMessage = (actualUserType) => {
+  if (actualUserType === 'provider') {
+    return 'Это приложение для исполнителей. Войдите в приложение YouDu для заказчиков.';
+  }
   if (actualUserType === 'customer') {
     return (
       'Это приложение для заказчиков. Аккаунт исполнителя войдёт в отдельном приложении YouDu для специалистов. Пока пользуйтесь сайтом youdu.ae.'
@@ -153,11 +155,9 @@ const lookupUserTypeByEmail = async email => {
   }
 };
 
-/**
- * Mobile IdP auth (Google / Apple).
- * Only allows Sharetribe userType === 'provider' (заказчик) into YouDuMobile.
- */
-module.exports = async (req, res) => {
+// The route fixes the role. In Sharetribe the performer is the customer of the task.
+const forRole = expectedUserType => async (req, res) => {
+  const isPro = expectedUserType === 'customer';
   const {
     idpId,
     idpToken,
@@ -166,7 +166,7 @@ module.exports = async (req, res) => {
     lastName,
     email: emailFromBody,
     displayName,
-    userType = MOBILE_ALLOWED_USER_TYPE,
+    userType = expectedUserType,
     publicData = {},
     protectedData = {},
     privateData = {},
@@ -177,12 +177,13 @@ module.exports = async (req, res) => {
   }
 
   if (!ALLOWED_IDP_IDS.has(idpId)) {
-    return res.status(400).json({ error: 'Unsupported idpId. Use google or apple.' }).end();
+    return res.status(400).json({ error: 'Unsupported idpId.' }).end();
+  }
+  if (!isPro && idpId === 'apple' && idpClientIdFromBody === APPLE_PRO_CLIENT_ID) {
+    return res.status(400).json({ error: 'Invalid Apple client for this app.' }).end();
   }
 
-  // Mobile app always expects заказчик accounts
-  const expectedUserType = MOBILE_ALLOWED_USER_TYPE;
-  if (userType && userType !== expectedUserType) {
+  if (userType !== expectedUserType) {
     return res
       .status(403)
       .json({
@@ -198,7 +199,7 @@ module.exports = async (req, res) => {
     return res.status(500).json({ error: 'Server auth is not configured' }).end();
   }
 
-  const idpClientId = resolveIdpClientId(idpId, idpClientIdFromBody);
+  const idpClientId = resolveIdpClientId(idpId, idpClientIdFromBody, isPro);
   if (!idpClientId) {
     return res.status(500).json({ error: 'IdP client ID is not configured' }).end();
   }
@@ -245,7 +246,7 @@ module.exports = async (req, res) => {
         throw loginErr;
       }
 
-      // Before creating: if email belongs to an executor, reject with role_mismatch
+      // Don't create a second profile for an account from the other app.
       if (resolvedEmail) {
         const existingType = await lookupUserTypeByEmail(resolvedEmail);
         if (existingType && existingType !== expectedUserType) {
@@ -294,12 +295,9 @@ module.exports = async (req, res) => {
           : emailFromBody
           ? { email: String(emailFromBody).trim() }
           : {}),
-        publicData: {
-          userType: expectedUserType,
-          ...publicData,
-        },
-        ...(Object.keys(protectedData).length ? { protectedData } : {}),
-        ...(Object.keys(privateData).length ? { privateData } : {}),
+        publicData: { ...(isPro ? {} : publicData), userType: expectedUserType },
+        ...(!isPro && Object.keys(protectedData).length ? { protectedData } : {}),
+        ...(!isPro && Object.keys(privateData).length ? { privateData } : {}),
       };
 
       console.log('📱 mobile-idp: createWithIdp params', {
@@ -327,7 +325,9 @@ module.exports = async (req, res) => {
             .status(409)
             .json({
               error: 'conflict_missing_key',
-              message: missingKeyMessage(),
+              message: isPro
+                ? 'Не удалось получить данные для регистрации. Попробуйте войти по email.'
+                : missingKeyMessage(),
               details: summary,
             })
             .end();
@@ -397,7 +397,13 @@ module.exports = async (req, res) => {
       console.warn('⚠️ mobile-idp: could not load currentUser:', showErr?.message);
     }
 
-    // Gate: only заказчики (provider) may use this mobile app
+    if (isPro && !resolvedUserType) {
+      tokenStore.setToken(null);
+      return res.status(503).json({
+        error: 'role_unavailable',
+        message: 'Не удалось проверить тип аккаунта. Попробуйте ещё раз.',
+      }).end();
+    }
     if (resolvedUserType && resolvedUserType !== expectedUserType) {
       console.warn('⚠️ mobile-idp: rejecting login — role mismatch', { resolvedUserType });
       tokenStore.setToken(null);
@@ -441,3 +447,6 @@ module.exports = async (req, res) => {
       .end();
   }
 };
+
+module.exports = forRole('provider');
+module.exports.performer = forRole('customer');

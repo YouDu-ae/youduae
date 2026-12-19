@@ -12,6 +12,7 @@ const { SignJWT, importPKCS8 } = require('jose');
 
 const APPLE_TOKEN_URL = 'https://appleid.apple.com/auth/token';
 const APPLE_REVOKE_URL = 'https://appleid.apple.com/auth/revoke';
+const APPLE_PRO_CLIENT_ID = 'ae.youdu.pro';
 
 // Apple accepts a client secret valid for up to six months; one use needs minutes.
 const CLIENT_SECRET_TTL_SECONDS = 5 * 60;
@@ -19,9 +20,11 @@ const REQUEST_TIMEOUT_MS = 10 * 1000;
 
 // Only our own client ids may be revoked with our key, whatever the caller sends.
 const allowedClientIds = () =>
-  [process.env.APPLE_CLIENT_ID || 'ae.youdu.mobile', process.env.REACT_APP_APPLE_CLIENT_ID].filter(
-    Boolean
-  );
+  [
+    process.env.APPLE_CLIENT_ID || 'ae.youdu.mobile',
+    process.env.REACT_APP_APPLE_CLIENT_ID,
+    APPLE_PRO_CLIENT_ID,
+  ].filter(Boolean);
 
 const isAppleRevokeConfigured = () =>
   !!process.env.APPLE_TEAM_ID && !!process.env.APPLE_KEY_ID && !!process.env.APPLE_PRIVATE_KEY;
@@ -101,6 +104,7 @@ const revokeAppleAuthorization = async ({ authorizationCode, clientId }) => {
 };
 
 module.exports = {
+  APPLE_PRO_CLIENT_ID,
   revokeAppleAuthorization,
   createAppleClientSecret,
   isAppleRevokeConfigured,

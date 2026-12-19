@@ -5,9 +5,16 @@ const mockOpen = jest.fn();
 const mockRecordExecutorChange = jest.fn();
 const mockAnnounce = jest.fn();
 const mockTellModerator = jest.fn();
+const mockDeal = jest.fn();
+const mockPush = jest.fn();
+
+jest.mock('./send-notification', () => ({
+  sendNotificationToUser: (...args) => mockPush(...args),
+}));
 
 jest.mock('../api-util/sdk', () => ({
   getSdk: () => ({
+    transactions: { show: mockDeal },
     ownListings: { update: mockUpdate, close: mockClose, show: mockShow, open: mockOpen },
   }),
   handleError: (res, e) => res.status(e?.status || 500).end(),
@@ -132,6 +139,19 @@ describe('update-listing-status: cancelling', () => {
 
 describe('update-listing-status: reopening for another executor', () => {
   beforeEach(() => {
+    mockPush.mockReset().mockResolvedValue({ success: true });
+    mockDeal.mockReset().mockResolvedValue({
+      data: {
+        data: {
+          attributes: { lastTransition: 'transition/accept-offer' },
+          relationships: {
+            listing: { data: { id: { uuid: 'l-3' } } },
+            customer: { data: { id: { uuid: 'user-2' } } },
+            provider: { data: { id: { uuid: 'author-1' } } },
+          },
+        },
+      },
+    });
     mockShow.mockReset().mockResolvedValue({
       data: {
         data: {
@@ -160,6 +180,15 @@ describe('update-listing-status: reopening for another executor', () => {
       authorId: 'author-1',
       transactionId: 'tx-2',
     });
+    expect(mockPush).toHaveBeenCalledWith('user-2', expect.any(Object), {
+      type: 'executor_changed', listingId: 'l-3', transactionId: 'tx-2',
+    });
+  });
+
+  it('does not notify an unrelated recipient from the request', async () => {
+    await call({ listingId: 'l-3', status: 'open', removedCustomerId: 'unrelated' });
+    await afterAnswer();
+    expect(mockPush).not.toHaveBeenCalled();
   });
 
   it('tells executors the task is looking for someone again, except those removed and the author', async () => {
@@ -178,6 +207,7 @@ describe('update-listing-status: reopening for another executor', () => {
     await afterAnswer();
 
     expect(mockAnnounce).not.toHaveBeenCalled();
+    expect(mockPush).not.toHaveBeenCalled();
   });
 
   it('still reopens and announces the task when the record cannot be written', async () => {

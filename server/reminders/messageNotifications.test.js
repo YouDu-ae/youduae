@@ -3,6 +3,7 @@ const mockOfferTelegram = jest.fn();
 const mockPush = jest.fn();
 const mockOfferPush = jest.fn();
 const mockReviewPush = jest.fn();
+const mockTaskPush = jest.fn();
 const mockEmail = jest.fn();
 
 jest.mock('../api/telegram-bot', () => ({
@@ -10,6 +11,7 @@ jest.mock('../api/telegram-bot', () => ({
   notifyNewOffer: (...args) => mockOfferTelegram(...args),
 }));
 jest.mock('../api/send-notification', () => ({
+  sendNotificationToUser: (...args) => mockTaskPush(...args),
   sendNewMessageNotification: (...args) => mockPush(...args),
   sendNewOfferNotification: (...args) => mockOfferPush(...args),
   sendReviewNotification: (...args) => mockReviewPush(...args),
@@ -159,7 +161,7 @@ const setup = (
 
 describe('processMessageEvents', () => {
   beforeEach(() => {
-    [mockTelegram, mockOfferTelegram, mockPush, mockOfferPush, mockReviewPush, mockEmail].forEach(
+    [mockTelegram, mockOfferTelegram, mockPush, mockOfferPush, mockReviewPush, mockTaskPush, mockEmail].forEach(
       mock => mock.mockReset().mockResolvedValue(true)
     );
   });
@@ -446,6 +448,22 @@ describe('processMessageEvents', () => {
       ['tx-1', 'transition/accept-offer'],
       ['tx-1', 'transition/expire-review-period'],
     ]);
+  });
+
+  it('notifies only the performer once about completion and the review prompt', async () => {
+    const event = transitioned(8, 'transition/complete');
+    const { run, db } = setup([event]);
+    await run();
+    expect(db.claimReminder).toHaveBeenCalledWith({
+      reminderType: 'completion-push', subjectId: 'tx-1', recipientUserId: MASTER,
+    });
+    expect(mockTaskPush).toHaveBeenCalledWith(
+      MASTER,
+      expect.objectContaining({ title: 'Задание завершено!' }),
+      { type: 'task_completed', listingId: 'listing-1', transactionId: 'tx-1' }
+    );
+    await setup([event], { alreadySent: true }).run();
+    expect(mockTaskPush).toHaveBeenCalledTimes(1);
   });
 
   it("pushes the author's first review to the specialist, still hidden", async () => {
