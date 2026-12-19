@@ -11,8 +11,9 @@
  * ⚠️ СИНХРОНИЗИРОВАНО С SHARETRIBE CONSOLE (15 категорий, 79 подкатегорий)
  */
 
-export const SERVICE_CATEGORIES = [
-  // 1. Ремонт и строительство (14 subcategories)
+// Shared by the web selector and the CommonJS performer-profile API.
+const SERVICE_CATEGORIES = [
+  // 1. Ремонт и строительство (13 subcategories)
   {
     id: 'repairs_main',
     label: {
@@ -276,7 +277,7 @@ export const SERVICE_CATEGORIES = [
  * @param {string} locale - Язык ('ru' или 'en')
  * @returns {string} - Название категории
  */
-export const getCategoryLabel = (categoryId, locale = 'ru') => {
+const getCategoryLabel = (categoryId, locale = 'ru') => {
   const category = SERVICE_CATEGORIES.find(cat => cat.id === categoryId);
   return category?.label?.[locale] || categoryId;
 };
@@ -288,7 +289,7 @@ export const getCategoryLabel = (categoryId, locale = 'ru') => {
  * @param {string} locale - Язык ('ru' или 'en')
  * @returns {string} - Название подкатегории
  */
-export const getSubcategoryLabel = (categoryId, subcategoryId, locale = 'ru') => {
+const getSubcategoryLabel = (categoryId, subcategoryId, locale = 'ru') => {
   const category = SERVICE_CATEGORIES.find(cat => cat.id === categoryId);
   const subcategory = category?.subcategories?.find(sub => sub.id === subcategoryId);
   return subcategory?.label?.[locale] || subcategoryId;
@@ -299,7 +300,7 @@ export const getSubcategoryLabel = (categoryId, subcategoryId, locale = 'ru') =>
  * @param {string} locale - Язык ('ru' или 'en')
  * @returns {Array} - Массив {option, label}
  */
-export const getCategoryEnumOptions = (locale = 'ru') => {
+const getCategoryEnumOptions = (locale = 'ru') => {
   return SERVICE_CATEGORIES.map(cat => ({
     option: cat.id,
     label: cat.label[locale],
@@ -312,7 +313,7 @@ export const getCategoryEnumOptions = (locale = 'ru') => {
  * @param {string} locale - Язык ('ru' или 'en')
  * @returns {Array} - Массив подкатегорий {option, label}
  */
-export const getSubcategoryEnumOptions = (categoryId, locale = 'ru') => {
+const getSubcategoryEnumOptions = (categoryId, locale = 'ru') => {
   const category = SERVICE_CATEGORIES.find(cat => cat.id === categoryId);
   if (!category?.subcategories) return [];
   
@@ -327,7 +328,7 @@ export const getSubcategoryEnumOptions = (categoryId, locale = 'ru') => {
  * @param {string} locale - Язык ('ru' или 'en')
  * @returns {Array} - Массив всех подкатегорий {option, label, categoryId}
  */
-export const getAllSubcategoriesFlat = (locale = 'ru') => {
+const getAllSubcategoriesFlat = (locale = 'ru') => {
   const allSubs = [];
   SERVICE_CATEGORIES.forEach(cat => {
     if (cat.subcategories) {
@@ -341,4 +342,13 @@ export const getAllSubcategoriesFlat = (locale = 'ru') => {
     }
   });
   return allSubs;
+};
+
+module.exports = {
+  SERVICE_CATEGORIES,
+  getCategoryLabel,
+  getSubcategoryLabel,
+  getCategoryEnumOptions,
+  getSubcategoryEnumOptions,
+  getAllSubcategoriesFlat,
 };

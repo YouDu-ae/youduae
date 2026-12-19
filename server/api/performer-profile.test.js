@@ -6,9 +6,6 @@ jest.mock('../api-util/mobileSdk', () => ({
   hasBearerToken: jest.fn(),
   userSdkFromBearer: jest.fn(),
 }));
-jest.mock('../api-util/notifyListingPublished', () => ({
-  CATEGORY_LABELS: { repairs_main: 'Ремонт', Delivery: 'Курьеры', Photo: 'Фото' },
-}));
 
 const { getSdk } = require('../api-util/sdk');
 const { hasBearerToken, userSdkFromBearer } = require('../api-util/mobileSdk');
@@ -38,6 +35,59 @@ beforeEach(() => {
 });
 
 describe('POST /api/performer-profile', () => {
+  it('saves specializations with their categories using the website JSON text format', async () => {
+    const sdk = userSdk('customer');
+    userSdkFromBearer.mockReturnValue(sdk);
+    const res = response();
+    const serviceCategories = ['repairs_main', 'Musical_instruments', 'Web_design'];
+    const subcategories = {
+      repairs_main: ['plumbing', 'hvac', 'plumbing'],
+      Musical_instruments: ['Piano_tuning'],
+    };
+    await performerProfile({ headers: {}, body: { serviceCategories, subcategories } }, res);
+    const stored = {
+      serviceCategories,
+      subcategories: JSON.stringify({
+        repairs_main: ['plumbing', 'hvac'],
+        Musical_instruments: ['Piano_tuning'],
+      }),
+    };
+    expect(sdk.currentUser.updateProfile).toHaveBeenCalledTimes(1);
+    expect(sdk.currentUser.updateProfile).toHaveBeenCalledWith({ publicData: stored });
+    expect(res.json).toHaveBeenCalledWith(stored);
+  });
+
+  it('clears an empty selection but preserves saved specializations on legacy requests', () => {
+    const read = subcategories =>
+      performerProfile.readProfile({ serviceCategories: ['Delivery'], subcategories }).profile.publicData;
+    expect(read({})).toHaveProperty('subcategories', null);
+    expect(read({ Delivery: [] })).toHaveProperty('subcategories', null);
+    expect(read(undefined)).not.toHaveProperty('subcategories');
+  });
+
+  it('rejects unknown, malformed or misplaced subcategories before writing any profile fields', async () => {
+    const sdk = userSdk('customer');
+    userSdkFromBearer.mockReturnValue(sdk);
+    for (const subcategories of [
+      { repairs_main: ['Piano_tuning'] },
+      { repairs_main: ['missing'] },
+      { repairs_main: 'hvac' },
+      { Delivery: ['delivery_boy'] },
+      ['plumbing'],
+      'not JSON',
+      null,
+    ]) {
+      const res = response();
+      await performerProfile(
+        { headers: {}, body: { serviceCategories: ['repairs_main'], subcategories } },
+        res
+      );
+      expect(res.status).toHaveBeenCalledWith(400);
+      expect(res.json).toHaveBeenCalledWith(expect.objectContaining({ error: 'invalid_subcategories' }));
+    }
+    expect(sdk.currentUser.updateProfile).not.toHaveBeenCalled();
+  });
+
   it('saves the categories, «О себе» and portfolio of the app’s specialist', async () => {
     const sdk = userSdk('customer');
     userSdkFromBearer.mockReturnValue(sdk);
