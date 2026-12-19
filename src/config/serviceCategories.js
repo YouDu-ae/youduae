@@ -8,7 +8,7 @@
  * - Странице списка исполнителей по категории
  * - Создании листингов (выбор категории задания)
  * 
- * ⚠️ СИНХРОНИЗИРОВАНО С SHARETRIBE CONSOLE (14 категорий, 92 подкатегории)
+ * ⚠️ СИНХРОНИЗИРОВАНО С SHARETRIBE CONSOLE (15 категорий, 79 подкатегорий)
  */
 
 export const SERVICE_CATEGORIES = [
@@ -34,7 +34,6 @@ export const SERVICE_CATEGORIES = [
       { id: 'Restoration', label: { ru: 'Реставрационные работы (мебель/камень)', en: 'Restoration (Furniture/Stone)' } },
       { id: 'Floor_work', label: { ru: 'Работа с напольным покрытием', en: 'Flooring Work' } },
       { id: 'Tile_work', label: { ru: 'Плиточные работы', en: 'Tile Work' } },
-      { id: 'Piano_tuning', label: { ru: 'Настройка фортепиано', en: 'Piano Tuning' } },
     ],
   },
 
@@ -255,6 +254,19 @@ export const SERVICE_CATEGORIES = [
     },
     icon: 'web',
     subcategories: [],
+  },
+
+  // 15. Музыкальные инструменты (1 subcategory)
+  {
+    id: 'Musical_instruments',
+    label: {
+      ru: 'Музыкальные инструменты',
+      en: 'Musical Instruments',
+    },
+    icon: 'music',
+    subcategories: [
+      { id: 'Piano_tuning', label: { ru: 'Настройка фортепиано', en: 'Piano Tuning' } },
+    ],
   },
 ];
 

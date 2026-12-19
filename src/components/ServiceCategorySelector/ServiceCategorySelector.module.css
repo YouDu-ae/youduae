@@ -150,6 +150,10 @@
   content: '💻';
 }
 
+.icon.music::before {
+  content: '🎵';
+}
+
 /* Кнопка развернуть/свернуть - компактная */
 .expandToggle {
   width: 24px;

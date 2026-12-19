@@ -59,6 +59,7 @@ export const userFields = [
       { option: 'Interior_designer', label: 'ServiceCategory.interior' },
       { option: 'Tourist_services', label: 'ServiceCategory.tourist' },
       { option: 'Web_design', label: 'ServiceCategory.web' },
+      { option: 'Musical_instruments', label: 'ServiceCategory.music' },
     ],
     showConfig: {
       label: 'ServiceCategory.title',

@@ -317,6 +317,13 @@ const LandingPage = () => {
                   <span><FormattedMessage id="LandingPage.category.web" /></span>
                 </div>
               </NamedLink>
+
+              <NamedLink name="CategoryExecutorsPage" params={{ categoryId: 'Musical_instruments' }} className={css.cardBtn}>
+                <div className={css.textIcon}>
+                  <span className={css.iconMusic}></span>
+                  <span><FormattedMessage id="LandingPage.category.music" /></span>
+                </div>
+              </NamedLink>
             </div>
           </section>
  

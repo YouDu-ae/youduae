@@ -21,6 +21,7 @@ const CATEGORY_LABELS = {
   Interior_designer: 'Дизайн интерьеров',
   Tourist_services: 'Туристические услуги',
   Web_design: 'Веб Дизайн/SEO',
+  Musical_instruments: 'Музыкальные инструменты',
 };
 
 const createIntegrationSdk = () => {
