@@ -8,7 +8,13 @@ jest.mock('../api/send-notification', () => ({
 }));
 
 const db = require('../db');
-const { buildAlert, matchTask, notifyProSpecialists, taskFromListing } = require('./taskAlerts');
+const {
+  areaFromAddress,
+  buildAlert,
+  matchTask,
+  notifyProSpecialists,
+  taskFromListing,
+} = require('./taskAlerts');
 
 const MARINA = { lat: 25.0805, lng: 55.1403 };
 const JLT = { lat: 25.0693, lng: 55.1414 };
@@ -160,6 +166,55 @@ describe('buildAlert', () => {
       'Сломался душ · 300 AED'
     );
   });
+
+  // The point is nearer the Downtown centre of the table than the Business Bay one.
+  it('trusts the district the address names over the community table', () => {
+    const businessBay = task({
+      point: { lat: 25.184, lng: 55.284 },
+      address: 'ground Floor, G04 - Business Bay - Dubai - Объединенные Арабские Эмираты',
+    });
+
+    expect(buildAlert({ task: businessBay, match: { distanceKm: null, nearby: false } }).body).toBe(
+      'Сломался душ · 300 AED\nBusiness Bay'
+    );
+  });
+
+  it('asks the table when the address names no district it can show', () => {
+    const hills = task({
+      point: { lat: 25.109, lng: 55.249 },
+      address:
+        'Mulberry 2 building B1 - حدائق الشيخ محمد بن راشد - دبي - Объединенные Арабские Эмираты',
+    });
+
+    expect(buildAlert({ task: hills, match: { distanceKm: null, nearby: false } }).body).toBe(
+      'Сломался душ · 300 AED\nDubai Hills Estate'
+    );
+  });
+});
+
+describe('areaFromAddress', () => {
+  it.each([
+    ['Madinat Hind 4 - Damac Hills - Dubai - Объединенные Арабские Эмираты', 'Damac Hills'],
+    [
+      'Al Samar 2 - 3rd St - Al Thanyah Third - The Greens - Dubai - Объединенные Арабские Эмираты',
+      'The Greens',
+    ],
+    ['Дубай - Wadi Al Safa 5 - Дубай - Объединенные Арабские Эмираты', 'Wadi Al Safa 5'],
+    ['67R3+44J - Джумейра - Дубай - Объединенные Арабские Эмираты', 'Джумейра'],
+    ['Muwaileh - Sharjah - United Arab Emirates', 'Muwaileh'],
+    ['Sharjah - United Arab Emirates', 'Sharjah'],
+  ])('reads %s as «%s»', (address, area) => {
+    expect(areaFromAddress(address)).toBe(area);
+  });
+
+  it.each([
+    ['Dubai - United Arab Emirates'],
+    ['307, La Rive B3, Port de La Mer - جميرا ١ - دبي - Объединенные Арабские Эмираты'],
+    ['Blue waters island'],
+    [null],
+  ])('names nothing for %s', address => {
+    expect(areaFromAddress(address)).toBeNull();
+  });
 });
 
 describe('taskFromListing', () => {
@@ -168,7 +223,11 @@ describe('taskFromListing', () => {
       attributes: {
         title: 'Сломался душ',
         geolocation: { lat: 25.08, lng: 55.14 },
-        publicData: { categoryLevel1: 'repairs_main', categoryLevel2: 'plumbing' },
+        publicData: {
+          categoryLevel1: 'repairs_main',
+          categoryLevel2: 'plumbing',
+          location: { address: 'Marina Gate 1 - Dubai Marina - Dubai - United Arab Emirates' },
+        },
       },
       relationships: { author: { data: { id: { uuid: 'author-1' } } } },
     };
@@ -180,6 +239,7 @@ describe('taskFromListing', () => {
       categoryId: 'repairs_main',
       subcategoryId: 'plumbing',
       point: { lat: 25.08, lng: 55.14 },
+      address: 'Marina Gate 1 - Dubai Marina - Dubai - United Arab Emirates',
       authorId: 'author-1',
     });
   });
@@ -208,14 +268,16 @@ describe('notifyProSpecialists', () => {
   beforeEach(() => {
     mockSend.mockReset().mockResolvedValue({ success: true, sent: 1 });
     integrationSdk.users.show.mockClear();
-    db.getUserIdsWithApp.mockReset().mockResolvedValue([
-      'pro-near',
-      'pro-far',
-      'pro-quiet',
-      'pro-removed',
-      'author-1',
-      'pro-gone',
-    ]);
+    db.getUserIdsWithApp
+      .mockReset()
+      .mockResolvedValue([
+        'pro-near',
+        'pro-far',
+        'pro-quiet',
+        'pro-removed',
+        'author-1',
+        'pro-gone',
+      ]);
   });
 
   it('pushes to the YouDu Pro specialists the task suits, and to nobody else', async () => {

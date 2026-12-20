@@ -115,15 +115,55 @@ const matchTask = ({ task, user, now = new Date() }) => {
 const formatDistance = km =>
   km < 10 ? `${km.toFixed(1).replace('.', ',')} км` : `${Math.round(km)} км`;
 
+const COUNTRY = /^(united arab emirates|uae|объединенные арабские эмираты|оаэ|الإمارات العربية المتحدة)$/i;
+const DUBAI = /^(dubai|дубай|دبي)$/i;
+const PLUS_CODE = /^[23456789CFGHJMPQRVWX]{4,8}\+[23456789CFGHJMPQRVWX]{2,3}\b/i;
+const ARABIC = /[\u0600-\u06FF]/;
+const LETTER = /[A-Za-zА-Яа-яЁё]/;
+
+const readable = part => LETTER.test(part) && !ARABIC.test(part) && !PLUS_CODE.test(part);
+
+/**
+ * «Building - Area - City - Country», as Google formats the address the
+ * customer picked: the last readable part before the city, never the first one
+ * (a building or a street) when there are several; for a place outside Dubai
+ * without one, the city. YouDu Pro names districts on its cards by the same
+ * rule (src/utils/taskPlace.ts), so keep the two equal.
+ */
+const areaFromAddress = address => {
+  const parts = (typeof address === 'string' ? address : '')
+    .split(' - ')
+    .map(part => part.trim())
+    .filter(Boolean);
+  if (!COUNTRY.test(parts[parts.length - 1] || '')) return null;
+  parts.pop();
+  const city = parts.pop();
+  if (!city) return null;
+  const candidates = parts.length > 1 ? parts.slice(1) : parts;
+  const area = [...candidates]
+    .reverse()
+    .find(part => readable(part) && !DUBAI.test(part) && part !== city);
+  if (area) return area;
+  return readable(city) && !DUBAI.test(city) ? city : null;
+};
+
+// The community table only names a place the address leaves unnamed: its
+// centres are coarse, and a point near a border lands in the neighbour.
+const placeOf = task => {
+  const fromAddress = areaFromAddress(task.address);
+  if (fromAddress) return fromAddress;
+  // Only a named community: the box behind DUBAI_FALLBACK also takes in Sharjah.
+  const community = task.point ? resolveCommunity(task.point.lat, task.point.lng) : null;
+  return community && community.id !== DUBAI_FALLBACK.id ? community.label : null;
+};
+
 const buildAlert = ({ task, match, reopened = false }) => {
   const title = reopened
     ? 'Задание снова ищет исполнителя'
     : match.nearby
     ? 'Новое задание рядом с вами'
     : 'Новое задание в вашей категории';
-  // Only a named community: the box behind DUBAI_FALLBACK also takes in Sharjah.
-  const community = task.point ? resolveCommunity(task.point.lat, task.point.lng) : null;
-  const place = community && community.id !== DUBAI_FALLBACK.id ? community.label : null;
+  const place = placeOf(task);
   const distance = match.distanceKm !== null ? `${formatDistance(match.distanceKm)} от вас` : null;
   const where = [place, distance].filter(Boolean).join(' · ');
   const body = [`${task.title} · ${task.price || 'Цена договорная'}`, where]
@@ -142,6 +182,7 @@ const taskFromListing = ({ listingId, listing, price }) => {
     categoryId: publicData.categoryLevel1 || null,
     subcategoryId: publicData.categoryLevel2 || null,
     point: geolocation ? { lat: geolocation.lat, lng: geolocation.lng } : null,
+    address: publicData.location?.address || null,
     authorId: listing.relationships?.author?.data?.id?.uuid || null,
   };
 };
@@ -200,6 +241,7 @@ const notifyProSpecialists = async ({
 };
 
 module.exports = {
+  areaFromAddress,
   buildAlert,
   matchTask,
   notifyProSpecialists,
