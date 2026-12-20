@@ -21,6 +21,7 @@ const {
   sendBadgeUpdate,
   sendNewMessageNotification,
   sendNewOfferNotification,
+  sendNewTaskNotification,
   sendReviewNotification,
   sendNotificationToUser,
 } = require('./send-notification');
@@ -257,6 +258,61 @@ describe('send-notification', () => {
       transactionId: 'tx-1',
       senderUserId: 'author-1',
       recipientUserId: 'master-1',
+    });
+  });
+
+  describe('sendNewTaskNotification', () => {
+    const task = {
+      recipientId: 'master-1',
+      listingId: 'listing-1',
+      title: 'Новое задание рядом с вами',
+      body: 'Сломался душ · 300 AED\nDubai Marina · 3,2 км от вас',
+    };
+
+    it('reaches only the YouDu Pro phones, grouped apart from deals', async () => {
+      db.getDeviceTokens.mockResolvedValue([
+        device('token-pro', { app: 'pro' }),
+        device('token-mobile', { app: null }),
+      ]);
+      mockSend.mockResolvedValue(response(ok()));
+
+      const result = await sendNewTaskNotification(task);
+
+      expect(mockSend).toHaveBeenCalledTimes(1);
+      const message = mockSend.mock.calls[0][0];
+      expect(message.tokens).toEqual(['token-pro']);
+      expect(message.notification).toEqual({ title: task.title, body: task.body });
+      expect(message.data).toEqual({
+        type: 'new_task',
+        listingId: 'listing-1',
+        recipientUserId: 'master-1',
+        dedupeKey: 'new_task_listing-1',
+      });
+      expect(message.apns.payload.aps).toEqual({ sound: 'default', threadId: 'new_tasks' });
+      expect(result).toEqual({ success: true, sent: 1 });
+    });
+
+    it('arrives without sound or a lit screen during quiet hours, and says when it is a reopening', async () => {
+      db.getDeviceTokens.mockResolvedValue([device('token-pro', { app: 'pro' })]);
+      mockSend.mockResolvedValue(response(ok()));
+
+      await sendNewTaskNotification({ ...task, quiet: true, reopened: true });
+
+      const message = mockSend.mock.calls[0][0];
+      expect(message.apns.payload.aps).toEqual({
+        'interruption-level': 'passive',
+        threadId: 'new_tasks',
+      });
+      expect(message.data.reopened).toBe('true');
+    });
+
+    it('sends nothing to a specialist without YouDu Pro', async () => {
+      db.getDeviceTokens.mockResolvedValue([device('token-mobile', { app: null })]);
+
+      const result = await sendNewTaskNotification(task);
+
+      expect(mockSend).not.toHaveBeenCalled();
+      expect(result).toEqual({ success: false, reason: 'No device tokens' });
     });
   });
 

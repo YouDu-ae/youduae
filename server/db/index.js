@@ -283,6 +283,8 @@ const initDatabase = async () => {
       -- Set by app builds that tell the server what was read; only their icon
       -- badge follows the server's unread count, older builds get no badge.
       ALTER TABLE device_tokens ADD COLUMN IF NOT EXISTS badge BOOLEAN NOT NULL DEFAULT FALSE;
+      -- 'pro' for YouDu Pro installs; NULL for YouDuMobile, which never sends it.
+      ALTER TABLE device_tokens ADD COLUMN IF NOT EXISTS app VARCHAR(20);
 
       -- Conversations a person removed from their chat list in the app.
       -- Sharetribe cannot delete a transaction, so the list only hides it,
@@ -1155,13 +1157,13 @@ const MAX_DEVICE_TOKENS_PER_USER = 5;
  * from whichever account had it before. An account keeps its five most
  * recently registered tokens.
  */
-const registerDeviceToken = async ({ userId, token, platform, badge = false }) => {
+const registerDeviceToken = async ({ userId, token, platform, badge = false, app = null }) => {
   await pool.query(
-    `INSERT INTO device_tokens (token, user_id, platform, badge) VALUES ($1, $2, $3, $4)
+    `INSERT INTO device_tokens (token, user_id, platform, badge, app) VALUES ($1, $2, $3, $4, $5)
      ON CONFLICT (token) DO UPDATE
        SET user_id = EXCLUDED.user_id, platform = EXCLUDED.platform, badge = EXCLUDED.badge,
-           updated_at = NOW()`,
-    [token, userId, platform, badge]
+           app = EXCLUDED.app, updated_at = NOW()`,
+    [token, userId, platform, badge, app]
   );
   await pool.query(
     `DELETE FROM device_tokens
@@ -1181,13 +1183,21 @@ const unregisterDeviceToken = async token => {
   return result.rows[0] || null;
 };
 
-/** The user's app installs as [{ token, platform, badge }], newest first. */
+/** The user's app installs as [{ token, platform, badge, app }], newest first. */
 const getDeviceTokens = async userId => {
   const result = await pool.query(
-    'SELECT token, platform, badge FROM device_tokens WHERE user_id = $1 ORDER BY updated_at DESC',
+    'SELECT token, platform, badge, app FROM device_tokens WHERE user_id = $1 ORDER BY updated_at DESC',
     [userId]
   );
-  return result.rows.map(({ token, platform, badge }) => ({ token, platform, badge }));
+  return result.rows.map(({ token, platform, badge, app }) => ({ token, platform, badge, app }));
+};
+
+/** Accounts signed in to the given app on at least one phone. */
+const getUserIdsWithApp = async app => {
+  const result = await pool.query('SELECT DISTINCT user_id FROM device_tokens WHERE app = $1', [
+    app,
+  ]);
+  return result.rows.map(row => row.user_id);
 };
 
 const removeDeviceTokens = async tokens => {
@@ -1811,6 +1821,7 @@ module.exports = {
   registerDeviceToken,
   unregisterDeviceToken,
   getDeviceTokens,
+  getUserIdsWithApp,
   removeDeviceTokens,
   // Hidden conversations
   hideConversation,

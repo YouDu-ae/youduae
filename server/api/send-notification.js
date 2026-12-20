@@ -42,31 +42,37 @@ const stringData = data =>
 /**
  * No badge here: iOS leaves the icon badge as it is when the payload has none,
  * and only phones that follow the server's count get one (withBadge).
+ *
+ * A quiet push goes straight to Notification Center, without sound and without
+ * lighting the screen (iOS 15 and later).
  */
-const buildMessage = (notification, data) => ({
-  notification: {
-    title: notification.title,
-    body: notification.body,
-  },
-  data: stringData({
-    ...data,
-    dedupeKey:
-      data.dedupeKey ||
-      (data.transactionId ? `push_${data.type}_${data.transactionId}` : undefined),
-  }),
-  apns: {
-    headers: {
-      'apns-priority': '10',
-      'apns-push-type': 'alert',
+const buildMessage = (notification, data, { quiet = false, threadId } = {}) => {
+  const thread = threadId || data.transactionId;
+  return {
+    notification: {
+      title: notification.title,
+      body: notification.body,
     },
-    payload: {
-      aps: {
-        sound: 'default',
-        ...(data.transactionId ? { threadId: String(data.transactionId) } : {}),
+    data: stringData({
+      ...data,
+      dedupeKey:
+        data.dedupeKey ||
+        (data.transactionId ? `push_${data.type}_${data.transactionId}` : undefined),
+    }),
+    apns: {
+      headers: {
+        'apns-priority': '10',
+        'apns-push-type': 'alert',
+      },
+      payload: {
+        aps: {
+          ...(quiet ? { 'interruption-level': 'passive' } : { sound: 'default' }),
+          ...(thread ? { threadId: String(thread) } : {}),
+        },
       },
     },
-  },
-});
+  };
+};
 
 const withBadge = (message, badge) => ({
   ...message,
@@ -144,21 +150,28 @@ const countUnread = async (userId, options) => {
 /**
  * Send push notification to a user
  * Used internally by other endpoints
+ *
+ * @param {Object} [options]
+ * @param {string} [options.app] only the user's phones registered by this app
+ * @param {boolean} [options.quiet] deliver without sound (buildMessage)
+ * @param {string} [options.threadId] Notification Center group, when not a deal
  */
-async function sendNotificationToUser(userId, notification, data = {}) {
+async function sendNotificationToUser(userId, notification, data = {}, options = {}) {
   if (!admin.apps.length) {
     console.warn('Firebase Admin not initialized, skipping notification');
     return { success: false, reason: 'Firebase not configured' };
   }
 
   try {
-    const devices = await db.getDeviceTokens(userId);
+    const devices = (await db.getDeviceTokens(userId)).filter(
+      device => !options.app || device.app === options.app
+    );
     if (devices.length === 0) {
       console.log(`No device tokens for user ${userId}`);
       return { success: false, reason: 'No device tokens' };
     }
 
-    const message = buildMessage(notification, { ...data, recipientUserId: userId });
+    const message = buildMessage(notification, { ...data, recipientUserId: userId }, options);
     const badgeDevices = devices.filter(followsBadge);
     const badge = badgeDevices.length > 0 ? await countUnread(userId) : null;
     const groups =
@@ -336,6 +349,24 @@ async function sendReviewNotification({
 }
 
 /**
+ * A task the specialist may want to take, on their YouDu Pro phones only.
+ * `reopened` lets the app list a task again after a change of executor.
+ */
+async function sendNewTaskNotification({ recipientId, listingId, title, body, reopened, quiet }) {
+  return sendNotificationToUser(
+    recipientId,
+    { title, body },
+    {
+      type: 'new_task',
+      listingId,
+      reopened: reopened ? 'true' : undefined,
+      dedupeKey: `new_task_${listingId}`,
+    },
+    { app: 'pro', quiet, threadId: 'new_tasks' }
+  );
+}
+
+/**
  * Send notification when offer status changes
  */
 async function sendOfferStatusNotification(userId, taskTitle, status) {
@@ -365,5 +396,6 @@ module.exports = {
   sendNewOfferNotification,
   sendExecutorSelectedNotification,
   sendReviewNotification,
+  sendNewTaskNotification,
   sendOfferStatusNotification,
 };

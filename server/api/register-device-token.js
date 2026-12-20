@@ -17,9 +17,14 @@ const MAX_TOKEN_LENGTH = 4096;
  * until sign-out clears it. Registering sends no badge push: the app is open
  * then and sets its own icon, and builds up to 1.0 (2) show a badge-only push
  * that reaches them in the foreground as an empty alert.
+ *
+ * `app: 'pro'` comes from YouDu Pro. Only those phones get the new-task alerts,
+ * which YouDuMobile would not know how to open.
  */
+const KNOWN_APPS = new Set(['pro']);
+
 module.exports = async (req, res) => {
-  const { token, platform, unregister, badge } = req.body || {};
+  const { token, platform, unregister, badge, app } = req.body || {};
 
   if (typeof token !== 'string' || !token || token.length > MAX_TOKEN_LENGTH) {
     return res.status(400).json({ error: 'token is required' }).end();
@@ -47,6 +52,7 @@ module.exports = async (req, res) => {
       token,
       platform: String(platform || 'unknown').slice(0, 20),
       badge: badge === true || badge === 'true',
+      app: KNOWN_APPS.has(app) ? app : null,
     });
     console.log('✅ Device token registered for user:', req.authUserId);
     return res

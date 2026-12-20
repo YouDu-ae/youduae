@@ -5,6 +5,7 @@ const {
   notifyAdminListingCancelledBeforeApproval,
 } = require('../api/telegram-bot');
 const { workStatus } = require('./hireRules');
+const { notifyProSpecialists, taskFromListing } = require('./taskAlerts');
 
 const CATEGORY_LABELS = {
   repairs_main: 'Ремонт и строительство',
@@ -43,6 +44,21 @@ const formatPrice = price => {
 };
 
 const rootUrl = () => process.env.REACT_APP_MARKETPLACE_ROOT_URL || 'https://youdu.ae';
+
+// The Telegram alert has gone out or is going out, so a failed push is only logged.
+const pushToPro = async (integrationSdk, listingId, listing, options = {}) => {
+  try {
+    const task = taskFromListing({
+      listingId,
+      listing,
+      price: formatPrice(listing.attributes.price),
+    });
+    return await notifyProSpecialists({ integrationSdk, task, ...options });
+  } catch (error) {
+    console.error('⚠️ YouDu Pro task alert failed:', listingId, error.message);
+    return { error: error.message };
+  }
+};
 
 /**
  * Tells the admin a task is waiting for moderation.
@@ -173,14 +189,18 @@ const notifyExecutorsAboutListing = async listingId => {
     metadata: { telegramNotifiedAt: new Date().toISOString() },
   });
 
-  return notifyNewListingToCategory({
-    categoryId,
-    categoryName: CATEGORY_LABELS[categoryId] || categoryId,
-    listingTitle: title,
-    price: formatPrice(price),
-    listingUrl: `${rootUrl()}/l/${listingId}`,
-    listingId,
-  });
+  const [telegram, push] = await Promise.all([
+    notifyNewListingToCategory({
+      categoryId,
+      categoryName: CATEGORY_LABELS[categoryId] || categoryId,
+      listingTitle: title,
+      price: formatPrice(price),
+      listingUrl: `${rootUrl()}/l/${listingId}`,
+      listingId,
+    }),
+    pushToPro(integrationSdk, listingId, listing),
+  ]);
+  return { ...telegram, push };
 };
 
 /**
@@ -219,7 +239,8 @@ const notifyExecutorsAboutReopenedListing = async (listingId, { excludeUserIds =
   }
 
   const response = await integrationSdk.listings.show({ id: listingId });
-  const { state, title, price, publicData = {} } = response.data.data.attributes;
+  const listing = response.data.data;
+  const { state, title, price, publicData = {} } = listing.attributes;
 
   if (state !== 'published') {
     return { skipped: `state-${state}` };
@@ -236,17 +257,22 @@ const notifyExecutorsAboutReopenedListing = async (listingId, { excludeUserIds =
   } catch (error) {
     console.error('⚠️ reopened listing: declined offers not read:', error.message);
   }
+  const left = [...excludeUserIds, ...declined];
 
-  return notifyNewListingToCategory({
-    categoryId,
-    categoryName: CATEGORY_LABELS[categoryId] || categoryId,
-    listingTitle: title,
-    price: formatPrice(price),
-    listingUrl: `${rootUrl()}/l/${listingId}`,
-    listingId,
-    reopened: true,
-    excludeUserIds: [...excludeUserIds, ...declined],
-  });
+  const [telegram, push] = await Promise.all([
+    notifyNewListingToCategory({
+      categoryId,
+      categoryName: CATEGORY_LABELS[categoryId] || categoryId,
+      listingTitle: title,
+      price: formatPrice(price),
+      listingUrl: `${rootUrl()}/l/${listingId}`,
+      listingId,
+      reopened: true,
+      excludeUserIds: left,
+    }),
+    pushToPro(integrationSdk, listingId, listing, { reopened: true, excludeUserIds: left }),
+  ]);
+  return { ...telegram, push };
 };
 
 module.exports = {

@@ -121,6 +121,7 @@ module.exports = {
   COMMUNITIES,
   DUBAI_FALLBACK,
   communityLabel,
+  distanceKm,
   resolveCommunity,
   resolveCommunityForListing,
 };

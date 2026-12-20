@@ -41,9 +41,22 @@ describe('POST /api/register-device-token', () => {
       token: 'fcm-1',
       platform: 'ios',
       badge: false,
+      app: null,
     });
     expect(sendBadgeUpdate).not.toHaveBeenCalled();
     expect(res.status).toHaveBeenCalledWith(200);
+  });
+
+  it('marks a YouDu Pro install, so new-task alerts can find it', async () => {
+    await call({ token: 'fcm-1', platform: 'ios', badge: true, app: 'pro' }, 'user-1');
+
+    expect(db.registerDeviceToken).toHaveBeenCalledWith(expect.objectContaining({ app: 'pro' }));
+  });
+
+  it('ignores an app name it does not know', async () => {
+    await call({ token: 'fcm-1', platform: 'ios', app: 'pro; DROP TABLE' }, 'user-1');
+
+    expect(db.registerDeviceToken).toHaveBeenCalledWith(expect.objectContaining({ app: null }));
   });
 
   // The app is open while it registers and sets its own icon; a badge-only
