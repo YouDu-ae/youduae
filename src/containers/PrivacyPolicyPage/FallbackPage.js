@@ -10,9 +10,9 @@ const PageBuilder = loadable(() =>
 const fallbackPrivacyPolicyRu = `
 # Политика обработки и защиты информации
 
-**Последнее обновление:** 11 декабря 2026 года
+**Последнее обновление:** 21 декабря 2026 года
 
-**Контролёр:** Aleksandr Gross, владелец индивидуального предприятия YOUDU DIGITAL PORTAL (Sole Establishment, лицензия DET eTrader № 1668069, Дубай), через которое работает платформа YouDu: сайт youdu.ae, приложение YouDu и плагин YouDu для ChatGPT.
+**Контролёр:** Aleksandr Gross, владелец индивидуального предприятия YOUDU DIGITAL PORTAL (Sole Establishment, лицензия DET eTrader № 1668069, Дубай), через которое работает платформа YouDu: сайт youdu.ae, приложение YouDu, приложение YouDu Pro для специалистов и плагин YouDu для ChatGPT.
 
 **Контакты по приватности:** info@youdu.ae  
 United Arab Emirates.
@@ -24,6 +24,8 @@ United Arab Emirates.
 - **Аккаунт:** имя/никнейм, e-mail, телефон.
 - **Данные заданий и откликов:** заголовок, описание, категория, район/адрес (при необходимости), бюджет, фото.
 - **Профиль специалиста:** районы работы, языки общения, минимальная стоимость работ, когда вы работаете — если вы их укажете.
+- **Геопозиция в приложении YouDu Pro** — только когда вы нажимаете кнопку геопозиции. На карте она показывает задания рядом с вами, а в «Уведомлениях о заданиях» сохраняется как точка, от которой приложение считает расстояние до заданий и радиус уведомлений о новых заданиях. Вместе с точкой хранятся настройки этих уведомлений: радиус и тихие часы. В фоне геопозиция не отслеживается. Сохранённую точку можно обновить в том же разделе, она удаляется вместе с аккаунтом.
+- **Токен push-уведомлений** вашего телефона — в приложениях YouDu и YouDu Pro, чтобы присылать уведомления о новых заданиях, откликах и сообщениях.
 - **История действий на площадке:** когда создано или изменено задание, отправлен или принят отклик, пройден этап сделки, отправлено сообщение, оставлен отзыв, изменён профиль — с датой и прежним значением.
 - **Голос** — только если вы пользуетесь голосовым помощником (раздел «Голосовой помощник»).
 - **Запросы из ChatGPT** — только если вы пользуетесь плагином YouDu в ChatGPT (раздел «Плагин YouDu для ChatGPT»).
@@ -44,7 +46,9 @@ United Arab Emirates.
 
 ## 3. Передача и обработчики
 
-Мы используем подрядчиков (хостинг, e-mail/OTP, распознавание речи для голосового помощника — OpenAI, анти-фрод/KYC при включении). Они обрабатывают данные по нашим инструкциям и только в нужных целях. Список ключевых обработчиков доступен по запросу.
+Мы используем подрядчиков (хостинг, e-mail/OTP, доставка push-уведомлений — Google Firebase Cloud Messaging и Apple Push Notification service, карты и подсказки адресов — Google Maps Platform, вход через Google и Apple, распознавание речи для голосового помощника — OpenAI, анти-фрод/KYC при включении). Они обрабатывают данные по нашим инструкциям и только в нужных целях. Список ключевых обработчиков доступен по запросу.
+
+Встроенные в приложения библиотеки Google (карты, push-уведомления, вход через Google) могут собирать технические данные о своей работе: сведения о сбоях и производительности, действия с картой, идентификаторы устройства. Google обрабатывает их по своей политике конфиденциальности (policies.google.com/privacy).
 
 Когда вы пользуетесь плагином YouDu в ChatGPT, данные из ответов YouDu получает OpenAI как самостоятельный оператор ChatGPT, а не как наш подрядчик (раздел «Плагин YouDu для ChatGPT»).
 
@@ -162,9 +166,9 @@ YouDu может с помощью искусственного интеллек
 const fallbackPrivacyPolicyEn = `
 # Privacy Policy
 
-**Last updated:** 11 December 2026
+**Last updated:** 21 December 2026
 
-**Controller:** Aleksandr Gross, owner of the sole establishment YOUDU DIGITAL PORTAL (DET eTrader licence No. 1668069, Dubai), which operates the YouDu platform: the youdu.ae website, the YouDu app and the YouDu plugin for ChatGPT.
+**Controller:** Aleksandr Gross, owner of the sole establishment YOUDU DIGITAL PORTAL (DET eTrader licence No. 1668069, Dubai), which operates the YouDu platform: the youdu.ae website, the YouDu app, the YouDu Pro app for specialists and the YouDu plugin for ChatGPT.
 
 **Privacy contact:** info@youdu.ae  
 United Arab Emirates.
@@ -176,6 +180,8 @@ United Arab Emirates.
 - **Account:** name/display name, e-mail, phone number.
 - **Jobs and offers:** title, description, category, district/address (if required), budget, photos.
 - **Specialist profile:** service areas, languages, minimum job price and when you work — if you provide them.
+- **Location in the YouDu Pro app** — only when you tap a location button. On the map it shows tasks near you, and in «Уведомления о заданиях» (Task notifications) it is saved as the point from which the app measures the distance to tasks and the radius for new-task notifications. The settings of these notifications — radius and quiet hours — are stored with it. Location is never tracked in the background. You can update the saved point in the same section, and it is deleted together with your account.
+- **Push notification token** of your phone — in the YouDu and YouDu Pro apps, to send you notifications about new tasks, offers and messages.
 - **Activity history on the platform:** when a task is created or changed, an offer is sent or accepted, a deal moves to a new stage, a message is sent, a review is left or a profile is changed — with the date and the previous value.
 - **Voice** — only if you use the voice assistant (see "Voice Assistant").
 - **Requests from ChatGPT** — only if you use the YouDu plugin in ChatGPT (see "YouDu Plugin for ChatGPT").
@@ -196,7 +202,9 @@ United Arab Emirates.
 
 ## 3. Sharing and Processors
 
-We use processors (hosting, e-mail/OTP, speech recognition for the voice assistant — OpenAI, anti-fraud/KYC if enabled). They operate under our instructions and only for the intended purposes. A list of key processors is available on request.
+We use processors (hosting, e-mail/OTP, push notification delivery — Google Firebase Cloud Messaging and Apple Push Notification service, maps and address suggestions — Google Maps Platform, sign-in with Google and Apple, speech recognition for the voice assistant — OpenAI, anti-fraud/KYC if enabled). They operate under our instructions and only for the intended purposes. A list of key processors is available on request.
+
+The Google libraries built into the apps (maps, push notifications, sign-in with Google) may collect technical data about their own operation: crash and performance information, map interactions and device identifiers. Google processes this data under its own privacy policy (policies.google.com/privacy).
 
 When you use the YouDu plugin in ChatGPT, OpenAI receives the data in YouDu's answers as the independent operator of ChatGPT, not as our processor (see "YouDu Plugin for ChatGPT").
 
