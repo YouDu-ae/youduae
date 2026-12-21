@@ -55,6 +55,24 @@ describe('reporting a user', () => {
     expect((await call(reportUser, { reportedUserId: ME, reason: 'spam' })).status).toBe(400);
     expect(mockDb.createUserReport).not.toHaveBeenCalled();
   });
+
+  it('refuses an id that is not a string and drops such a deal id', async () => {
+    const notString = { toString: 1 };
+    expect((await call(reportUser, { reportedUserId: notString, reason: 'spam' })).status).toBe(
+      400
+    );
+    expect(mockDb.createUserReport).not.toHaveBeenCalled();
+
+    const result = await call(reportUser, {
+      reportedUserId: OTHER,
+      reason: 'spam',
+      transactionId: notString,
+    });
+    expect(result.status).toBe(201);
+    expect(mockDb.createUserReport).toHaveBeenCalledWith(
+      expect.objectContaining({ transactionId: null })
+    );
+  });
 });
 
 describe('blocking a user', () => {
@@ -76,5 +94,10 @@ describe('blocking a user', () => {
 
   it('does not let anyone block themselves', async () => {
     expect((await call(setBlock, { userId: ME, blocked: true })).status).toBe(400);
+  });
+
+  it('refuses a user id that is not a string', async () => {
+    expect((await call(setBlock, { userId: { toString: 1 }, blocked: true })).status).toBe(400);
+    expect(mockDb.setUserBlocked).not.toHaveBeenCalled();
   });
 });

@@ -29,10 +29,7 @@ const withTimeout = (promise, label) =>
     }),
   ]);
 
-const normalizeEmail = email =>
-  String(email || '')
-    .trim()
-    .toLowerCase();
+const normalizeEmail = email => (typeof email === 'string' ? email.trim().toLowerCase() : '');
 
 const getIntegrationSdk = () => {
   if (!INTEGRATION_CLIENT_ID || !INTEGRATION_CLIENT_SECRET) return null;
@@ -76,7 +73,7 @@ module.exports = async (req, res) => {
   const { verifiedToken, email, password, ...rest } = req.body || {};
   const normalizedEmail = normalizeEmail(email);
 
-  if (!verifiedToken || !normalizedEmail || !password) {
+  if (!verifiedToken || !normalizedEmail || typeof password !== 'string' || !password) {
     res.status(400).json({
       name: 'LocalAPIError',
       message: 'Missing required signup fields.',

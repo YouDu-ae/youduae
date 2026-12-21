@@ -186,7 +186,7 @@ const markTransactionsBatchViewed = async (req, res) => {
   const userId = req.authUserId;
   const { transactionIds } = req.body;
 
-  if (!Array.isArray(transactionIds)) {
+  if (!Array.isArray(transactionIds) || !transactionIds.every(id => typeof id === 'string')) {
     return res.status(400).json({ error: 'transactionIds array is required' });
   }
   const times = req.body.seenUntil == null ? {} : req.body.seenUntil;

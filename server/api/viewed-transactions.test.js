@@ -212,6 +212,13 @@ describe('viewed-transactions', () => {
       expect(savedMap(0)['tx-b']).toBeGreaterThanOrEqual(before);
     });
 
+    it('refuses a batch whose ids are not strings', async () => {
+      const res = await call(markTransactionsBatchViewed, { transactionIds: [{ toString: 1 }] });
+
+      expect(res.status).toHaveBeenCalledWith(400);
+      expect(mockUpdateProfile).not.toHaveBeenCalled();
+    });
+
     it('refuses a batch whose times are not times', async () => {
       for (const seenUntil of [['tx-a'], { 'tx-a': 'soon' }]) {
         const res = await call(markTransactionsBatchViewed, {

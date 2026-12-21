@@ -172,8 +172,11 @@ const forRole = expectedUserType => async (req, res) => {
     privateData = {},
   } = req.body || {};
 
-  if (!idpId || !idpToken) {
+  if (typeof idpId !== 'string' || typeof idpToken !== 'string' || !idpId || !idpToken) {
     return res.status(400).json({ error: 'idpId and idpToken are required' }).end();
+  }
+  if ([idpClientIdFromBody, emailFromBody].some(value => value != null && typeof value !== 'string')) {
+    return res.status(400).json({ error: 'idpClientId and email must be strings' }).end();
   }
 
   if (!ALLOWED_IDP_IDS.has(idpId)) {

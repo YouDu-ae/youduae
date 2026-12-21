@@ -47,6 +47,7 @@ const { hasBearerToken } = require('../api-util/mobileSdk');
 const { sendBadgeUpdate } = require('./send-notification');
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+const isUuid = value => typeof value === 'string' && UUID.test(value);
 
 const uuidOf = ref => {
   const id = ref?.data?.id;
@@ -75,7 +76,7 @@ const isParty = async (transactionId, userId) =>
 
 const validTransactionId = req => {
   const { transactionId } = req.body || {};
-  return UUID.test(String(transactionId || '')) ? transactionId : null;
+  return isUuid(transactionId) ? transactionId : null;
 };
 
 const getHidden = async (req, res) => {
@@ -138,11 +139,11 @@ const getDeleted = async (req, res) => {
 const deleteHistory = async (req, res) => {
   const transactionId = validTransactionId(req);
   const { counterpartyId, until } = req.body || {};
-  if (!transactionId || !UUID.test(String(counterpartyId || ''))) {
+  if (!transactionId || !isUuid(counterpartyId)) {
     return res.status(400).json({ error: 'counterpartyId and transactionId are required' });
   }
   const now = Date.now();
-  const seenUntil = until == null ? now : Date.parse(until);
+  const seenUntil = until == null ? now : typeof until === 'string' ? Date.parse(until) : NaN;
   if (Number.isNaN(seenUntil)) {
     return res.status(400).json({ error: 'until must be an ISO date' });
   }

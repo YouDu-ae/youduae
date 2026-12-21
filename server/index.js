@@ -25,6 +25,13 @@ require('./env').configureEnv();
 const log = require('./log');
 log.redactHttpErrorsInConsole();
 
+// Node exits on an unhandled promise rejection, and this app runs on a single
+// dyno: one request failing in a way nobody catches would take the site and
+// both apps down until Heroku restarts it.
+process.on('unhandledRejection', reason => {
+  log.error(reason, 'unhandled-rejection');
+});
+
 const fs = require('fs');
 const express = require('express');
 const helmet = require('helmet');
@@ -234,30 +241,11 @@ if (!dev) {
 // a 3rd party identity provider (e.g. Facebook or Google)
 app.use(passport.initialize());
 
-// The YouDu plugin in ChatGPT. Mounted before the site-wide parsers below,
-// it reads its small JSON bodies with a limit of its own.
+// The YouDu plugin in ChatGPT reads its small JSON bodies with a limit of its own.
 app.use('/mcp', createMcpRouter());
 
-// Guest listing creation sends up to 8 client-compressed photos as base64 in
-// one JSON request. Compressed photos are a few hundred KB each, so 12MB leaves
-// generous headroom while keeping concurrent uploads from exhausting the dyno.
-app.use(bodyParser.json({ limit: '12mb' }));
-app.use(bodyParser.urlencoded({ limit: '12mb', extended: true }));
-
-// The parsers above reject oversized bodies before any route runs, so API
-// clients would otherwise receive an HTML error page they cannot parse.
-app.use((err, req, res, next) => {
-  const isTooLarge = err && (err.type === 'entity.too.large' || err.status === 413);
-  if (isTooLarge && req.path.startsWith('/api')) {
-    console.warn(`🚫 Payload too large: ${req.method} ${req.originalUrl}`);
-    return res.status(413).json({
-      error: 'Слишком большой запрос. Уменьшите количество или размер фотографий.',
-    });
-  }
-  return next(err);
-});
-
-// Server-side routes that do not render the application
+// Server-side routes that do not render the application. The router parses
+// request bodies itself, after its rate limit.
 app.use('/api', apiRouter);
 
 // The redirect has to happen before rendering: on iPhone /app opens the App Store,

@@ -17,17 +17,19 @@ const REASONS = ['spam', 'abuse', 'fraud', 'inappropriate', 'other'];
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 const MAX_COMMENT_LENGTH = 500;
 
+const isUuid = value => typeof value === 'string' && UUID.test(value);
+
 const reportUser = async (req, res) => {
   const { reportedUserId, reason, comment, transactionId } = req.body || {};
   const reporterId = req.authUserId;
 
-  if (!UUID.test(String(reportedUserId || '')) || reportedUserId === reporterId) {
+  if (!isUuid(reportedUserId) || reportedUserId === reporterId) {
     return res.status(400).json({ error: 'reportedUserId is required' });
   }
   if (!REASONS.includes(reason)) {
     return res.status(400).json({ error: 'Unknown reason' });
   }
-  const safeTransactionId = UUID.test(String(transactionId || '')) ? transactionId : null;
+  const safeTransactionId = isUuid(transactionId) ? transactionId : null;
   const safeComment = typeof comment === 'string' ? comment.trim().slice(0, MAX_COMMENT_LENGTH) : '';
 
   try {
@@ -67,7 +69,7 @@ const getBlocks = async (req, res) => {
 
 const setBlock = async (req, res) => {
   const { userId, blocked } = req.body || {};
-  if (!UUID.test(String(userId || '')) || userId === req.authUserId) {
+  if (!isUuid(userId) || userId === req.authUserId) {
     return res.status(400).json({ error: 'userId is required' });
   }
   try {

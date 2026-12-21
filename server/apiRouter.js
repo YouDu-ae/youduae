@@ -82,33 +82,35 @@ const { authenticateGoogle, authenticateGoogleCallback } = require('./api/auth/g
 const { authenticateApple, authenticateAppleCallback } = require('./api/auth/apple');
 
 const { requireUser, attachUser } = require('./api-util/auth');
+const { rejectCrossSiteRequests } = require('./api-util/crossSiteRequests');
+const { forwardAsyncErrors, respondToUnexpectedErrors } = require('./api-util/asyncRoutes');
 
 // Операторские маршруты закрыты той же сессией, что и админка блога: это
 // единственная в проекте аутентификация сотрудника (пароль + подтверждение
 // в Telegram), заводить вторую параллельную было бы хуже.
 const requireOperator = blogAdmin.checkSession;
 
-const router = express.Router();
+const router = forwardAsyncErrors(express.Router());
 
 // ================ API router middleware: ================ //
 
 // Applied before the body parsers so a flood is rejected without paying the
 // cost of reading and parsing large payloads.
 router.use(apiLimiter);
+router.use(rejectCrossSiteRequests);
 
-// Parse JSON body with increased size limit for guest listing creation (images in base64)
-router.use(
-  bodyParser.json({
-    limit: '12mb',
-    type: 'application/json',
-  })
+// Guest listing creation reads its large body itself, after its write limit.
+const GUEST_LISTING_PATH = '/create-guest-listing';
+const parseJson = bodyParser.json({ limit: '1mb', type: 'application/json' });
+router.use((req, res, next) =>
+  req.path === GUEST_LISTING_PATH ? next() : parseJson(req, res, next)
 );
 
 // Parse Transit body first to a string
 router.use(
   bodyParser.text({
     type: 'application/transit+json',
-    limit: '12mb',
+    limit: '1mb',
   })
 );
 
@@ -139,7 +141,15 @@ router.get('/check-my-offer', checkMyOffer);
 router.get('/task-chat-summary', requireUser, taskChatSummary);
 router.post('/update-listing-status', updateListingStatus);
 router.get('/user-reviews-stats', userReviewsStats);
-router.post('/create-guest-listing', writeLimiter, createGuestListing);
+// Guest listing creation sends up to 8 client-compressed photos as base64 in
+// one JSON request. Compressed photos are a few hundred KB each, so 12MB leaves
+// generous headroom while the write limit keeps uploads from exhausting the dyno.
+router.post(
+  GUEST_LISTING_PATH,
+  writeLimiter,
+  bodyParser.json({ limit: '12mb', type: 'application/json' }),
+  createGuestListing
+);
 router.post('/notify-new-listing', writeLimiter, notifyNewListing);
 router.get('/search-executors', expensiveLimiter, searchExecutors);
 router.get('/category-prices', categoryPrices);
@@ -280,8 +290,12 @@ router.get('/auth/google/callback', authenticateGoogleCallback);
 router.get('/auth/apple', authenticateApple);
 
 // This is the route for callback URL the user is redirected after authenticating
-// with Apple. Note: Apple sends a POST request to the callback URL.
-router.post('/auth/apple/callback', authenticateAppleCallback);
+// with Apple. Note: Apple sends a POST request to the callback URL, as a form.
+router.post(
+  '/auth/apple/callback',
+  bodyParser.urlencoded({ extended: false }),
+  authenticateAppleCallback
+);
 
 // Listing public ID endpoints (YD-00001 format)
 router.post('/listing/generate-id', listingId.generateId);
@@ -311,5 +325,6 @@ router.use((err, req, res, next) => {
   }
   return next(err);
 });
+router.use(respondToUnexpectedErrors);
 
 module.exports = router;

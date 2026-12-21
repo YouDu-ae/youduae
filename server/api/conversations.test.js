@@ -216,6 +216,18 @@ describe('deleted conversations', () => {
     expect(mockBadgeUpdate).not.toHaveBeenCalled();
   });
 
+  it('refuses ids and times that are not strings', async () => {
+    const notString = { toString: 1 };
+    for (const body of [
+      { counterpartyId: notString, transactionId: TX },
+      { counterpartyId: OTHER, transactionId: notString },
+      { counterpartyId: OTHER, transactionId: TX, until: notString },
+    ]) {
+      expect((await call(deleteHistory, body)).status).toBe(400);
+    }
+    expect(mockDb.deleteConversationHistory).not.toHaveBeenCalled();
+  });
+
   it('refuses someone who is not the other party of that deal', async () => {
     mockShow.mockResolvedValue(deal(STRANGER, ME));
     expect(

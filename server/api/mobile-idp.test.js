@@ -69,6 +69,14 @@ it('uses the Pro Apple client for both registration and sign-in, including a rep
   expect(createWithIdp).toHaveBeenCalledTimes(1);
 });
 
+it('refuses a token or email that is not a string before calling Sharetribe', async () => {
+  const notString = { toString: 1 };
+  expect((await run(mobileIdp.performer, { idpToken: notString })).status).toBe(400);
+  expect((await run(mobileIdp, { email: notString })).status).toBe(400);
+  expect((await run(mobileIdp, { idpClientId: notString })).status).toBe(400);
+  expect(loginWithIdp).not.toHaveBeenCalled();
+});
+
 it('keeps Apple sign-in separate between the two mobile apps', async () => {
   const body = { idpId: 'apple', idpClientId: 'ae.youdu.pro' };
   expect((await run(mobileIdp, body)).status).toBe(400);

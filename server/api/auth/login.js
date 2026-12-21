@@ -27,11 +27,9 @@ const withTimeout = (promise, label) =>
 
 module.exports = async (req, res) => {
   const { username, password } = req.body || {};
-  const email = String(username || '')
-    .trim()
-    .toLowerCase();
+  const email = typeof username === 'string' ? username.trim().toLowerCase() : '';
 
-  if (!email || !password) {
+  if (!email || typeof password !== 'string' || !password) {
     res.status(400).json({
       name: 'LocalAPIError',
       message: 'Missing username or password.',
