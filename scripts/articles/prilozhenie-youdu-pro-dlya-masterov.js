@@ -3,14 +3,14 @@ module.exports = {
   slug: 'prilozhenie-youdu-pro-dlya-masterov',
   category: 'telegram-news',
   title: {
-    ru: 'Мы сделали YouDu Pro — приложение для мастеров. Скоро в App\u00a0Store',
-    en: 'We built YouDu Pro, an app for specialists. Coming soon to the App\u00a0Store',
+    ru: 'Мы сделали YouDu Pro — приложение для мастеров',
+    en: 'We built YouDu Pro, an app for specialists',
   },
   description: {
     ru:
-      'YouDu Pro — приложение для мастеров: задания рядом на карте, отклик со своей ценой, чат с заказчиком и уведомления о новых заданиях. Приложение на проверке в App Store и скоро станет доступно.',
+      'YouDu Pro — приложение для мастеров: задания рядом на карте, отклик со своей ценой, чат с заказчиком и уведомления о новых заданиях. Приложение бесплатное и уже доступно в App Store.',
     en:
-      'YouDu Pro is an app for specialists: nearby tasks on a map, offers at your own price, chat with clients and alerts about new tasks. The app is in App Store review and will be available soon.',
+      'YouDu Pro is an app for specialists: nearby tasks on a map, offers at your own price, chat with clients and alerts about new tasks. The app is free and now available on the App Store.',
   },
   keywords:
     'YouDu Pro, приложение YouDu Pro, приложение для мастеров, заказы для мастеров, заказы для мастеров в Дубае, найти заказы в Дубае, работа для мастеров в Дубае, мастер в Дубае, YouDu для исполнителей, YouDu App Store, Александр Гросс',
@@ -18,10 +18,11 @@ module.exports = {
   readTime: 3,
   featured: true,
   status: 'published',
-  image: '/static/blog/youdu-pro-prilozhenie-dlya-masterov.jpg',
+  image: '/static/blog/youdu-pro-prilozhenie-dlya-masterov-v2.jpg',
   content: {
     ru: `
-<p>Мы сделали YouDu Pro — отдельное приложение для мастеров. 21&nbsp;декабря мы отправили его на проверку в Apple, и скоро оно появится в App&nbsp;Store. Приложение бесплатное, работает на iPhone и пока только на русском языке.</p>
+<p>Мы сделали YouDu Pro — отдельное приложение для мастеров. 21&nbsp;декабря мы отправили его на проверку в Apple, а 23&nbsp;декабря оно вышло в App&nbsp;Store. Приложение бесплатное, работает на iPhone и пока только на русском языке.</p>
+<p><strong><a href="https://apps.apple.com/app/id6840882546">Скачать YouDu Pro в App&nbsp;Store →</a></strong></p>
 <p>В ноябре, когда вышло <a href="/blog/prilozhenie-youdu-dlya-iphone">приложение YouDu для заказчиков</a>, мы обещали, что следующим будет приложение для мастеров. Теперь у каждой стороны YouDu своё приложение: заказчики публикуют задания в YouDu, а мастера находят их и откликаются в YouDu&nbsp;Pro.</p>
 
 <h2>Что умеет YouDu Pro</h2>
@@ -42,12 +43,13 @@ module.exports = {
 <p>Войдите в YouDu Pro с тем же аккаунтом, что и на сайте youdu.ae: профиль, отзывы и отклики будут на месте. Новые мастера могут зарегистрироваться по e-mail или войти через Apple или Google.</p>
 <p>YouDu Pro — приложение только для исполнителей. Заказчики, как и раньше, публикуют задания на сайте и в <a href="https://apps.apple.com/app/id6808781959">приложении YouDu</a>.</p>
 
-<h2>Когда можно скачать</h2>
-<p>Сейчас YouDu Pro проходит проверку Apple. Как только Apple одобрит приложение, оно появится в App&nbsp;Store под названием «YouDu Pro: заказы для мастеров». Мы сразу напишем об этом в блоге и в нашей <a href="https://t.me/youdu_uae">группе в Telegram</a>.</p>
-<p>А пока на задания можно откликаться <a href="/s">на сайте</a>, а о новых заданиях в своей категории узнавать от нашего <a href="https://t.me/YouDuAE_bot">Telegram-бота</a>. Вопросы и пожелания ждём на <a href="/support">youdu.ae/support</a>.</p>
+<h2>Где скачать</h2>
+<p>YouDu Pro бесплатно доступен в App&nbsp;Store под названием «YouDu Pro: заказы для мастеров». Как начать работу в приложении, мы рассказали в <a href="/blog/youdu-pro-v-app-store">новости о его выходе</a>.</p>
+<p>Откликаться на задания по-прежнему можно и <a href="/s">на сайте</a>, а узнавать о новых заданиях в своей категории — от нашего <a href="https://t.me/YouDuAE_bot">Telegram-бота</a>. Вопросы и пожелания ждём на <a href="/support">youdu.ae/support</a>.</p>
 `,
     en: `
-<p>We built YouDu Pro, a separate app for specialists. On 21&nbsp;December we submitted it to Apple for review, and it will soon appear on the App&nbsp;Store. The app is free, runs on iPhone and is available in Russian only for now.</p>
+<p>We built YouDu Pro, a separate app for specialists. On 21&nbsp;December we submitted it to Apple for review, and on 23&nbsp;December it came out on the App&nbsp;Store. The app is free, runs on iPhone and is available in Russian only for now.</p>
+<p><strong><a href="https://apps.apple.com/app/id6840882546">Download YouDu Pro on the App&nbsp;Store →</a></strong></p>
 <p>In November, when the <a href="/blog/prilozhenie-youdu-dlya-iphone">YouDu app for clients</a> came out, we promised that an app for specialists would come next. Now each side of YouDu has its own app: clients post tasks in YouDu, and specialists find them and respond in YouDu&nbsp;Pro.</p>
 
 <h2>What YouDu Pro can do</h2>
@@ -68,9 +70,9 @@ module.exports = {
 <p>Sign in to YouDu Pro with the same account you use on youdu.ae: your profile, reviews and offers will all be there. New specialists can sign up with an e-mail or continue with Apple or Google.</p>
 <p>YouDu Pro is for specialists only. Clients keep posting tasks on the website and in the <a href="https://apps.apple.com/app/id6808781959">YouDu app</a>, as before.</p>
 
-<h2>When you can download it</h2>
-<p>YouDu Pro is now in Apple's review. As soon as Apple approves it, the app will appear on the App&nbsp;Store as «YouDu Pro: заказы для мастеров». We will announce it right away in the blog and in our <a href="https://t.me/youdu_uae">Telegram group</a>.</p>
-<p>In the meantime, you can respond to tasks <a href="/s">on the website</a> and get alerts about new tasks in your category from our <a href="https://t.me/YouDuAE_bot">Telegram bot</a>. We welcome questions and suggestions at <a href="/support">youdu.ae/support</a>.</p>
+<h2>Where to download it</h2>
+<p>YouDu Pro is available for free on the App&nbsp;Store as «YouDu Pro: заказы для мастеров». We explained how to get started in our <a href="/blog/youdu-pro-v-app-store">release news</a>.</p>
+<p>You can still respond to tasks <a href="/s">on the website</a> and get alerts about new tasks in your category from our <a href="https://t.me/YouDuAE_bot">Telegram bot</a>. We welcome questions and suggestions at <a href="/support">youdu.ae/support</a>.</p>
 `,
   },
 };
