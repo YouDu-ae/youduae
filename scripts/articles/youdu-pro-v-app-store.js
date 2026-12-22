@@ -21,7 +21,7 @@ module.exports = {
   image: '/static/blog/youdu-pro-v-app-store.jpg',
   content: {
     ru: `
-<p>YouDu Pro, наше приложение для мастеров, вышло в App&nbsp;Store. 21&nbsp;декабря мы <a href="/blog/prilozhenie-youdu-pro-dlya-masterov">рассказали</a>, что отправили его на проверку в Apple. Проверка пройдена, и с 23&nbsp;декабря приложение можно скачать. Оно бесплатное, работает на iPhone и пока только на русском языке.</p>
+<p>YouDu Pro, наше приложение для мастеров, вышло в App&nbsp;Store. 21&nbsp;декабря мы <a href="/blog/prilozhenie-youdu-pro-dlya-masterov">рассказали</a>, что отправили его на проверку в Apple. Проверка пройдена, и теперь приложение можно скачать. Оно бесплатное, работает на iPhone и пока только на русском языке.</p>
 <p><strong><a href="https://apps.apple.com/app/id6840882546">Скачать YouDu Pro в App&nbsp;Store →</a></strong></p>
 
 <h2>Как начать</h2>
@@ -42,7 +42,7 @@ module.exports = {
 <p>YouDu Pro — приложение только для исполнителей. Заказчики, как и раньше, публикуют задания на сайте и в <a href="https://apps.apple.com/app/id6808781959">приложении YouDu</a>.</p>
 `,
     en: `
-<p>YouDu Pro, our app for specialists, is now on the App&nbsp;Store. On 21&nbsp;December we <a href="/blog/prilozhenie-youdu-pro-dlya-masterov">wrote</a> that we had submitted it to Apple for review. The review is complete, and since 23&nbsp;December you can download the app. It is free, runs on iPhone and is available in Russian only for now.</p>
+<p>YouDu Pro, our app for specialists, is now on the App&nbsp;Store. On 21&nbsp;December we <a href="/blog/prilozhenie-youdu-pro-dlya-masterov">wrote</a> that we had submitted it to Apple for review. The review is complete, and you can now download the app. It is free, runs on iPhone and is available in Russian only for now.</p>
 <p><strong><a href="https://apps.apple.com/app/id6840882546">Download YouDu Pro on the App&nbsp;Store →</a></strong></p>
 
 <h2>How to get started</h2>

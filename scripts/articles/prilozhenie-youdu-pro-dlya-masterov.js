@@ -21,7 +21,7 @@ module.exports = {
   image: '/static/blog/youdu-pro-prilozhenie-dlya-masterov-v2.jpg',
   content: {
     ru: `
-<p>Мы сделали YouDu Pro — отдельное приложение для мастеров. 21&nbsp;декабря мы отправили его на проверку в Apple, а 23&nbsp;декабря оно вышло в App&nbsp;Store. Приложение бесплатное, работает на iPhone и пока только на русском языке.</p>
+<p>Мы сделали YouDu Pro — отдельное приложение для мастеров. 21&nbsp;декабря мы отправили его на проверку в Apple, и теперь оно уже в App&nbsp;Store. Приложение бесплатное, работает на iPhone и пока только на русском языке.</p>
 <p><strong><a href="https://apps.apple.com/app/id6840882546">Скачать YouDu Pro в App&nbsp;Store →</a></strong></p>
 <p>В ноябре, когда вышло <a href="/blog/prilozhenie-youdu-dlya-iphone">приложение YouDu для заказчиков</a>, мы обещали, что следующим будет приложение для мастеров. Теперь у каждой стороны YouDu своё приложение: заказчики публикуют задания в YouDu, а мастера находят их и откликаются в YouDu&nbsp;Pro.</p>
 
@@ -48,7 +48,7 @@ module.exports = {
 <p>Откликаться на задания по-прежнему можно и <a href="/s">на сайте</a>, а узнавать о новых заданиях в своей категории — от нашего <a href="https://t.me/YouDuAE_bot">Telegram-бота</a>. Вопросы и пожелания ждём на <a href="/support">youdu.ae/support</a>.</p>
 `,
     en: `
-<p>We built YouDu Pro, a separate app for specialists. On 21&nbsp;December we submitted it to Apple for review, and on 23&nbsp;December it came out on the App&nbsp;Store. The app is free, runs on iPhone and is available in Russian only for now.</p>
+<p>We built YouDu Pro, a separate app for specialists. On 21&nbsp;December we submitted it to Apple for review, and now it is on the App&nbsp;Store. The app is free, runs on iPhone and is available in Russian only for now.</p>
 <p><strong><a href="https://apps.apple.com/app/id6840882546">Download YouDu Pro on the App&nbsp;Store →</a></strong></p>
 <p>In November, when the <a href="/blog/prilozhenie-youdu-dlya-iphone">YouDu app for clients</a> came out, we promised that an app for specialists would come next. Now each side of YouDu has its own app: clients post tasks in YouDu, and specialists find them and respond in YouDu&nbsp;Pro.</p>
 
