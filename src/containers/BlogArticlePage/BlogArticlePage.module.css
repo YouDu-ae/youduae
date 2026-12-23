@@ -146,6 +146,35 @@
   margin: 24px 0;
 }
 
+/* Ряд скриншотов телефона. Классы стоят в HTML статьи, поэтому они глобальные:
+   CSS-модуль иначе добавил бы к ним свой суффикс. */
+.content :global(.shotRow) {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 16px;
+  margin: 8px 0 28px;
+}
+
+.content :global(.shot) {
+  margin: 0;
+  min-width: 0;
+}
+
+.content :global(.shot) img {
+  display: block;
+  width: 100%;
+  height: auto;
+  margin: 0;
+  border: 1px solid #e6e6e6;
+}
+
+.content :global(.shot) figcaption {
+  margin-top: 8px;
+  font-size: 13px;
+  line-height: 1.4;
+  color: #555;
+}
+
 /* Author Card */
 .authorCard {
   display: flex;
@@ -379,6 +408,23 @@
 
   .content {
     font-size: 16px;
+  }
+
+  /* На телефоне скриншоты идут друг под другом и уже колонки текста.
+     Подпись остаётся в разметке для поиска, на экране её не видно. */
+  .content :global(.shotRow) {
+    grid-template-columns: minmax(0, 1fr);
+    justify-items: center;
+    gap: 16px;
+  }
+
+  .content :global(.shot) {
+    width: 220px;
+    max-width: 72%;
+  }
+
+  .content :global(.shot) figcaption {
+    display: none;
   }
 
   .content h2 {

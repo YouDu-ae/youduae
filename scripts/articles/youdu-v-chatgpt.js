@@ -33,14 +33,25 @@ module.exports = {
 
 <h2>Как это выглядит</h2>
 <p>Ниже — реальные ответы ChatGPT с подключённым плагином YouDu. Имена и рейтинги на скриншотах — те, что ChatGPT показал в этих запросах.</p>
-<p>Запрос: «Покажи, кто лучший электрик в Дубае? Мне нужно повесить люстру».</p>
-<img src="/static/blog/content/youdu-chatgpt-electrician.jpg" alt="Ответ ChatGPT со списком электриков YouDu: имя, рейтинг, отзывы и ссылка на профиль" />
-<p>Запрос: «Найди, кто завтра почистит 4 кондиционера на квартире. Локация Creek Harbour».</p>
-<img src="/static/blog/content/youdu-chatgpt-ac.jpg" alt="Ответ ChatGPT со специалистами YouDu по кондиционерам" />
-<p>В том же разговоре ChatGPT назвал обычную цену по откликам YouDu и подготовил задание. На скриншоте ChatGPT подписал цену «за 4 кондиционера»: плагин даёт обычный диапазон по похожим задачам, а не смету именно на четыре блока. Рядом ChatGPT может показать и другие источники из интернета. Задание публикуете вы: кнопка только открывает заполненную форму на YouDu.</p>
-<img src="/static/blog/content/youdu-chatgpt-price.jpg" alt="Ответ ChatGPT с ценой YouDu 500–2100 AED и кнопкой открыть подготовленное задание" />
-<p>Запрос: «Посоветуй хорошего сантехника в Дубае».</p>
-<img src="/static/blog/content/youdu-chatgpt-plumber.jpg" alt="Ответ ChatGPT с сантехниками YouDu" />
+<div class="shotRow">
+  <figure class="shot">
+    <img src="/static/blog/content/youdu-chatgpt-electrician.jpg" alt="Ответ ChatGPT со списком электриков YouDu: имя, рейтинг, отзывы и ссылка на профиль" />
+    <figcaption>Электрик: «Покажи, кто лучший электрик в Дубае? Мне нужно повесить люстру».</figcaption>
+  </figure>
+  <figure class="shot">
+    <img src="/static/blog/content/youdu-chatgpt-ac.jpg" alt="Ответ ChatGPT со специалистами YouDu по кондиционерам" />
+    <figcaption>Кондиционеры: «Найди, кто завтра почистит 4 кондиционера. Локация Creek Harbour».</figcaption>
+  </figure>
+  <figure class="shot">
+    <img src="/static/blog/content/youdu-chatgpt-price.jpg" alt="Ответ ChatGPT с ценой YouDu 500–2100 AED и кнопкой открыть подготовленное задание" />
+    <figcaption>Цена по откликам YouDu и подготовленное задание. Публикуете его вы.</figcaption>
+  </figure>
+  <figure class="shot">
+    <img src="/static/blog/content/youdu-chatgpt-plumber.jpg" alt="Ответ ChatGPT с сантехниками YouDu" />
+    <figcaption>Сантехник: «Посоветуй хорошего сантехника в Дубае».</figcaption>
+  </figure>
+</div>
+<p>На скриншоте с ценой ChatGPT подписал диапазон «за 4 кондиционера»: плагин даёт обычную цену похожих задач, а не смету именно на четыре блока. Рядом ChatGPT может показать и другие источники из интернета. Кнопка только открывает заполненную форму на YouDu.</p>
 
 <h2>Чего плагин не делает</h2>
 <p>Он ничего не публикует сам, не передаёт телефоны исполнителей и не принимает оплату. Задание публикуете вы на youdu.ae, а исполнителя выбираете по откликам, как обычно.</p>
@@ -66,14 +77,25 @@ module.exports = {
 
 <h2>What it looks like</h2>
 <p>Below are real ChatGPT answers with the YouDu plugin connected. The names and ratings on the screenshots are the ones ChatGPT showed for these requests.</p>
-<p>Request: "Show me the best electrician in Dubai. I need a chandelier hung."</p>
-<img src="/static/blog/content/youdu-chatgpt-electrician.jpg" alt="ChatGPT answer listing YouDu electricians with name, rating, reviews and a profile link" />
-<p>Request: "Find someone who can clean 4 AC units in my apartment tomorrow. Location Creek Harbour."</p>
-<img src="/static/blog/content/youdu-chatgpt-ac.jpg" alt="ChatGPT answer listing YouDu AC specialists" />
-<p>In the same conversation ChatGPT named the usual price from YouDu offers and prepared a task. On the screenshot ChatGPT labelled the price "for 4 AC units": the plugin gives the usual range for similar jobs, not a quote for four units. ChatGPT may also show other sources from the web. You publish the task yourself: the button only opens the filled-in form on YouDu.</p>
-<img src="/static/blog/content/youdu-chatgpt-price.jpg" alt="ChatGPT answer with the YouDu price of 500–2100 AED and a button to open the prepared task" />
-<p>Request: "Recommend a good plumber in Dubai."</p>
-<img src="/static/blog/content/youdu-chatgpt-plumber.jpg" alt="ChatGPT answer listing YouDu plumbers" />
+<div class="shotRow">
+  <figure class="shot">
+    <img src="/static/blog/content/youdu-chatgpt-electrician.jpg" alt="ChatGPT answer listing YouDu electricians with name, rating, reviews and a profile link" />
+    <figcaption>Electrician: "Show me the best electrician in Dubai. I need a chandelier hung."</figcaption>
+  </figure>
+  <figure class="shot">
+    <img src="/static/blog/content/youdu-chatgpt-ac.jpg" alt="ChatGPT answer listing YouDu AC specialists" />
+    <figcaption>Air conditioning: "Find someone who can clean 4 AC units tomorrow. Location Creek Harbour."</figcaption>
+  </figure>
+  <figure class="shot">
+    <img src="/static/blog/content/youdu-chatgpt-price.jpg" alt="ChatGPT answer with the YouDu price of 500–2100 AED and a button to open the prepared task" />
+    <figcaption>The usual price from YouDu offers and a prepared task. You publish it yourself.</figcaption>
+  </figure>
+  <figure class="shot">
+    <img src="/static/blog/content/youdu-chatgpt-plumber.jpg" alt="ChatGPT answer listing YouDu plumbers" />
+    <figcaption>Plumber: "Recommend a good plumber in Dubai."</figcaption>
+  </figure>
+</div>
+<p>On the price screenshot ChatGPT labelled the range "for 4 AC units": the plugin gives the usual price of similar jobs, not a quote for four units. ChatGPT may also show other sources from the web. The button only opens the filled-in form on YouDu.</p>
 
 <h2>What the plugin does not do</h2>
 <p>It never publishes anything by itself, never shares specialists' phone numbers and takes no payments. You publish the task on youdu.ae and choose a specialist by their offers, as usual.</p>
