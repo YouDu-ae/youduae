@@ -265,7 +265,10 @@ app.get('*', async (req, res) => {
     // that it finds, otherwise passes them through. However, we don't
     // want to render the app for missing static resources and can
     // just return 404 right away.
-    return res.status(404).send('Static asset not found.');
+    return res
+      .status(404)
+      .set(noCacheHeaders)
+      .send('Static asset not found.');
   }
 
   if (req.url === '/_status.json') {

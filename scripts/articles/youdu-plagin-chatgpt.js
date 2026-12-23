@@ -8,9 +8,9 @@ module.exports = {
   },
   description: {
     ru:
-      'Плагин YouDu для ChatGPT называет цены по реальным откликам мастеров, показывает проверенных специалистов Дубая и готовит задание. Рассказываем, зачем мы его сделали и когда он появится в каталоге ChatGPT.',
+      'Плагин YouDu для ChatGPT называет цены по реальным откликам мастеров, показывает проверенных специалистов Дубая и готовит задание. Рассказываем, зачем мы его сделали. Плагин уже есть в каталоге ChatGPT.',
     en:
-      'The YouDu plugin for ChatGPT gives prices from real offers by specialists, shows verified specialists in Dubai and prepares a task. Here is why we built it and when it will appear in the ChatGPT directory.',
+      'The YouDu plugin for ChatGPT gives prices from real offers by specialists, shows verified specialists in Dubai and prepares a task. Here is why we built it. The plugin is already in the ChatGPT directory.',
   },
   keywords:
     'YouDu ChatGPT, плагин YouDu для ChatGPT, плагин ChatGPT, ChatGPT Дубай, мастера Дубай, найти мастера в Дубае, цены на ремонт в Дубае, сколько стоит чистка кондиционера в Дубае, YOUDU DIGITAL PORTAL, YouDu plugin, ChatGPT plugin Dubai',
@@ -26,7 +26,7 @@ module.exports = {
 <h2>Зачем мы это сделали</h2>
 <p>Мы хотим, чтобы найти проверенного исполнителя в Дубае было так же просто, как задать вопрос. Плагин делает именно это:</p>
 <ul>
-  <li><strong>Честные цены вместо догадок.</strong> ChatGPT берёт диапазон из реальных откликов исполнителей на YouDu за последний год. Например, за чистку и ремонт кондиционеров сейчас обычно просят от&nbsp;500 до&nbsp;2100&nbsp;AED, за сантехнику — от&nbsp;350 до&nbsp;1000&nbsp;AED. Если по какой-то услуге откликов пока мало, ChatGPT так и скажет, а не придумает цифру.</li>
+  <li><strong>Честные цены вместо догадок.</strong> ChatGPT берёт диапазон из реальных откликов исполнителей на YouDu за последний год. Например, за чистку и ремонт кондиционеров сейчас обычно просят от&nbsp;500 до&nbsp;2100&nbsp;AED, за сантехнику — от&nbsp;300 до&nbsp;1000&nbsp;AED. Если по какой-то услуге откликов пока мало, ChatGPT так и скажет, а не придумает цифру.</li>
   <li><strong>Проверенные мастера, а не случайные объявления.</strong> Плагин показывает специалистов YouDu с рейтингом и отзывами, а верифицированных платформой YouDu — первыми.</li>
   <li><strong>Задание за пару минут.</strong> Опишите задачу словами или голосом прямо в ChatGPT — и получите ссылку на заполненную форму YouDu. Останется добавить адрес и фото и опубликовать.</li>
   <li><strong>На удобном языке.</strong> Спрашивайте по-русски или по-английски. Это наш первый большой шаг к англоговорящей аудитории ОАЭ.</li>
@@ -53,8 +53,8 @@ module.exports = {
 </ul>
 
 <h2>Когда можно попробовать</h2>
-<p>Плагин уже работает на наших серверах. Сейчас мы проходим проверку компании и плагина в OpenAI. После неё YouDu появится в каталоге плагинов ChatGPT: достаточно будет найти «YouDu» и подключить его. Мы сразу напишем об этом в блоге и в нашем <a href="https://t.me/youdu_uae">Telegram-канале</a>.</p>
-<p>А пока задание, как и раньше, можно создать <a href="/l/new">на сайте</a> или в <a href="/blog/prilozhenie-youdu-dlya-iphone">приложении для iPhone</a>. Вопросы и идеи присылайте на <a href="/support">youdu.ae/support</a>.</p>
+<p>Плагин уже в каталоге ChatGPT. Откройте <a href="https://chatgpt.com/plugins/plugin_asdk_app_6b1c553784c481919776b29ffe45252d">страницу плагина YouDu</a> и нажмите «Подключиться» или найдите «YouDu» в разделе плагинов. Как подключить плагин и что он умеет, мы рассказали в новости <a href="/blog/youdu-v-chatgpt">«YouDu теперь в ChatGPT»</a>. Новости — в нашем <a href="https://t.me/youdu_uae">Telegram-канале</a>.</p>
+<p>Задание, как и раньше, можно создать <a href="/l/new">на сайте</a> или в <a href="/blog/prilozhenie-youdu-dlya-iphone">приложении для iPhone</a>. Вопросы и идеи присылайте на <a href="/support">youdu.ae/support</a>.</p>
 `,
     en: `
 <p>More and more people ask ChatGPT, not a search engine, about everyday jobs: "How much does AC cleaning cost in Dubai?", "Where can I find a plumber?", "Who can assemble a wardrobe this week?". We built a YouDu plugin for ChatGPT so that these questions are answered with real data from our marketplace rather than guesses.</p>
@@ -62,7 +62,7 @@ module.exports = {
 <h2>Why we built it</h2>
 <p>We want finding a verified specialist in Dubai to be as easy as asking a question. The plugin does exactly that:</p>
 <ul>
-  <li><strong>Honest prices instead of guesses.</strong> ChatGPT takes the range from real offers specialists made on YouDu over the last year. For example, AC cleaning and repair currently usually costs 500 to 2,100&nbsp;AED, and plumbing 350 to 1,000&nbsp;AED. Where there are still too few offers for a service, ChatGPT says so instead of making up a number.</li>
+  <li><strong>Honest prices instead of guesses.</strong> ChatGPT takes the range from real offers specialists made on YouDu over the last year. For example, AC cleaning and repair currently usually costs 500 to 2,100&nbsp;AED, and plumbing 300 to 1,000&nbsp;AED. Where there are still too few offers for a service, ChatGPT says so instead of making up a number.</li>
   <li><strong>Verified specialists, not random ads.</strong> The plugin shows YouDu specialists with their ratings and reviews, and those verified by the YouDu platform come first.</li>
   <li><strong>A task in a couple of minutes.</strong> Describe the job in words or by voice right in ChatGPT and get a link to a filled-in YouDu form. All that is left is to add the address and photos and publish it.</li>
   <li><strong>In your language.</strong> Ask in Russian or in English. This is our first big step towards the English-speaking audience of the UAE.</li>
@@ -89,8 +89,8 @@ module.exports = {
 </ul>
 
 <h2>When you can try it</h2>
-<p>The plugin is already running on our servers. We are now going through OpenAI's review of our company and the plugin. Once it is approved, YouDu will appear in the ChatGPT plugin directory: just search for "YouDu" and connect it. We will announce it right away in the blog and in our <a href="https://t.me/youdu_uae">Telegram channel</a>.</p>
-<p>In the meantime, you can create a task as usual <a href="/l/new">on the website</a> or in the <a href="/blog/prilozhenie-youdu-dlya-iphone">iPhone app</a>. Send your questions and ideas to <a href="/support">youdu.ae/support</a>.</p>
+<p>The plugin is already in the ChatGPT directory. Open the <a href="https://chatgpt.com/plugins/plugin_asdk_app_6b1c553784c481919776b29ffe45252d">YouDu plugin page</a> and press Connect, or search for "YouDu" in the plugins section. How to connect it and what it can do is in the news <a href="/blog/youdu-v-chatgpt">"YouDu is now in ChatGPT"</a>. Follow the news in our <a href="https://t.me/youdu_uae">Telegram channel</a>.</p>
+<p>You can create a task as usual <a href="/l/new">on the website</a> or in the <a href="/blog/prilozhenie-youdu-dlya-iphone">iPhone app</a>. Send your questions and ideas to <a href="/support">youdu.ae/support</a>.</p>
 `,
   },
 };

@@ -57,7 +57,8 @@ const BlogPage = () => {
     return date.toLocaleDateString(locale === 'ru' ? 'ru-RU' : 'en-US', {
       day: 'numeric',
       month: 'long',
-      year: 'numeric'
+      year: 'numeric',
+      timeZone: 'Asia/Dubai',
     });
   };
 
