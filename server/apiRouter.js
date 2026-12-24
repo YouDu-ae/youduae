@@ -26,6 +26,7 @@ const transitionPrivileged = require('./api/transition-privileged');
 const queryOffers = require('./api/query-offers');
 const checkMyOffer = require('./api/check-my-offer');
 const taskChatSummary = require('./api/task-chat-summary');
+const listingOfferCount = require('./api/listing-offer-count');
 const updateListingStatus = require('./api/update-listing-status');
 const userReviewsStats = require('./api/user-reviews-stats');
 const createGuestListing = require('./api/create-guest-listing');
@@ -139,6 +140,7 @@ router.post('/transition-privileged', transitionPrivileged);
 router.get('/query-offers', queryOffers);
 router.get('/check-my-offer', checkMyOffer);
 router.get('/task-chat-summary', requireUser, taskChatSummary);
+router.get('/listing-offer-count', expensiveLimiter, requireUser, listingOfferCount);
 router.post('/update-listing-status', updateListingStatus);
 router.get('/user-reviews-stats', userReviewsStats);
 // Guest listing creation sends up to 8 client-compressed photos as base64 in
