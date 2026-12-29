@@ -39,6 +39,10 @@ module.exports = {
 <p>Барахолки YouDu в Telegram: <a href="https://t.me/baraholkadubae" target="_blank" rel="noopener">@baraholkadubae</a>, <a href="https://t.me/prodai_dubai" target="_blank" rel="noopener">@prodai_dubai</a> и <a href="https://t.me/dubaibaraholka" target="_blank" rel="noopener">@dubaibaraholka</a>. В последней рубрика «отдам даром» есть отдельно.</p>
 <p>Как устроены барахолки в ОАЭ и чем они отличаются от Dubizzle, разобрано отдельно: <a href="/baraholka-dubai">барахолка Дубай</a>. Если интересует общая картина площадок — <a href="/blog/analog-avito-v-dubae">аналог Авито в Дубае</a>.</p>
 
+<h3>Сайт baraholka.ae</h3>
+<p><a href="https://baraholka.ae/ru/dubai/" target="_blank" rel="noopener">baraholka.ae</a> — наша доска объявлений на русском и английском, где вещь можно не только продать, но и отдать даром. В отличие от чата, объявление не тонет за час: оно активно 30 дней, и его можно найти через поиск. Размещение бесплатное.</p>
+<p>Сайт открылся в декабре 2026 года, и объявлений там пока немного. Поэтому, если отдаёте вещь, <a href="https://baraholka.ae/ru/create-listing" target="_blank" rel="noopener">разместите её на сайте</a> и продублируйте в барахолке в Telegram.</p>
+
 <h3>Группы в Facebook</h3>
 <p>В ОАЭ есть тематические группы, посвящённые именно бесплатной раздаче, в духе freecycle и buy-nothing. Аудитория там в основном англоязычная и более организованная: очередь на вещь, ответы по порядку, отказ тем, кто пропал. Если у вас живой аккаунт в Facebook, это неплохое дополнение к чату дома.</p>
 
@@ -79,7 +83,7 @@ module.exports = {
 <p>Матрасы и мягкая мебель с пятнами — в жарком климате это риск привезти вместе с диваном клопов, и принимающая сторона имеет полное право отказаться. Детские автокресла после аварии или с истёкшим сроком службы. Технику с неисправной проводкой без честного предупреждения. Всё, что вы сами не поставили бы себе домой.</p>
 
 <h2>Коротко</h2>
-<p>Бесплатных вещей в Дубае много, и появляются они не от щедрости, а потому что избавиться от мебели здесь дороже, чем её отдать. Основной источник — чат собственного жилого комплекса, дополнительные — барахолки в Telegram и группы в Facebook.</p>
+<p>Бесплатных вещей в Дубае много, и появляются они не от щедрости, а потому что избавиться от мебели здесь дороже, чем её отдать. Основной источник — чат собственного жилого комплекса, дополнительные — барахолки в Telegram, сайт baraholka.ae и группы в Facebook.</p>
 <p>Отдающему важно поставить жёсткое окно самовывоза, забирающему — приезжать, когда обещал. А то, что не разобрали, всё равно придётся вывозить, и лучше заложить это в бюджет переезда заранее.</p>
 `,
     en: `
@@ -101,6 +105,10 @@ module.exports = {
 <p>Most flea market groups have an informal “giving away” stream. Those posts are claimed within minutes, so only background presence works — dropping in once a week hoping to catch something is pointless.</p>
 <p>YouDu’s flea markets on Telegram: <a href="https://t.me/baraholkadubae" target="_blank" rel="noopener">@baraholkadubae</a>, <a href="https://t.me/prodai_dubai" target="_blank" rel="noopener">@prodai_dubai</a> and <a href="https://t.me/dubaibaraholka" target="_blank" rel="noopener">@dubaibaraholka</a>. The last one has its own “free to a good home” section.</p>
 <p>How flea markets work in the UAE and how they differ from Dubizzle is covered separately: <a href="/baraholka-dubai">Dubai flea market guide</a>. For the wider picture of platforms, see <a href="/blog/analog-avito-v-dubae">the Avito equivalent in Dubai</a>.</p>
+
+<h3>baraholka.ae</h3>
+<p><a href="https://baraholka.ae/en/dubai/" target="_blank" rel="noopener">baraholka.ae</a> is our classifieds site in Russian and English, where you can give an item away as well as sell it. Unlike a chat post, a listing does not sink within the hour: it stays active for 30 days and can be found through search. Posting is free.</p>
+<p>The site opened in December 2026, so there are not many listings yet. If you are giving something away, <a href="https://baraholka.ae/en/create-listing" target="_blank" rel="noopener">post it on the site</a> and repeat it in a Telegram flea market.</p>
 
 <h3>Facebook groups</h3>
 <p>The UAE has groups dedicated specifically to giveaways, in the freecycle and buy-nothing spirit. The audience is mostly English-speaking and more organised: a queue forms, replies are taken in order, no-shows get dropped. If you have an active Facebook account, this is a decent supplement to your building chat.</p>
@@ -142,7 +150,7 @@ module.exports = {
 <p>Mattresses and upholstered furniture with stains — in this climate that risks bringing bedbugs along with the sofa, and the recipient is entitled to refuse. Child car seats that have been in a crash or are past their expiry date. Appliances with faulty wiring, unless you say so plainly. Anything you would not put in your own home.</p>
 
 <h2>In short</h2>
-<p>There is plenty of free stuff in Dubai, and it exists not out of generosity but because getting rid of furniture costs more than giving it away. The main source is your own building chat; Telegram flea markets and Facebook groups come second.</p>
+<p>There is plenty of free stuff in Dubai, and it exists not out of generosity but because getting rid of furniture costs more than giving it away. The main source is your own building chat; Telegram flea markets, baraholka.ae and Facebook groups come second.</p>
 <p>If you are giving, set a hard collection window. If you are collecting, show up when you said you would. And whatever is left over still has to be hauled away — budget for that as part of the move.</p>
 `,
   },

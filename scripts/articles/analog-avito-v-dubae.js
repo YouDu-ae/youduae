@@ -3,32 +3,55 @@ module.exports = {
   slug: 'analog-avito-v-dubae',
   category: 'uae-life',
   title: {
-    ru: 'Аналог Авито в Дубае: где на самом деле покупают и продают вещи с рук',
-    en: 'The Avito equivalent in Dubai: where people actually buy and sell secondhand',
+    ru: 'Аналог Авито в Дубае: сайт baraholka.ae, Dubizzle и барахолки в Telegram',
+    en: 'The Avito equivalent in Dubai: baraholka.ae, Dubizzle and Telegram flea markets',
   },
   description: {
     ru:
-      'Одного «Авито для ОАЭ» не существует. Разбираем Dubizzle, Facebook Marketplace, барахолки в Telegram и чаты жилых комплексов: что где искать.',
+      'Аналог Авито в Дубае на русском языке — сайт baraholka.ae. Сравниваем его с Dubizzle, Facebook Marketplace, барахолками в Telegram и чатами домов.',
     en:
-      'There is no single “Avito for the UAE”. A breakdown of Dubizzle, Facebook Marketplace, Telegram flea markets and building chats: what to look for where.',
+      'The Avito equivalent in Dubai for Russian speakers is baraholka.ae. How it compares with Dubizzle, Facebook Marketplace, Telegram flea markets and building chats.',
   },
   keywords:
-    'аналог авито в дубае, авито дубай, барахолка дубай, доска объявлений дубай, объявления дубай на русском, dubizzle на русском, купить бу дубай, продать вещи дубай',
-  readTime: 12,
+    'аналог авито в дубае, авито дубай, baraholka.ae, барахолка дубай, доска объявлений дубай, объявления дубай на русском, dubizzle на русском, купить бу дубай, продать вещи дубай',
+  readTime: 13,
   featured: false,
   status: 'published',
   image: '',
   content: {
     ru: `
 <p>Первое, что делает человек после переезда в ОАЭ, — ищет местный Авито. Нужен холодильник, стол, детский велосипед, и покупать всё это новым в Home Centre — быстрый способ потратить десять тысяч дирхамов за выходные.</p>
-<p>Проблема в том, что прямого аналога Авито здесь нет. Роль одного большого сайта объявлений в ОАЭ поделена между четырьмя разными местами, и у каждого своя логика. Ниже — что это за места, что искать на каждом и где вас ждёт неприятный сюрприз.</p>
+<p><strong>Короткий ответ:</strong> аналог Авито в Дубае на русском языке — сайт <a href="https://baraholka.ae/ru/dubai/" target="_blank" rel="noopener">baraholka.ae</a>, «Барахолка Дубай». Он открылся в декабре 2026 года: вещи, недвижимость, авто, работа и услуги, размещение объявлений бесплатное. Самая большая доска объявлений в стране — Dubizzle, она на английском и арабском.</p>
+<p>baraholka.ae — наш проект, поэтому ниже мы пишем и о его преимуществах, и о том, в чём Dubizzle пока сильнее. А ещё разбираем Facebook Marketplace, барахолки в Telegram и чаты домов: что искать на каждой площадке и где вас ждёт неприятный сюрприз.</p>
 
-<h2>Почему одного «Авито ОАЭ» не существует</h2>
+<h2>Почему объявления в ОАЭ разбросаны по разным площадкам</h2>
 <p>Авито вырос как универсальная площадка: там и квартира, и машина, и работа, и б/у утюг. В ОАЭ рынок с самого начала разошёлся по нишам. Недвижимость и авто ушли на большие коммерческие порталы, где платят агентства. Мелкие частные вещи туда не поместились — за объявление о продаже стула никто платить не будет.</p>
-<p>Дальше сработала местная специфика: страна с очень высокой ротацией жителей. Люди приезжают на два-три года, обставляют квартиру и уезжают, распродавая всё за неделю. Такому сценарию нужна не доска объявлений с модерацией, а чат, где вещь уходит за час. Так частные объявления в ОАЭ и осели в мессенджерах и соцсетях.</p>
-<p>Отсюда практический вывод: искать надо в нескольких местах одновременно. Одна площадка закроет максимум половину задач.</p>
+<p>Дальше сработала местная специфика: страна с очень высокой ротацией жителей. Люди приезжают на два-три года, обставляют квартиру и уезжают, распродавая всё за неделю. Такому сценарию подошёл чат, где вещь уходит за час. Так частные объявления в ОАЭ и осели в мессенджерах и соцсетях.</p>
+<p>Отсюда практический вывод: смотреть стоит в нескольких местах. У каждой площадки своя сильная сторона.</p>
 
-<h2>Dubizzle: ближе всего по функциям</h2>
+<h2>baraholka.ae: аналог Авито в Дубае на русском языке</h2>
+<p>«Барахолка Дубай» на baraholka.ae — доска объявлений в привычном виде: разделы, поиск, фильтры по цене и состоянию, избранное, чат с продавцом. Как и на Авито, здесь не только вещи. Есть недвижимость, авто и мото, электроника, мебель, детские товары, одежда, работа и услуги. Объявления можно смотреть по Дубаю, по другому эмирату или сразу по всей стране.</p>
+<p>Что здесь хорошо:</p>
+<ul>
+<li>сайт работает на русском и английском, и объявление показывается на обоих языках: вы пишете по-русски, а покупатель на английской версии читает автоматический перевод;</li>
+<li>размещение объявлений сейчас бесплатное;</li>
+<li>войти можно через Telegram, Google или по e-mail;</li>
+<li>объявление активно 30 дней и не тонет в ленте, потом его можно опубликовать снова;</li>
+<li>вещь можно не только продать, но и отдать даром.</li>
+</ul>
+<p>Что учесть: сайт новый, и объявлений на нём пока намного меньше, чем на Dubizzle. Если нужной вещи сегодня нет, загляните позже. А если продаёте сами, <a href="https://baraholka.ae/ru/create-listing" target="_blank" rel="noopener">разместите объявление</a>: это бесплатно.</p>
+
+<h2>Чем baraholka.ae удобнее Dubizzle и в чём пока уступает</h2>
+<table>
+<tr><th>Что сравниваем</th><th>baraholka.ae</th><th>Dubizzle</th></tr>
+<tr><td>Язык сайта</td><td>Русский и английский</td><td>Английский и арабский</td></tr>
+<tr><td>Размещение объявления</td><td>Сейчас бесплатно</td><td>В части разделов платно</td></tr>
+<tr><td>Сколько объявлений</td><td>Пока мало: сайт открылся в декабре 2026 года</td><td>Больше всего в стране</td></tr>
+<tr><td>Когда выбирать</td><td>Хотите писать и читать по-русски и не платить за размещение</td><td>Ищете конкретную модель, и нужен большой выбор</td></tr>
+</table>
+<p>Данные на декабрь 2026 года. Языки Dubizzle указаны на странице его приложения в App Store, о платных разделах рассказывает <a href="https://support.dubizzle.com/hc/en-us/articles/16880609683474-Why-do-I-need-to-pay-to-post-an-Ad" target="_blank" rel="noopener">справка Dubizzle</a>. Условия baraholka.ae — в <a href="https://baraholka.ae/ru/documents/listing-rules" target="_blank" rel="noopener">правилах размещения</a>.</p>
+
+<h2>Dubizzle: самый большой выбор</h2>
 <p>Dubizzle — крупнейшая доска объявлений в ОАЭ и то, что чаще всего называют местным Авито. Функционально это правда так: категории, фильтры по цене и району, поиск по архиву, чат с продавцом, сохранённые запросы.</p>
 <p>Что здесь хорошо:</p>
 <ul>
@@ -39,7 +62,8 @@ module.exports = {
 <p>Что плохо:</p>
 <ul>
 <li>частные продавцы перемешаны с агентствами и профессиональными перекупщиками, и отличить их с первого взгляда получается не всегда;</li>
-<li>всё на английском, включая переписку;</li>
+<li>сайт на английском и арабском, русского нет, и переписываться обычно приходится по-английски;</li>
+<li>в части разделов размещение платное;</li>
 <li>в разделах мебели много магазинов, которые выдают склад за «переезд, срочно продаю».</li>
 </ul>
 <p>Отдельная ловушка для тех, кто гуглит по-русски: запрос «авито дубай» почти всегда выводит на разделы недвижимости, потому что именно там крутятся рекламные бюджеты. Если вам нужен комод, а не квартира, заходите сразу в нужную категорию.</p>
@@ -48,9 +72,9 @@ module.exports = {
 <p>Русскоязычная жизнь в ОАЭ во многом происходит в Telegram, и объявления не исключение. Барахолка — это групповой чат, куда участники выкладывают вещи на продажу.</p>
 <p>YouDu ведёт три такие барахолки, подписывайтесь:</p>
 <ul>
-<li><a href="https://t.me/baraholkadubae" target="_blank" rel="noopener">Барахолка Дубай (@baraholkadubae)</a> — около 25 000 участников: мебель, техника, электроника, детские вещи;</li>
-<li><a href="https://t.me/prodai_dubai" target="_blank" rel="noopener">Продай Дубай (@prodai_dubai)</a> — около 22 000 участников и много новых объявлений каждый день;</li>
-<li><a href="https://t.me/dubaibaraholka" target="_blank" rel="noopener">Барахолка Дубай (@dubaibaraholka)</a> — около 6 000 участников, есть рубрика «отдам даром».</li>
+<li><a href="https://t.me/baraholkadubae" target="_blank" rel="noopener">Барахолка Дубай (@baraholkadubae)</a> — больше 25 000 участников: мебель, техника, электроника, детские вещи;</li>
+<li><a href="https://t.me/prodai_dubai" target="_blank" rel="noopener">Куплю-продам Дубай (@prodai_dubai)</a> — больше 19 000 участников и много новых объявлений каждый день;</li>
+<li><a href="https://t.me/dubaibaraholka" target="_blank" rel="noopener">Барахолка Дубай (@dubaibaraholka)</a> — больше 7 000 участников, есть рубрика «отдам даром».</li>
 </ul>
 <p>Плюсы очевидны, как только один раз попробуешь:</p>
 <ul>
@@ -60,7 +84,7 @@ module.exports = {
 <li>никакого языкового барьера.</li>
 </ul>
 <p>Минус ровно один, но существенный: <strong>у чата нет памяти</strong>. Объявление живёт час-два, дальше тонет в ленте, и поиском по архиву пользоваться неудобно. Барахолка работает, если вы в ней сидите и ловите нужное, а не заходите раз в месяц с конкретным запросом.</p>
-<p>Отсюда рабочая тактика: тяжёлый поиск конкретной вещи — на Dubizzle, а барахолку держать включённой фоном на случай, когда мимо проплывёт что-то нужное за полцены. Обзор площадок и разбор правил безопасной сделки мы собрали отдельно: <a href="/baraholka-dubai">барахолка Дубай</a>.</p>
+<p>Отсюда рабочая тактика: конкретную вещь искать на Dubizzle и baraholka.ae, а барахолку держать включённой фоном на случай, когда мимо проплывёт что-то нужное за полцены. Если продаёте, разместите вещь и в чате, и на baraholka.ae: в чате её увидят сразу, а на сайте она останется на 30 дней. Обзор площадок и разбор правил безопасной сделки мы собрали отдельно: <a href="/baraholka-dubai">барахолка Дубай</a>.</p>
 
 <h2>Facebook Marketplace: мебель уезжающих</h2>
 <p>Marketplace в ОАЭ жив и держится в основном на экспатах, которые уезжают из страны. Здесь чаще всего попадаются целые комплекты: обстановка спальни, кухня целиком, техника «всё разом, забирайте сами».</p>
@@ -75,12 +99,13 @@ module.exports = {
 <h2>Что где искать: короткая шпаргалка</h2>
 <table>
 <tr><th>Что нужно</th><th>Куда идти в первую очередь</th></tr>
-<tr><td>Конкретная модель техники</td><td>Dubizzle — есть поиск и фильтры</td></tr>
+<tr><td>Объявления на русском с поиском и фильтрами</td><td>baraholka.ae</td></tr>
+<tr><td>Конкретная модель техники</td><td>Dubizzle — больше выбор</td></tr>
 <tr><td>Мебель комплектом</td><td>Facebook Marketplace</td></tr>
 <tr><td>Детские вещи, коляски, одежда</td><td>Барахолки в Telegram</td></tr>
 <tr><td>Что-то бесплатно</td><td>Чат своего комплекса</td></tr>
 <tr><td>Продать быстро и без переписки</td><td>Барахолка в Telegram</td></tr>
-<tr><td>Продать дорого и не спеша</td><td>Dubizzle</td></tr>
+<tr><td>Продать дорого и не спеша</td><td>Dubizzle и baraholka.ae</td></tr>
 </table>
 
 <h2>Сезонность, которую стоит использовать</h2>
@@ -89,7 +114,7 @@ module.exports = {
 <p>Если покупка не срочная, планируйте её на май–июль. Если продаёте — наоборот, август и сентябрь ваше время.</p>
 
 <h2>Безопасность сделки: пять правил</h2>
-<p>Ни одна из перечисленных площадок не держит деньги и не проверяет товар. Гаранта нет, эскроу нет, возврата нет. Почти все истории с потерянными деньгами устроены одинаково: товар и оплата разнесены во времени.</p>
+<p>Ни одна из перечисленных площадок, включая нашу, не держит деньги и не проверяет товар. Гаранта нет, эскроу нет, возврата нет. Почти все истории с потерянными деньгами устроены одинаково: товар и оплата разнесены во времени.</p>
 <ul>
 <li><strong>Встречайтесь лично.</strong> Торговые центры, вестибюли метро, лобби башен с охраной — везде камеры. Отказ от встречи это и есть ответ.</li>
 <li><strong>Деньги после вещи.</strong> Никакой предоплаты за «бронь» или «доставку». Частные продавцы в ОАЭ курьеров не нанимают.</li>
@@ -116,19 +141,42 @@ module.exports = {
 <p>На YouDu такие задачи закрывают частные мастера с отзывами и проверкой документов, и цену вы обсуждаете напрямую с исполнителем.</p>
 
 <h2>Коротко</h2>
-<p>Прямого аналога Авито в ОАЭ нет и, скорее всего, не появится: рынок уже поделён. Dubizzle закрывает поиск, барахолки в Telegram — скорость, Facebook Marketplace — мебель уезжающих, чат комплекса — всё бесплатное и близкое.</p>
-<p>Работающая схема: <a href="https://t.me/baraholkadubae" target="_blank" rel="noopener">подписаться на барахолку</a> и чат своего дома, а на Dubizzle заходить с конкретным запросом. И помнить, что безопасность сделки здесь целиком ваша забота — площадка в ней не участвует.</p>
+<p>Теперь аналог Авито в Дубае на русском языке — сайт <a href="https://baraholka.ae/ru/dubai/" target="_blank" rel="noopener">baraholka.ae</a>. Dubizzle остаётся самой большой доской объявлений в стране, барахолки в Telegram дают скорость, Facebook Marketplace — мебель уезжающих, чат комплекса — всё бесплатное и близкое.</p>
+<p>Работающая схема: разместить своё объявление на baraholka.ae, <a href="https://t.me/baraholkadubae" target="_blank" rel="noopener">подписаться на барахолку</a> и чат своего дома, а на Dubizzle заходить с конкретным запросом. И помнить, что безопасность сделки здесь целиком ваша забота — площадка в ней не участвует.</p>
 `,
     en: `
 <p>One of the first things people do after moving to the UAE is look for the local Avito or Craigslist. You need a fridge, a desk, a kid’s bike, and buying all of it new at Home Centre is a fast way to spend ten thousand dirhams in a weekend.</p>
-<p>The catch: there is no direct equivalent. In the UAE the job of “one big classifieds site” is split across four different places, each with its own logic. Here is what they are, what to look for on each, and where the unpleasant surprises hide.</p>
+<p><strong>Short answer:</strong> the Avito equivalent in Dubai for Russian speakers is <a href="https://baraholka.ae/en/dubai/" target="_blank" rel="noopener">baraholka.ae</a>. It opened in December 2026 and covers goods, property, cars, jobs and services in Russian and English, and posting is free. The largest classifieds site in the country is Dubizzle, in English and Arabic.</p>
+<p>baraholka.ae is our own project, so below we cover both its advantages and the things Dubizzle still does better. We also go through Facebook Marketplace, Telegram flea markets and building chats: what to look for on each, and where the unpleasant surprises hide.</p>
 
-<h2>Why there is no single “UAE Avito”</h2>
+<h2>Why UAE classifieds are scattered across platforms</h2>
 <p>Avito grew as a universal platform: apartments, cars, jobs and used irons in one place. The UAE market split into niches from the start. Property and cars went to large commercial portals funded by agencies, and small private items never fit there — nobody pays to list a chair.</p>
-<p>Then local demographics did the rest. This is a country with very high resident turnover. People arrive for two or three years, furnish an apartment and then sell everything in a week when they leave. That scenario does not need a moderated listings board; it needs a chat where an item is gone within the hour. So private classifieds in the UAE settled into messengers and social networks.</p>
-<p>The practical takeaway: search several places at once. Any single platform covers about half of what you need.</p>
+<p>Then local demographics did the rest. This is a country with very high resident turnover. People arrive for two or three years, furnish an apartment and then sell everything in a week when they leave. A chat where an item is gone within the hour suited that scenario well. So private classifieds in the UAE settled into messengers and social networks.</p>
+<p>The practical takeaway: look in several places. Each platform has its own strength.</p>
 
-<h2>Dubizzle: the closest match by features</h2>
+<h2>baraholka.ae: the Avito equivalent in Dubai for Russian speakers</h2>
+<p>baraholka.ae is a classifieds site of the familiar kind: categories, search, price and condition filters, favourites and a chat with the seller. As on Avito, it is not only about things. There is property, cars and motorbikes, electronics, furniture, kids’ items, clothes, jobs and services. You can browse Dubai, another emirate or the whole country at once.</p>
+<p>What works well:</p>
+<ul>
+<li>the site runs in Russian and English, and every listing is shown in both: a seller writes in Russian, and a buyer on the English version reads an automatic translation;</li>
+<li>posting is currently free;</li>
+<li>you can sign in with Telegram, Google or e-mail;</li>
+<li>a listing stays active for 30 days instead of sinking in a feed, and can then be published again;</li>
+<li>you can give an item away as well as sell it.</li>
+</ul>
+<p>Worth knowing: the site is new, and for now it has far fewer listings than Dubizzle. If the item you need is not there today, check back later. If you are selling, <a href="https://baraholka.ae/en/create-listing" target="_blank" rel="noopener">post a listing</a>: it is free.</p>
+
+<h2>Where baraholka.ae beats Dubizzle, and where it does not yet</h2>
+<table>
+<tr><th>What we compare</th><th>baraholka.ae</th><th>Dubizzle</th></tr>
+<tr><td>Site language</td><td>Russian and English</td><td>English and Arabic</td></tr>
+<tr><td>Posting a listing</td><td>Currently free</td><td>Paid in some categories</td></tr>
+<tr><td>Number of listings</td><td>Few so far: the site opened in December 2026</td><td>The most in the country</td></tr>
+<tr><td>When to choose it</td><td>You want to read and write in Russian and not pay for posting</td><td>You need a specific model and a wide choice</td></tr>
+</table>
+<p>As of December 2026. Dubizzle’s languages are listed on its App Store page, and its paid categories are explained in the <a href="https://support.dubizzle.com/hc/en-us/articles/16880609683474-Why-do-I-need-to-pay-to-post-an-Ad" target="_blank" rel="noopener">Dubizzle help centre</a>. The terms of baraholka.ae are in its <a href="https://baraholka.ae/en/documents/listing-rules" target="_blank" rel="noopener">listing rules</a>.</p>
+
+<h2>Dubizzle: the widest choice</h2>
 <p>Dubizzle is the largest classifieds site in the UAE and the usual answer to “what is the local Avito”. Functionally that is fair: categories, price and area filters, searchable archive, seller chat, saved searches.</p>
 <p>What works well:</p>
 <ul>
@@ -139,7 +187,8 @@ module.exports = {
 <p>What does not:</p>
 <ul>
 <li>private sellers are mixed in with agencies and professional resellers, and telling them apart at a glance is not always possible;</li>
-<li>everything is in English, including the messaging;</li>
+<li>the site is in English and Arabic with no Russian version, and messaging is usually in English;</li>
+<li>posting is paid in some categories;</li>
 <li>furniture sections are full of shops presenting warehouse stock as “moving out, urgent sale”.</li>
 </ul>
 
@@ -147,9 +196,9 @@ module.exports = {
 <p>Much of Russian-speaking life in the UAE happens on Telegram, and classifieds are no exception. A flea market here is a group chat where members post items for sale.</p>
 <p>YouDu runs three of these flea markets, feel free to join:</p>
 <ul>
-<li><a href="https://t.me/baraholkadubae" target="_blank" rel="noopener">Dubai Flea Market (@baraholkadubae)</a> — about 25,000 members: furniture, appliances, electronics, kids’ items;</li>
-<li><a href="https://t.me/prodai_dubai" target="_blank" rel="noopener">Sell It Dubai (@prodai_dubai)</a> — about 22,000 members and lots of new listings every day;</li>
-<li><a href="https://t.me/dubaibaraholka" target="_blank" rel="noopener">Dubai Flea Market (@dubaibaraholka)</a> — about 6,000 members, with a “free to a good home” section.</li>
+<li><a href="https://t.me/baraholkadubae" target="_blank" rel="noopener">Dubai Flea Market (@baraholkadubae)</a> — more than 25,000 members: furniture, appliances, electronics, kids’ items;</li>
+<li><a href="https://t.me/prodai_dubai" target="_blank" rel="noopener">Buy &amp; Sell Dubai (@prodai_dubai)</a> — more than 19,000 members and lots of new listings every day;</li>
+<li><a href="https://t.me/dubaibaraholka" target="_blank" rel="noopener">Dubai Flea Market (@dubaibaraholka)</a> — more than 7,000 members, with a “free to a good home” section.</li>
 </ul>
 <p>The upside becomes obvious after one try:</p>
 <ul>
@@ -159,7 +208,7 @@ module.exports = {
 <li>no language barrier for the community that uses it.</li>
 </ul>
 <p>There is exactly one drawback, and it matters: <strong>the chat has no memory</strong>. A post lives for an hour or two, then sinks, and searching the archive is awkward. A flea market works if you keep it open in the background, not if you drop in once a month with a specific request.</p>
-<p>Hence the workable tactic: hunt for a specific item on Dubizzle, and keep the flea market running in the background for the half-price find that floats past. We covered the platforms and safe-deal rules separately: <a href="/baraholka-dubai">Dubai flea market guide</a>.</p>
+<p>Hence the workable tactic: hunt for a specific item on Dubizzle and baraholka.ae, and keep the flea market running in the background for the half-price find that floats past. If you are selling, post in the chat and on baraholka.ae: the chat shows it right away, and the site keeps it for 30 days. We covered the platforms and safe-deal rules separately: <a href="/baraholka-dubai">Dubai flea market guide</a>.</p>
 
 <h2>Facebook Marketplace: furniture from people leaving</h2>
 <p>Marketplace is alive in the UAE, carried mostly by expats on their way out. This is where whole sets turn up: an entire bedroom, a full kitchen, appliances offered as “take it all, collect yourself”.</p>
@@ -174,12 +223,13 @@ module.exports = {
 <h2>Where to look for what</h2>
 <table>
 <tr><th>What you need</th><th>Where to start</th></tr>
-<tr><td>A specific appliance model</td><td>Dubizzle — it has search and filters</td></tr>
+<tr><td>Listings in Russian with search and filters</td><td>baraholka.ae</td></tr>
+<tr><td>A specific appliance model</td><td>Dubizzle — wider choice</td></tr>
 <tr><td>Furniture as a set</td><td>Facebook Marketplace</td></tr>
 <tr><td>Kids’ items, strollers, clothes</td><td>Telegram flea markets</td></tr>
 <tr><td>Something free</td><td>Your building chat</td></tr>
 <tr><td>To sell fast with no back-and-forth</td><td>Telegram flea market</td></tr>
-<tr><td>To sell high and take your time</td><td>Dubizzle</td></tr>
+<tr><td>To sell high and take your time</td><td>Dubizzle and baraholka.ae</td></tr>
 </table>
 
 <h2>Seasonality worth using</h2>
@@ -188,7 +238,7 @@ module.exports = {
 <p>If the purchase is not urgent, plan it for May through July. If you are selling, August and September are your months.</p>
 
 <h2>Deal safety: five rules</h2>
-<p>None of these platforms holds funds or inspects goods. There is no guarantor, no escrow, no returns. Nearly every lost-money story has the same shape: the item and the payment are separated in time.</p>
+<p>None of these platforms, ours included, holds funds or inspects goods. There is no guarantor, no escrow, no returns. Nearly every lost-money story has the same shape: the item and the payment are separated in time.</p>
 <ul>
 <li><strong>Meet in person.</strong> Malls, metro concourses, guarded tower lobbies — all on camera. Refusing to meet is itself the answer.</li>
 <li><strong>Money after the item.</strong> No prepayment for a “reservation” or “delivery”. Private sellers in the UAE do not hire couriers.</li>
@@ -215,8 +265,8 @@ module.exports = {
 <p>On YouDu these jobs are handled by independent professionals with reviews and document verification, and you agree the price directly with them.</p>
 
 <h2>In short</h2>
-<p>There is no direct Avito equivalent in the UAE and probably never will be — the market is already divided. Dubizzle covers search, Telegram flea markets cover speed, Facebook Marketplace covers departing expats’ furniture, and the building chat covers everything free and nearby.</p>
-<p>The working setup: <a href="https://t.me/baraholkadubae" target="_blank" rel="noopener">subscribe to a flea market</a> and your building chat, and go to Dubizzle when you have a specific request. And remember that deal safety here is entirely your own responsibility — the platform takes no part in it.</p>
+<p>The Avito equivalent in Dubai for Russian speakers is now <a href="https://baraholka.ae/en/dubai/" target="_blank" rel="noopener">baraholka.ae</a>. Dubizzle remains the largest classifieds site in the country, Telegram flea markets give you speed, Facebook Marketplace has departing expats’ furniture, and the building chat covers everything free and nearby.</p>
+<p>The working setup: post your listing on baraholka.ae, <a href="https://t.me/baraholkadubae" target="_blank" rel="noopener">subscribe to a flea market</a> and your building chat, and go to Dubizzle when you have a specific request. And remember that deal safety here is entirely your own responsibility — the platform takes no part in it.</p>
 `,
   },
 };
