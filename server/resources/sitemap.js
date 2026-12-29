@@ -460,15 +460,19 @@ const sitemapBlog = (req, res, rootUrl) => {
   require('../db')
     .getArticles()
     .then(articles => {
-      const paths = articles.map(article => `blog/${encodeURIComponent(article.slug)}`);
+      // lastmod tells crawlers to come back for an article that was rewritten
+      const urls = articles.map(article => ({
+        url: `blog/${encodeURIComponent(article.slug)}`,
+        lastmod: article.updatedAt,
+      }));
 
-      if (paths.length === 0) {
+      if (urls.length === 0) {
         res.send(emptySitemap);
         return;
       }
 
       const smStream = new SitemapStream({ hostname: rootUrl });
-      Readable.from(paths).pipe(smStream);
+      Readable.from(urls).pipe(smStream);
 
       // Save to in-memory cache
       streamToPromise(smStream).then(sm => (cache.sitemapBlog = sm));

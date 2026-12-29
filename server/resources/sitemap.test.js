@@ -151,11 +151,18 @@ describe('sitemap', () => {
   });
 
   it('lists published blog articles', async () => {
-    mockGetArticles.mockResolvedValue([{ slug: 'kak-nayti-mastera' }, { slug: 'remont-v-dubae' }]);
+    mockGetArticles.mockResolvedValue([
+      { slug: 'kak-nayti-mastera', updatedAt: '2026-12-29T18:30:00.000Z' },
+      { slug: 'remont-v-dubae' },
+    ]);
 
-    expect(locs(await get('/sitemap-blog.xml'))).toEqual([
+    const xml = await get('/sitemap-blog.xml');
+    expect(locs(xml)).toEqual([
       'https://youdu.ae/blog/kak-nayti-mastera',
       'https://youdu.ae/blog/remont-v-dubae',
+    ]);
+    expect(xml.match(/<lastmod>[^<]*<\/lastmod>/g)).toEqual([
+      '<lastmod>2026-12-29T18:30:00.000Z</lastmod>',
     ]);
   });
 });

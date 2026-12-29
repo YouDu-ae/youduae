@@ -70,6 +70,7 @@ const BlogArticlePage = props => {
     'description': articleDescription,
     'image': blogCoverAbsoluteUrl(article),
     'datePublished': article.createdAt,
+    'dateModified': article.updatedAt || article.createdAt,
     'timeRequired': `PT${article.readTime || 5}M`,
     'keywords': article.keywords || '',
     'author': article.author ? authorPerson(article.author.name) : {

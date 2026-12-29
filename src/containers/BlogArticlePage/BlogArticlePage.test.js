@@ -90,6 +90,17 @@ describe('BlogArticlePage', () => {
     expect(articleNode.author).toEqual({ '@type': 'Person', name: 'Мария Иванова' });
   });
 
+  it('marks up when the article was last changed', async () => {
+    const rewritten = { ...article, updatedAt: '2026-12-29T18:30:00.000Z' };
+    render(<BlogArticlePage />, { initialState: stateWith(rewritten) });
+
+    const graph = await pageSchema();
+    expect(graph.find(node => node['@type'] === 'Article')).toMatchObject({
+      datePublished: '2026-11-06',
+      dateModified: '2026-12-29T18:30:00.000Z',
+    });
+  });
+
   it('opens a flea market article with buttons to the Telegram groups', () => {
     window.plausible = jest.fn();
     const fleaMarket = { ...article, slug: 'analog-avito-v-dubae' };

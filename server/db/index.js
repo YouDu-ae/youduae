@@ -439,7 +439,7 @@ const getCategories = async () => {
 const getArticles = async (categoryId = null, status = 'published') => {
   let query = `
     SELECT id, slug, category_id, title_ru, title_en, description_ru, description_en, 
-           image, read_time, author_name, author_avatar, featured, created_at
+           image, read_time, author_name, author_avatar, featured, created_at, updated_at
     FROM blog_articles 
     WHERE status = $1
   `;
@@ -464,6 +464,7 @@ const getArticles = async (categoryId = null, status = 'published') => {
     author: row.author_name ? { name: row.author_name, avatar: row.author_avatar } : null,
     featured: row.featured,
     createdAt: row.created_at.toISOString().split('T')[0],
+    updatedAt: (row.updated_at || row.created_at).toISOString(),
   }));
 };
 
@@ -489,6 +490,7 @@ const getArticleBySlug = async (slug) => {
     author: row.author_name ? { name: row.author_name, avatar: row.author_avatar } : null,
     featured: row.featured,
     createdAt: row.created_at.toISOString().split('T')[0],
+    updatedAt: (row.updated_at || row.created_at).toISOString(),
   };
 };
 
