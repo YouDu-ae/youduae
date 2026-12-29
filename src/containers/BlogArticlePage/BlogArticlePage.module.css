@@ -146,6 +146,28 @@
   margin: 24px 0;
 }
 
+.content table {
+  width: 100%;
+  margin: 8px 0 28px;
+  border-collapse: collapse;
+  font-size: 16px;
+  line-height: 1.5;
+}
+
+.content th,
+.content td {
+  padding: 12px 16px;
+  border-bottom: 1px solid #e6e6e6;
+  text-align: left;
+  vertical-align: top;
+}
+
+.content th {
+  background: #f8f9fa;
+  font-weight: 600;
+  color: #1a1a1a;
+}
+
 /* Ряд скриншотов телефона. Классы стоят в HTML статьи, поэтому они глобальные:
    CSS-модуль иначе добавил бы к ним свой суффикс. */
 .content :global(.shotRow) {
@@ -408,6 +430,15 @@
 
   .content {
     font-size: 16px;
+  }
+
+  .content table {
+    font-size: 14px;
+  }
+
+  .content th,
+  .content td {
+    padding: 10px 8px;
   }
 
   /* На телефоне скриншоты идут друг под другом и уже колонки текста.
