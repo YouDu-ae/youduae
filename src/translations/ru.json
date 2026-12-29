@@ -2123,6 +2123,8 @@
   "CategoryExecutorsPage.verifiedNo": "Нет",
   "CategoryExecutorsPage.reviewsCount": "{count} {count, plural, one {отзыв} few {отзыва} many {отзывов} other {отзыва}}",
   "CategoryExecutorsPage.viewProfile": "Профиль",
+  "BaraholkaSiteInvite.text": "Объявления теперь есть и на нашем сайте baraholka.ae. Откройте {link}, выберите раздел или бесплатно разместите свою вещь.",
+  "BaraholkaSiteInvite.link": "«Барахолку Дубай»",
   "BaraholkaPage.seoTitle": "Барахолка Дубай — объявления, купить и продать б/у | YouDu",
   "BaraholkaPage.seoDescription": "Где в Дубае покупать и продавать вещи с рук: барахолки в Telegram, Dubizzle, Facebook Marketplace. Как выбрать площадку, как не попасть на мошенников, где отдать вещи даром.",
   "BaraholkaPage.seoKeywords": "барахолка дубай, объявления дубай, доска объявлений дубай, аналог авито в дубае, купить бу дубай, продать вещи дубай, отдам даром дубай, барахолка телеграм дубай, бу мебель дубай",

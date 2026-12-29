@@ -4,12 +4,14 @@ import { useIntl } from '../../util/reactIntl';
 import { trackPlausible } from '../../analytics/plausibleEvents';
 import { TELEGRAM_GROUPS } from '../../config/telegramGroups';
 import { IconTelegram } from '../../components/ShareButton/ShareIcons';
+import BaraholkaSiteInvite from '../../components/BaraholkaSiteInvite/BaraholkaSiteInvite';
 
 import css from './BlogArticlePage.module.css';
 
 /**
- * Buttons to YouDu's Telegram flea markets at the top of an article about
- * buying and selling secondhand. Clicks reach Plausible as telegram_group_click.
+ * An invitation to baraholka.ae and buttons to YouDu's Telegram flea markets at
+ * the top of an article about buying and selling secondhand. Clicks on the
+ * buttons reach Plausible as telegram_group_click.
  */
 const TelegramGroupsCta = ({ articleSlug }) => {
   const intl = useIntl();
@@ -22,6 +24,7 @@ const TelegramGroupsCta = ({ articleSlug }) => {
       <p className={css.telegramCtaLead}>
         {intl.formatMessage({ id: 'BlogArticlePage.telegramCtaLead' })}
       </p>
+      <BaraholkaSiteInvite className={css.siteInvite} />
       <div className={css.telegramButtons}>
         {TELEGRAM_GROUPS.map((group, index) => (
           <a

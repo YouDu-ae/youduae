@@ -43,6 +43,10 @@
   margin: 0 0 24px;
 }
 
+.siteInvite {
+  margin: 0 0 24px;
+}
+
 .groupsGrid {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));

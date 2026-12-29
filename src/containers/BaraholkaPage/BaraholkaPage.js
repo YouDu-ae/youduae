@@ -5,6 +5,7 @@ import { FormattedMessage, useIntl } from '../../util/reactIntl';
 import { Page, LayoutSingleColumn, NamedLink } from '../../components';
 import TopbarContainer from '../TopbarContainer/TopbarContainer';
 import FooterContainer from '../FooterContainer/FooterContainer';
+import BaraholkaSiteInvite from '../../components/BaraholkaSiteInvite/BaraholkaSiteInvite';
 import { TELEGRAM_GROUPS } from '../../config/telegramGroups';
 
 import css from './BaraholkaPage.module.css';
@@ -187,6 +188,7 @@ const BaraholkaPage = () => {
             <p className={css.groupsSectionLead}>
               <FormattedMessage id="BaraholkaPage.groupsLead" />
             </p>
+            <BaraholkaSiteInvite className={css.siteInvite} />
             <div className={css.groupsGrid}>
               {TELEGRAM_GROUPS.map(group => (
                 <div className={css.groupCard} key={group.handle}>
