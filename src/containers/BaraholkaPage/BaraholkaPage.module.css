@@ -66,6 +66,7 @@
   display: flex;
   justify-content: space-between;
   align-items: baseline;
+  gap: 12px;
   margin-bottom: 4px;
 }
 
@@ -76,6 +77,7 @@
 }
 
 .groupMembers {
+  white-space: nowrap;
   font-size: 14px;
   font-weight: 600;
   color: #4a90e2;

@@ -15,14 +15,14 @@ export const TELEGRAM_GROUPS = [
     nameId: 'BaraholkaPage.group2Name',
     handle: '@prodai_dubai',
     url: 'https://t.me/prodai_dubai',
-    members: 22000,
+    members: 19000,
     descriptionId: 'BaraholkaPage.group2Description',
   },
   {
     nameId: 'BaraholkaPage.group3Name',
     handle: '@dubaibaraholka',
     url: 'https://t.me/dubaibaraholka',
-    members: 6000,
+    members: 7000,
     descriptionId: 'BaraholkaPage.group3Description',
   },
 ];
